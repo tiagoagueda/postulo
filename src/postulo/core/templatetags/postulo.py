@@ -119,6 +119,20 @@ def transfers(context, subject: str) -> dict:
 
 
 @register.simple_tag(takes_context=True)
+def needs_document(context, limit: int | None = None) -> list:
+    """The looker's live applications that need a document next, soonest first (#1202).
+
+    ``{% needs_document 3 as rows %}``, then each row's ``application``, ``reason`` (a code),
+    ``text``, ``action``, ``url``, ``when``, ``sent_on`` and ``template_name``. The list comes
+    from `applications.needs_document`, owner-scoped, in a bounded number of queries.
+    """
+    from postulo.applications.needs_document import needs_document as rows_for
+
+    request = context.get("request")
+    return rows_for(getattr(request, "user", None), limit=limit)
+
+
+@register.simple_tag(takes_context=True)
 def module_on(context, name: str) -> bool:
     """Whether the module called ``name`` is on for the person looking.
 

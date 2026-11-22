@@ -19,6 +19,7 @@ All notable changes to Postulo are recorded here. The format follows
 - A report theme is told how each application was made, where the job is, and the period's interviews one by one, so a plugin can lay the report out as the table an employment office is used to; never the names of the people met (#1262)
 - Each application knows how many days it has been in its current stage, counted from the timeline in your own time zone, for the redesigned board and application page; moving between *Applied* and *Acknowledged* does not restart the count (#1200)
 - Each company knows how far your own applications there got, and how many stand at each stage, for the redesigned Companies pipeline; ended applications rank below live ones, and a shared company counts only yours (#1201)
+- Pages can list the live applications that need a document next, soonest first: an interview within your closing-soon notice (the CV you sent, or a follow-up note), an offer answer due with no letter, a draft with nothing attached (#1202)
 
 ### 🔧 Changed
 
