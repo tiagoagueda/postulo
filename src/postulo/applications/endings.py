@@ -159,6 +159,15 @@ def of(application, *, afresh: bool = False) -> Ending | None:
     """
     if application.status not in END_STATUSES:
         return None
+    return read(application.status, held_entries(application, afresh=afresh))
+
+
+def held_entries(application, *, afresh: bool = False) -> list[Entry]:
+    """The status entries of ``application``, from whatever of its timeline is in hand.
+
+    What `of` reads, and the stage bar too (#1195): the entries a list loaded beside its
+    rows (`with_status_log`) or the whole timeline it prefetched, and otherwise one query.
+    """
     held = None
     if not afresh:
         held = getattr(application, "status_log", None)
@@ -166,7 +175,7 @@ def of(application, *, afresh: bool = False) -> Ending | None:
             held = getattr(application, "_prefetched_objects_cache", {}).get("events")
     if held is None:
         held = application.events.exclude(to_status="")
-    return read(application.status, entries(held))
+    return entries(held)
 
 
 def for_applications(applications) -> dict[int, Ending]:

@@ -769,6 +769,12 @@ msgid "%(label)s still holds %(count)d record, and uninstalling it would leave i
 msgid_plural "%(label)s still holds %(count)d records, and uninstalling it would leave them in a table nothing can read, export or restore. Empty it from the plugin's own pages first, or switch the plugin off instead — off keeps everything."
 msgstr[0] "%(label)s仍有%(count)d条记录，卸载后这些记录会留在一个任何功能都无法读取、导出或恢复的表中。请先在该插件自己的页面中清空，或改为关闭该插件——关闭会保留所有内容。"
 
+#. what a pipeline bar shows, then every stage and its count: "Pipeline: Draft 3, Applied 3, Screening 1".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(label)s: %(stages)s"
+msgstr ""
+
 #: src/postulo/resume/candidate.py
 #, python-format
 msgid "%(language)s: %(fields)s"
@@ -1477,6 +1483,12 @@ msgstr "%(share)s%%"
 #: src/postulo/templates/jobs/listing_search.html
 #, python-format
 msgid "%(source)s: asked at %(hosts)s. It is sent the words, the place and the filters you search for, or an advert's number when you press Review, and nothing about you."
+msgstr ""
+
+#. one stage of the pipeline bar and how many applications are at it, read out as its text alternative: "Draft 3".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(stage)s %(count)s"
 msgstr ""
 
 #: src/postulo/applications/agenda.py
@@ -7603,6 +7615,10 @@ msgid "Every row of the table as it is now, not only the page on screen: your co
 msgstr "表格当前的每一行，而不只是屏幕上的这一页：按你的列和你的顺序，带上它的筛选和排序。直接下载，不会保存在 Postulo 中。"
 
 #: src/postulo/templates/server/design.html
+msgid "Every status belongs to one of six stages, each with a colour of its own. The chip says the status in its stage's colours; the bar draws the stages one application has passed through, or how many applications stand at each."
+msgstr ""
+
+#: src/postulo/templates/server/design.html
 msgid "Every step derived from one radius, so there is one number to change."
 msgstr "每一级都由同一个半径推导而来，因此只需修改一个数值。"
 
@@ -9044,6 +9060,10 @@ msgstr "你的挑选程度"
 #: src/postulo/templates/applications/interview_list.html
 msgid "How did it go?"
 msgstr "结果如何？"
+
+#: src/postulo/templates/server/design.html
+msgid "How far one application has got"
+msgstr ""
 
 #: src/postulo/applications/widgets.py
 msgid "How far things got"
@@ -12736,6 +12756,11 @@ msgstr "不会打印在简历上。"
 msgid "Not printed on any CV until they have agreed."
 msgstr "在他们同意之前，不会打印在任何简历上。"
 
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "not reached"
+msgstr ""
+
 #: src/postulo/templates/applications/subscription_list.html
 msgid "Not read yet. It will be within minutes."
 msgstr "尚未读取，将在几分钟内读取。"
@@ -13828,6 +13853,10 @@ msgid "One settled application matches these filters. The board shows only what 
 msgid_plural "%(counter)s settled applications match these filters. The board shows only what is still live; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">see them in the table</a>."
 msgstr[0] "有%(counter)s份已结束的申请符合这些筛选条件。看板只显示仍在进行中的申请；<a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">在表格中查看</a>。"
 
+#: src/postulo/templates/server/design.html
+msgid "One that ended"
+msgstr ""
+
 #: src/postulo/templates/applications/interview_form.html
 msgid "One that has already happened is recorded straight onto the timeline as held."
 msgstr "已经发生的会直接记录到时间线上，并标记为已举行。"
@@ -14656,6 +14685,10 @@ msgstr "固定为 %(version)s"
 #: src/postulo/plugins/models.py
 msgid "Pinned to a version"
 msgstr "固定到某个版本"
+
+#: src/postulo/templates/server/design.html
+msgid "Pipeline"
+msgstr ""
 
 #: src/postulo/core/models.py src/postulo/jobs/search_views.py
 msgid "Place"
@@ -15626,6 +15659,11 @@ msgstr "较淡的文字：标题下的说明，或无人填写的值。"
 #, fuzzy
 msgid "Raised"
 msgstr "凸起"
+
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "reached, date not recorded"
+msgstr ""
 
 #: src/postulo/templates/server/people.html
 msgid "Reactivate"
@@ -17556,6 +17594,12 @@ msgstr "使用上次保存的设置登录，并列出那里的内容。你在这
 msgid "since"
 msgstr "自"
 
+#: src/postulo/templates/cotton/stage_bar.html
+#, python-format
+msgctxt "stage bar"
+msgid "since %(day)s"
+msgstr ""
+
 #: src/postulo/resume/models.py
 #, python-format
 msgid "since %(year)s"
@@ -17917,6 +17961,11 @@ msgstr "稳定版"
 #: src/postulo/jobs/industries.py
 msgid "Staffing"
 msgstr "人力派遣"
+
+#: src/postulo/core/design.py src/postulo/templates/cotton/stage_bar.html
+#: src/postulo/templates/server/design.html
+msgid "Stages"
+msgstr ""
 
 #: src/postulo/templates/applications/ical_import.html
 #: src/postulo/templates/core/kind_file.html
@@ -23284,6 +23333,10 @@ msgstr "地点"
 #: src/postulo/templates/help/links.html
 msgid "Where a card has a <em>Service</em> menu, choose the service the address is on. Its icon is shown beside it, and the address is checked against what an address on that service looks like, so a mistyped one is refused, and the refusal says why. Paste an address without choosing a service, and saving chooses it where the address is on one Postulo knows."
 msgstr "如果卡片有<em>服务</em>菜单，请选择该地址所在的服务。它的图标会显示在旁边，地址会按该服务的地址格式进行检查，因此输错的地址会被拒绝，并说明原因。如果粘贴地址时未选择服务，保存时会自动选择 Postulo 认识的对应服务。"
+
+#: src/postulo/templates/server/design.html
+msgid "Where a set of applications stands"
+msgstr ""
 
 #: src/postulo/templates/cotton/identifier_schemes.html
 msgid "Where a value leads: an http or https address with <code dir=\"ltr\">{value}</code> where the identifier goes, after the host. <code dir=\"ltr\">person_link</code> is the address for a person, where that is another one."

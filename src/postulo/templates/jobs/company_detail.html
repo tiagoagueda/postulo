@@ -269,7 +269,7 @@
                   {% for application in posting.applications.all %}
                     ·
                     <a href="{{ application.get_absolute_url }}" class="hover:underline">
-                      {{ application.get_status_display }}
+                      <c-stage-chip :status="application.status" />
                     </a>
                   {% endfor %}
                 </p>

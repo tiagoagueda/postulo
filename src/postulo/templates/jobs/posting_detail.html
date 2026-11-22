@@ -184,7 +184,7 @@
             {% for application in posting.applications.all %}
               <li class="px-4 py-3">
                 <a href="{{ application.get_absolute_url }}" class="text-sm hover:underline">
-                  {{ application.get_status_display }}
+                  <c-stage-chip :status="application.status" />
                 </a>
                 <p class="text-xs text-ink-500 dark:text-ink-400">
                   {{ application.applied_at|date:"DATE_FORMAT"|default:"—" }}

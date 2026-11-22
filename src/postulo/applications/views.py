@@ -554,6 +554,8 @@ class ApplicationDetailView(OwnedObjectMixin, DetailView):
         # is read from the same rows rather than asked for again (#239).
         context["events"] = list(self.object.events.all())
         context["ending"] = endings.read(self.object.status, endings.entries(context["events"]))
+        # The stage bar reads the same rows, as a list that loaded them would hand it (#1195).
+        self.object.status_log = [event for event in context["events"] if event.to_status]
         # What arrived about the listing, read through the posting rather than copied when
         # the application was made (#270): the first part of one history, stored once.
         context["listing_events"] = history_of(self.object.posting, self.object.owner)

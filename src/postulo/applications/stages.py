@@ -118,3 +118,7 @@ def counted(counts: dict | None) -> list[tuple[Stage, int]]:
     zeros."""
     counts = counts or {}
     return [(stage, int(counts.get(str(stage)) or 0)) for stage in Stage]
+
+
+#: The stages an application passes through on its way, without the one where it stops.
+LIVE: tuple[Stage, ...] = tuple(stage for stage in Stage if stage != Stage.ENDED)

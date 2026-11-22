@@ -23,6 +23,7 @@ All notable changes to Postulo are recorded here. The format follows
 
 ### 🔧 Changed
 
+- An application's status is drawn as a chip in its stage's colours wherever it shows, and its page shows the stages it has passed through, each with its date, ending with why it ended; a stage bar for the dashboard and boards counts applications per stage (#1195)
 - Every page takes on the redesign's colours (cool grey ground, white surfaces, a stronger blue) and rounder 10-pixel corners, in light, dark and high contrast; nothing moves (#1193)
 - The interface is set in Geist, with dates, times and figures in Geist Mono; both are served by the instance itself, so no page fetches a font from elsewhere. Scripts Geist lacks keep the system fonts (#1194)
 - The wiki compares calendar providers (CalDAV, Apple, Google, Microsoft, Proton, ICS addresses): what works today, what each needs and what it risks (#1254)

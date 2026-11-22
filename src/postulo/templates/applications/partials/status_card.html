@@ -26,6 +26,9 @@
 {% endcomment %}
 <div class="card mb-6" id="status-card">
   <c-section-title>{% translate "Move it along" %}</c-section-title>
+  {% comment %} How far it has got, stage by stage (#1195): in this card because it moves
+     with the status, read from the same timeline. {% endcomment %}
+  <c-stage-bar :application="application" class="mb-4" />
   {% comment %} When this one counts as quiet, by the person's own numbers (#1099). In this
      card because it moves with the status, and this is the region a status change swaps. {% endcomment %}
   {% if quiet_outlook %}

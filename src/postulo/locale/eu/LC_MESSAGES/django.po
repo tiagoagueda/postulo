@@ -852,6 +852,12 @@ msgid_plural "%(label)s still holds %(count)d records, and uninstalling it would
 msgstr[0] "%(label)s pluginak oraindik %(count)d erregistro dauka, eta desinstalatuz gero, ezerk irakurri, esportatu edo leheneratu ezin duen taula batean geratuko litzateke. Hustu lehenik pluginaren beraren orrietatik, edo itzali plugina horren ordez: itzalita, dena gordetzen da."
 msgstr[1] "%(label)s pluginak oraindik %(count)d erregistro ditu, eta desinstalatuz gero, ezerk irakurri, esportatu edo leheneratu ezin duen taula batean geratuko lirateke. Hustu lehenik pluginaren beraren orrietatik, edo itzali plugina horren ordez: itzalita, dena gordetzen da."
 
+#. what a pipeline bar shows, then every stage and its count: "Pipeline: Draft 3, Applied 3, Screening 1".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(label)s: %(stages)s"
+msgstr ""
+
 #: src/postulo/resume/candidate.py
 #, python-format
 msgid "%(language)s: %(fields)s"
@@ -1566,6 +1572,12 @@ msgstr "%(share)s%%"
 #: src/postulo/templates/jobs/listing_search.html
 #, python-format
 msgid "%(source)s: asked at %(hosts)s. It is sent the words, the place and the filters you search for, or an advert's number when you press Review, and nothing about you."
+msgstr ""
+
+#. one stage of the pipeline bar and how many applications are at it, read out as its text alternative: "Draft 3".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(stage)s %(count)s"
 msgstr ""
 
 #: src/postulo/applications/agenda.py
@@ -7713,6 +7725,10 @@ msgid "Every row of the table as it is now, not only the page on screen: your co
 msgstr "Taularen errenkada guztiak orain dagoen bezala, ez pantailako orria bakarrik: zure zutabeak zure ordenan, bere iragazki eta ordenazioarekin. Deskargatu egiten da, eta ez da Postulon gordetzen."
 
 #: src/postulo/templates/server/design.html
+msgid "Every status belongs to one of six stages, each with a colour of its own. The chip says the status in its stage's colours; the bar draws the stages one application has passed through, or how many applications stand at each."
+msgstr ""
+
+#: src/postulo/templates/server/design.html
 msgid "Every step derived from one radius, so there is one number to change."
 msgstr "Urrats guztiak erradio bakar batetik eratortzen dira, beraz, zenbaki bakarra aldatu behar da."
 
@@ -9145,6 +9161,10 @@ msgstr "Zenbateraino izan zaren hautatzailea"
 #: src/postulo/templates/applications/interview_list.html
 msgid "How did it go?"
 msgstr "Nola joan da?"
+
+#: src/postulo/templates/server/design.html
+msgid "How far one application has got"
+msgstr ""
 
 #: src/postulo/applications/widgets.py
 msgid "How far things got"
@@ -12814,6 +12834,11 @@ msgstr "Ez da CV batean inprimatzen."
 msgid "Not printed on any CV until they have agreed."
 msgstr "Ez da inongo CVtan inprimatzen onartu arte."
 
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "not reached"
+msgstr ""
+
 #: src/postulo/templates/applications/subscription_list.html
 msgid "Not read yet. It will be within minutes."
 msgstr "Oraindik irakurri gabe. Minutu gutxi barru irakurriko da."
@@ -13920,6 +13945,10 @@ msgid_plural "%(counter)s settled applications match these filters. The board sh
 msgstr[0] "Iragazki hauekin bat datorren hautagaitza itxi bat dago. Taulak oraindik bizirik dagoena soilik erakusten du; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">ikusi zerrenda-ikuspegian</a>."
 msgstr[1] "Iragazki hauekin bat datozen %(counter)s hautagaitza itxi daude. Taulak oraindik bizirik dagoena soilik erakusten du; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">ikusi zerrenda-ikuspegian</a>."
 
+#: src/postulo/templates/server/design.html
+msgid "One that ended"
+msgstr ""
+
 #: src/postulo/templates/applications/interview_form.html
 msgid "One that has already happened is recorded straight onto the timeline as held."
 msgstr "Dagoeneko gertatu dena zuzenean erregistratzen da denbora-lerroan, egindako gisa."
@@ -14748,6 +14777,10 @@ msgstr "%(version)s bertsioan finkatuta"
 #: src/postulo/plugins/models.py
 msgid "Pinned to a version"
 msgstr "Bertsio batean finkatuta"
+
+#: src/postulo/templates/server/design.html
+msgid "Pipeline"
+msgstr ""
 
 #: src/postulo/core/models.py src/postulo/jobs/search_views.py
 msgid "Place"
@@ -15715,6 +15748,11 @@ msgstr "Testu apalagoa: izenburu baten azpiko azalpena, edo inork bete ez duen b
 #, fuzzy
 msgid "Raised"
 msgstr "Altxatua"
+
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "reached, date not recorded"
+msgstr ""
 
 #: src/postulo/templates/server/people.html
 msgid "Reactivate"
@@ -17638,6 +17676,12 @@ msgstr "Azken aldiz gordetako ezarpenekin hasten du saioa eta han dagoena zerren
 msgid "since"
 msgstr "noiztik"
 
+#: src/postulo/templates/cotton/stage_bar.html
+#, python-format
+msgctxt "stage bar"
+msgid "since %(day)s"
+msgstr ""
+
 #: src/postulo/resume/models.py
 #, python-format
 msgid "since %(year)s"
@@ -17999,6 +18043,11 @@ msgstr "Egonkorra"
 #, fuzzy
 msgid "Staffing"
 msgstr "Langile-hautaketa"
+
+#: src/postulo/core/design.py src/postulo/templates/cotton/stage_bar.html
+#: src/postulo/templates/server/design.html
+msgid "Stages"
+msgstr ""
 
 #: src/postulo/templates/applications/ical_import.html
 #: src/postulo/templates/core/kind_file.html
@@ -23364,6 +23413,10 @@ msgstr "Non"
 #: src/postulo/templates/help/links.html
 msgid "Where a card has a <em>Service</em> menu, choose the service the address is on. Its icon is shown beside it, and the address is checked against what an address on that service looks like, so a mistyped one is refused, and the refusal says why. Paste an address without choosing a service, and saving chooses it where the address is on one Postulo knows."
 msgstr "Txartel batek <em>Zerbitzua</em> menua duenean, aukeratu helbidea zein zerbitzutan dagoen. Haren ikonoa ondoan erakusten da, eta helbidea zerbitzu horretako helbideen itxuraren arabera egiaztatzen da; beraz, gaizki idatzitako bat ukatu egiten da, eta ukoak zergatik den esaten du. Itsatsi helbide bat zerbitzurik aukeratu gabe, eta gordetzean aukeratu egiten da, helbidea Postulok ezagutzen duen zerbitzu batekoa bada."
+
+#: src/postulo/templates/server/design.html
+msgid "Where a set of applications stands"
+msgstr ""
 
 #: src/postulo/templates/cotton/identifier_schemes.html
 msgid "Where a value leads: an http or https address with <code dir=\"ltr\">{value}</code> where the identifier goes, after the host. <code dir=\"ltr\">person_link</code> is the address for a person, where that is another one."

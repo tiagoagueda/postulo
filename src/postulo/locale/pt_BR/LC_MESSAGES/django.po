@@ -852,6 +852,12 @@ msgid_plural "%(label)s still holds %(count)d records, and uninstalling it would
 msgstr[0] "%(label)s ainda contém %(count)d registro, e a desinstalação deixaria esse registro em uma tabela que nada consegue ler, exportar ou restaurar. Esvazie-o primeiro nas páginas do próprio plugin, ou desative o plugin em vez disso — desativado, ele mantém tudo."
 msgstr[1] "%(label)s ainda contém %(count)d registros, e a desinstalação deixaria esses registros em uma tabela que nada consegue ler, exportar ou restaurar. Esvazie-a primeiro nas páginas do próprio plugin, ou desative o plugin em vez disso — desativado, ele mantém tudo."
 
+#. what a pipeline bar shows, then every stage and its count: "Pipeline: Draft 3, Applied 3, Screening 1".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(label)s: %(stages)s"
+msgstr ""
+
 #: src/postulo/resume/candidate.py
 #, python-format
 msgid "%(language)s: %(fields)s"
@@ -1566,6 +1572,12 @@ msgstr "%(share)s%%"
 #: src/postulo/templates/jobs/listing_search.html
 #, python-format
 msgid "%(source)s: asked at %(hosts)s. It is sent the words, the place and the filters you search for, or an advert's number when you press Review, and nothing about you."
+msgstr ""
+
+#. one stage of the pipeline bar and how many applications are at it, read out as its text alternative: "Draft 3".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(stage)s %(count)s"
 msgstr ""
 
 #: src/postulo/applications/agenda.py
@@ -7705,6 +7717,10 @@ msgid "Every row of the table as it is now, not only the page on screen: your co
 msgstr "Todas as linhas da tabela como ela está agora, não só a página na tela: suas colunas na sua ordem, com os filtros e a ordenação dela. Baixado, e não mantido no Postulo."
 
 #: src/postulo/templates/server/design.html
+msgid "Every status belongs to one of six stages, each with a colour of its own. The chip says the status in its stage's colours; the bar draws the stages one application has passed through, or how many applications stand at each."
+msgstr ""
+
+#: src/postulo/templates/server/design.html
 msgid "Every step derived from one radius, so there is one number to change."
 msgstr "Cada nível é derivado de um único raio, então há só um número para mudar."
 
@@ -9144,6 +9160,10 @@ msgstr "O quão seletivo você tem sido"
 #: src/postulo/templates/applications/interview_list.html
 msgid "How did it go?"
 msgstr "Como foi?"
+
+#: src/postulo/templates/server/design.html
+msgid "How far one application has got"
+msgstr ""
 
 #: src/postulo/applications/widgets.py
 msgid "How far things got"
@@ -12822,6 +12842,11 @@ msgstr "Não é impresso no currículo."
 msgid "Not printed on any CV until they have agreed."
 msgstr "Não é impressa em nenhum currículo até a pessoa concordar."
 
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "not reached"
+msgstr ""
+
 #: src/postulo/templates/applications/subscription_list.html
 msgid "Not read yet. It will be within minutes."
 msgstr "Ainda não lido. Será em alguns minutos."
@@ -13929,6 +13954,10 @@ msgid_plural "%(counter)s settled applications match these filters. The board sh
 msgstr[0] "Uma candidatura encerrada corresponde a estes filtros. O quadro mostra apenas o que ainda está em andamento; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">veja-a na tabela</a>."
 msgstr[1] "%(counter)s candidaturas encerradas correspondem a estes filtros. O quadro mostra apenas o que ainda está em andamento; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">veja-as na tabela</a>."
 
+#: src/postulo/templates/server/design.html
+msgid "One that ended"
+msgstr ""
+
 #: src/postulo/templates/applications/interview_form.html
 msgid "One that has already happened is recorded straight onto the timeline as held."
 msgstr "Uma que já aconteceu é registrada diretamente na linha do tempo como realizada."
@@ -14755,6 +14784,10 @@ msgstr "Fixado na versão %(version)s"
 #: src/postulo/plugins/models.py
 msgid "Pinned to a version"
 msgstr "Fixado em uma versão"
+
+#: src/postulo/templates/server/design.html
+msgid "Pipeline"
+msgstr ""
 
 #: src/postulo/core/models.py src/postulo/jobs/search_views.py
 msgid "Place"
@@ -15726,6 +15759,11 @@ msgstr "Texto discreto: uma explicação sob um título, ou um valor que ningué
 #: src/postulo/core/design.py
 msgid "Raised"
 msgstr "Elevado"
+
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "reached, date not recorded"
+msgstr ""
 
 #: src/postulo/templates/server/people.html
 msgid "Reactivate"
@@ -17643,6 +17681,12 @@ msgstr "Entra com as configurações salvas por último e lista o que há lá. N
 msgid "since"
 msgstr "desde"
 
+#: src/postulo/templates/cotton/stage_bar.html
+#, python-format
+msgctxt "stage bar"
+msgid "since %(day)s"
+msgstr ""
+
 #: src/postulo/resume/models.py
 #, python-format
 msgid "since %(year)s"
@@ -18004,6 +18048,11 @@ msgstr "Estável"
 #, fuzzy
 msgid "Staffing"
 msgstr "Recrutamento e trabalho temporário"
+
+#: src/postulo/core/design.py src/postulo/templates/cotton/stage_bar.html
+#: src/postulo/templates/server/design.html
+msgid "Stages"
+msgstr ""
 
 #: src/postulo/templates/applications/ical_import.html
 #: src/postulo/templates/core/kind_file.html
@@ -23375,6 +23424,10 @@ msgstr "Onde"
 #: src/postulo/templates/help/links.html
 msgid "Where a card has a <em>Service</em> menu, choose the service the address is on. Its icon is shown beside it, and the address is checked against what an address on that service looks like, so a mistyped one is refused, and the refusal says why. Paste an address without choosing a service, and saving chooses it where the address is on one Postulo knows."
 msgstr "Quando um cartão tem um menu <em>Serviço</em>, escolha o serviço em que o endereço está. O ícone do serviço aparece ao lado, e o endereço é comparado com o formato que um endereço tem nesse serviço, então um endereço digitado errado é recusado, e a recusa diz por quê. Cole um endereço sem escolher um serviço e, ao salvar, o serviço é escolhido automaticamente, quando o endereço está em um serviço que o Postulo conhece."
+
+#: src/postulo/templates/server/design.html
+msgid "Where a set of applications stands"
+msgstr ""
 
 #: src/postulo/templates/cotton/identifier_schemes.html
 msgid "Where a value leads: an http or https address with <code dir=\"ltr\">{value}</code> where the identifier goes, after the host. <code dir=\"ltr\">person_link</code> is the address for a person, where that is another one."

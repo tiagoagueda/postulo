@@ -585,6 +585,43 @@ def days_in_stage(entered, today=None):
 
 
 @register.filter
+def stage_of(status) -> str:
+    """The stage an application's ``status`` is in (`applications.stages`, #1195), or ``""``
+    for a value that is no status: ``data-stage="{{ application.status|stage_of }}"``."""
+    from postulo.applications.stages import STAGE_OF_STATUS
+
+    stage = STAGE_OF_STATUS.get(status)
+    return str(stage) if stage is not None else ""
+
+
+@register.filter
+def status_label(status) -> str:
+    """The word for an application's ``status``, or the value itself where there is none."""
+    from postulo.applications.models import Status
+
+    return str(dict(Status.choices).get(status, status or ""))
+
+
+@register.simple_tag
+def stage_progress(application) -> list:
+    """``{% stage_progress application as steps %}``: the progress form of `<c-stage-bar>`,
+    each stage of one application reached, current or ahead, with its date (#1195). Reads the
+    status entries a list loaded beside it, or asks once (`stage_bar.progress`)."""
+    from postulo.applications.stage_bar import progress
+
+    return progress(application)
+
+
+@register.simple_tag
+def stage_proportion(counts, label: str = "") -> dict:
+    """``{% stage_proportion counts label as bar %}``: the proportion form of `<c-stage-bar>`,
+    a segment per stage as wide as its count and the sentence that says them (#1195)."""
+    from postulo.applications.stage_bar import proportion
+
+    return proportion(counts, label)
+
+
+@register.filter
 def named(label, what) -> str:
     """A declared label with its row filled in: ``label % {"what": what}``.
 

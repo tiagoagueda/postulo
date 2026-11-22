@@ -1,0 +1,14 @@
+{% load postulo %}
+<c-vars status label="" class="" />
+{% comment %} An application's status on its stage's chip colours (#1195).
+
+   `<c-stage-chip :status="application.status" />`
+
+   `status` is the application's status; the chip is painted in the colours of the stage it
+   is in (`applications.stages`), tint behind and ink on it, so *Acknowledged* wears
+   Applied's. The words are the status's own, the same a screen reader heard from the badge
+   this replaced: `label` is only for a caller that already holds them in another form. The
+   colour is never the only signal -- the name is always written -- and under forced colours
+   the chip keeps a border where its tint is taken away. `class` places it.
+{% endcomment %}
+<span class="stage-chip{% if class %} {{ class }}{% endif %}" data-stage="{{ status|stage_of }}" data-status="{{ status }}">{% if label %}{{ label }}{% else %}{{ status|status_label }}{% endif %}</span>

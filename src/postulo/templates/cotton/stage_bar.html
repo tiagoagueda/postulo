@@ -1,0 +1,72 @@
+{% load i18n postulo %}
+<c-vars application counts label="" legend=True class="" />
+{% comment %} The six stages as segments in their colours, in one of two forms (#1195).
+
+   Progress, on an application's page -- how far this one has got:
+
+   `<c-stage-bar :application="application" />`
+
+   The live stages in a row, those reached filled in their colour, the one it stands at
+   ringed and marked `aria-current="step"`, the rest grey; under each its name and when it
+   was entered. An application that ended is filled as far as the stage it ended at and
+   grey after it, and a last step, Ended, apart after a gap, says what it ended as and why.
+   Read from the status entries in hand or with one query (`stage_bar.progress`).
+
+   Proportion, on the dashboard and the boards -- where a set of applications stands:
+
+   `<c-stage-bar :counts="company.stage_counts" label="{% translate 'Pipeline' %}" />`
+
+   `counts` maps a stage (or a status, gathered into its stage) to a number, as a company's
+   `stage_counts` does. Each segment is as wide as its count, and Ended stands apart after a
+   gap. The drawing is one image whose name says every stage and its count after `label`
+   ("Pipeline: Draft 3, Applied 3, …"); `legend` writes the same under it for the eye, and
+   is turned off only where the page already writes the counts beside the bar.
+
+   Colour is never the only signal: each step's name and date, or each stage's count, is
+   text. Under forced colours the segments get borders, and those reached are filled in the
+   text colour. Logical layout only, so a page written right to left starts on the right.
+   `class` places it.
+{% endcomment %}
+{% if application %}
+  {% stage_progress application as steps %}
+  <ol class="stage-bar{% if class %} {{ class }}{% endif %}" data-form="progress" aria-label="{% translate 'Stages' %}">
+    {% for step in steps %}
+      <li class="stage-step" data-stage="{{ step.stage }}" data-state="{{ step.state }}"{% if step.state == "current" %} aria-current="step"{% endif %}>
+        <span class="stage-segment" aria-hidden="true"></span>
+        <span class="stage-step-name">{{ step.label }}</span>
+        <span class="stage-step-when figures">
+          {% if step.at %}
+            {% with day=step.at|date:"SHORT_DATE_FORMAT" %}
+              {% if step.state == "current" and step.stage != "ended" %}
+                <time datetime="{{ step.at|date:'Y-m-d' }}">{% blocktranslate trimmed context "stage bar" %}since {{ day }}{% endblocktranslate %}</time>
+              {% else %}
+                <time datetime="{{ step.at|date:'Y-m-d' }}">{{ day }}</time>
+              {% endif %}
+            {% endwith %}
+          {% elif step.state == "ahead" %}
+            <span aria-hidden="true">—</span><span class="sr-only">{% translate "not reached" context "stage bar" %}</span>
+          {% elif step.state == "reached" %}
+            <span aria-hidden="true">—</span><span class="sr-only">{% translate "reached, date not recorded" context "stage bar" %}</span>
+          {% endif %}
+        </span>
+        {% if step.note %}<span class="stage-step-note">{{ step.note }}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  {% stage_proportion counts label as bar %}
+  <div class="stage-bar{% if class %} {{ class }}{% endif %}" data-form="proportion">
+    <div class="stage-track" role="img" aria-label="{{ bar.summary }}">
+      {% for segment in bar.live %}{% if segment.count %}<span class="stage-segment grow-{{ segment.weight }}" data-stage="{{ segment.stage }}"></span>{% endif %}{% endfor %}
+      {% if bar.ended.count %}<span class="stage-segment grow-{{ bar.ended.weight }}" data-stage="ended"{% if bar.ended.count != bar.total %} data-apart{% endif %}></span>{% endif %}
+      {% if not bar.total %}<span class="stage-segment grow" data-stage=""></span>{% endif %}
+    </div>
+    {% if legend %}
+      <ul class="stage-legend" aria-hidden="true">
+        {% for segment in bar.segments %}
+          <li><span class="stage-swatch" data-stage="{{ segment.stage }}"></span>{{ segment.label }} <span class="figures">{{ segment.count }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endif %}

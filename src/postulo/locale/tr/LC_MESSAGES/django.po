@@ -852,6 +852,12 @@ msgid_plural "%(label)s still holds %(count)d records, and uninstalling it would
 msgstr[0] "%(label)s hâlâ %(count)d kayıt tutuyor ve kaldırılması onu hiçbir şeyin okuyamayacağı, dışa aktaramayacağı ya da geri yükleyemeyeceği bir tabloda bırakır. Önce eklentinin kendi sayfalarından boşaltın ya da bunun yerine eklentiyi kapatın — kapatmak her şeyi korur."
 msgstr[1] "%(label)s hâlâ %(count)d kayıt tutuyor ve kaldırılması onları hiçbir şeyin okuyamayacağı, dışa aktaramayacağı ya da geri yükleyemeyeceği bir tabloda bırakır. Önce eklentinin kendi sayfalarından boşaltın ya da bunun yerine eklentiyi kapatın — kapatmak her şeyi korur."
 
+#. what a pipeline bar shows, then every stage and its count: "Pipeline: Draft 3, Applied 3, Screening 1".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(label)s: %(stages)s"
+msgstr ""
+
 #: src/postulo/resume/candidate.py
 #, python-format
 msgid "%(language)s: %(fields)s"
@@ -1566,6 +1572,12 @@ msgstr "%%%(share)s"
 #: src/postulo/templates/jobs/listing_search.html
 #, python-format
 msgid "%(source)s: asked at %(hosts)s. It is sent the words, the place and the filters you search for, or an advert's number when you press Review, and nothing about you."
+msgstr ""
+
+#. one stage of the pipeline bar and how many applications are at it, read out as its text alternative: "Draft 3".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(stage)s %(count)s"
 msgstr ""
 
 #: src/postulo/applications/agenda.py
@@ -7709,6 +7721,10 @@ msgid "Every row of the table as it is now, not only the page on screen: your co
 msgstr "Tablonun şu anki hâliyle her satırı, yalnızca ekrandaki sayfa değil: sütunlarınız sizin sıranızla, tablonun filtreleri ve sıralamasıyla. İndirilir ve Postulo'da saklanmaz."
 
 #: src/postulo/templates/server/design.html
+msgid "Every status belongs to one of six stages, each with a colour of its own. The chip says the status in its stage's colours; the bar draws the stages one application has passed through, or how many applications stand at each."
+msgstr ""
+
+#: src/postulo/templates/server/design.html
 msgid "Every step derived from one radius, so there is one number to change."
 msgstr "Her adım tek bir yarıçaptan türetilir, böylece değiştirilecek tek bir sayı vardır."
 
@@ -9145,6 +9161,10 @@ msgstr "Ne kadar seçici davrandığınız"
 #: src/postulo/templates/applications/interview_list.html
 msgid "How did it go?"
 msgstr "Nasıl geçti?"
+
+#: src/postulo/templates/server/design.html
+msgid "How far one application has got"
+msgstr ""
 
 #: src/postulo/applications/widgets.py
 msgid "How far things got"
@@ -12830,6 +12850,11 @@ msgstr "CV'de basılmaz."
 msgid "Not printed on any CV until they have agreed."
 msgstr "Kabul edene kadar hiçbir CV'de basılmaz."
 
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "not reached"
+msgstr ""
+
 #: src/postulo/templates/applications/subscription_list.html
 msgid "Not read yet. It will be within minutes."
 msgstr "Henüz okunmadı. Birkaç dakika içinde okunacak."
@@ -13934,6 +13959,10 @@ msgid_plural "%(counter)s settled applications match these filters. The board sh
 msgstr[0] "Bu filtrelere uyan sonuçlanmış bir başvuru var. Pano yalnızca hâlâ süren başvuruları gösterir; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">onu tabloda görün</a>."
 msgstr[1] "Bu filtrelere uyan %(counter)s sonuçlanmış başvuru var. Pano yalnızca hâlâ süren başvuruları gösterir; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">onları tabloda görün</a>."
 
+#: src/postulo/templates/server/design.html
+msgid "One that ended"
+msgstr ""
+
 #: src/postulo/templates/applications/interview_form.html
 msgid "One that has already happened is recorded straight onto the timeline as held."
 msgstr "Zaten gerçekleşmiş bir görüşme, doğrudan zaman çizelgesine “yapıldı” olarak kaydedilir."
@@ -14764,6 +14793,10 @@ msgstr "%(version)s sürümüne sabitlenmiş"
 #: src/postulo/plugins/models.py
 msgid "Pinned to a version"
 msgstr "Bir sürüme sabitlenmiş"
+
+#: src/postulo/templates/server/design.html
+msgid "Pipeline"
+msgstr ""
 
 #: src/postulo/core/models.py src/postulo/jobs/search_views.py
 msgid "Place"
@@ -15734,6 +15767,11 @@ msgstr "Daha sönük metin: bir başlığın altındaki açıklama ya da kimseni
 #: src/postulo/core/design.py
 msgid "Raised"
 msgstr "Yükseltilmiş"
+
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "reached, date not recorded"
+msgstr ""
 
 #: src/postulo/templates/server/people.html
 msgid "Reactivate"
@@ -17659,6 +17697,12 @@ msgstr "En son kaydedilen ayarlarla giriş yapar ve orada olanları listeler. Bu
 msgid "since"
 msgstr "beri"
 
+#: src/postulo/templates/cotton/stage_bar.html
+#, python-format
+msgctxt "stage bar"
+msgid "since %(day)s"
+msgstr ""
+
 #: src/postulo/resume/models.py
 #, python-format
 msgid "since %(year)s"
@@ -18018,6 +18062,11 @@ msgstr "Kararlı"
 #: src/postulo/jobs/industries.py
 msgid "Staffing"
 msgstr "Personel temini"
+
+#: src/postulo/core/design.py src/postulo/templates/cotton/stage_bar.html
+#: src/postulo/templates/server/design.html
+msgid "Stages"
+msgstr ""
 
 #: src/postulo/templates/applications/ical_import.html
 #: src/postulo/templates/core/kind_file.html
@@ -23398,6 +23447,10 @@ msgstr "Nerede"
 #: src/postulo/templates/help/links.html
 msgid "Where a card has a <em>Service</em> menu, choose the service the address is on. Its icon is shown beside it, and the address is checked against what an address on that service looks like, so a mistyped one is refused, and the refusal says why. Paste an address without choosing a service, and saving chooses it where the address is on one Postulo knows."
 msgstr "Bir kartta <em>Hizmet</em> menüsü varsa, adresin bulunduğu hizmeti seçin. Simgesi yanında gösterilir ve adres, o hizmetteki bir adresin nasıl göründüğüne göre denetlenir; böylece yanlış yazılmış bir adres reddedilir ve ret nedeni belirtilir. Hizmet seçmeden bir adres yapıştırırsanız, adres Postulo'nun tanıdığı bir hizmetteyse kaydetme işlemi hizmeti seçer."
+
+#: src/postulo/templates/server/design.html
+msgid "Where a set of applications stands"
+msgstr ""
 
 #: src/postulo/templates/cotton/identifier_schemes.html
 msgid "Where a value leads: an http or https address with <code dir=\"ltr\">{value}</code> where the identifier goes, after the host. <code dir=\"ltr\">person_link</code> is the address for a person, where that is another one."

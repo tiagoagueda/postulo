@@ -116,6 +116,10 @@
   "bg-{background,foreground,card,primary,secondary,muted,accent,destructive,border,input,ring}"
 );
 
+/* The widths of the stage bar's segments, each its share in whole percent (#1195): written
+   by `stages.proportion` as `grow-37`, which no template spells out. */
+@source inline("grow-{1..100}");
+
 /*
  * But not the templates that become PDFs. They carry their own inline stylesheet and never
  * load this one, and the scanner reads the words in that CSS as candidate classes -- which is
@@ -2558,6 +2562,177 @@ progress.funnel-bar::-moz-progress-bar {
 
   .translation-bar > [data-part="untranslated"] {
     @apply fill-input;
+  }
+}
+
+/* ------------------------------------------------------------- stages (#1195) */
+
+/*
+  An application's stage: `<c-stage-chip>`, its status on the stage's tint in the stage's
+  ink, and `<c-stage-bar>`, the six stages as segments in their colours -- a row of steps for
+  one application, or one bar whose segments are as wide as their counts. Each stage sets
+  three variables from its `--color-stage-*` tokens and everything below paints with them,
+  so the dark theme and `prefers-contrast: more` come with the tokens (#1193).
+
+  A segment's width in the proportion form is a `grow-*` utility (safelisted with `@source`
+  above), because the policy refuses `style="flex-grow: 3"`. The words are always there:
+  the steps' names and dates, the bar's name and its legend.
+*/
+@layer components {
+  :where(.stage-chip, .stage-step, .stage-segment, .stage-swatch)[data-stage="draft"] {
+    --stage: var(--color-stage-draft);
+    --stage-tint: var(--color-stage-draft-tint);
+    --stage-ink: var(--color-stage-draft-ink);
+  }
+
+  :where(.stage-chip, .stage-step, .stage-segment, .stage-swatch)[data-stage="applied"] {
+    --stage: var(--color-stage-applied);
+    --stage-tint: var(--color-stage-applied-tint);
+    --stage-ink: var(--color-stage-applied-ink);
+  }
+
+  :where(.stage-chip, .stage-step, .stage-segment, .stage-swatch)[data-stage="screening"] {
+    --stage: var(--color-stage-screening);
+    --stage-tint: var(--color-stage-screening-tint);
+    --stage-ink: var(--color-stage-screening-ink);
+  }
+
+  :where(.stage-chip, .stage-step, .stage-segment, .stage-swatch)[data-stage="interviewing"] {
+    --stage: var(--color-stage-interviewing);
+    --stage-tint: var(--color-stage-interviewing-tint);
+    --stage-ink: var(--color-stage-interviewing-ink);
+  }
+
+  :where(.stage-chip, .stage-step, .stage-segment, .stage-swatch)[data-stage="offer"] {
+    --stage: var(--color-stage-offer);
+    --stage-tint: var(--color-stage-offer-tint);
+    --stage-ink: var(--color-stage-offer-ink);
+  }
+
+  :where(.stage-chip, .stage-step, .stage-segment, .stage-swatch)[data-stage="ended"] {
+    --stage: var(--color-stage-ended);
+    --stage-tint: var(--color-stage-ended-tint);
+    --stage-ink: var(--color-stage-ended-ink);
+  }
+
+  /* The chip. A transparent border, which forced colours turn into a visible one. */
+  .stage-chip {
+    @apply inline-flex h-[1.375rem] max-w-full items-center rounded-chip border border-transparent
+      px-2 text-xs font-semibold whitespace-nowrap;
+    background-color: var(--stage-tint, var(--color-muted));
+    color: var(--stage-ink, var(--color-foreground));
+  }
+
+  .stage-bar {
+    @apply m-0 list-none p-0;
+  }
+
+  .stage-segment {
+    @apply block rounded-[4px];
+    background-color: var(--stage, var(--color-border));
+  }
+
+  /* Progress: one step per stage, in a row, Ended apart after a gap. */
+  .stage-bar[data-form="progress"] {
+    @apply flex gap-1;
+  }
+
+  .stage-step {
+    @apply flex min-w-0 flex-1 basis-0 flex-col gap-1.5;
+  }
+
+  .stage-step[data-stage="ended"] {
+    @apply ms-2;
+  }
+
+  .stage-step > .stage-segment {
+    @apply h-2.5;
+  }
+
+  .stage-step[data-state="ahead"] > .stage-segment {
+    background-color: var(--color-border);
+  }
+
+  .stage-step[data-state="current"] > .stage-segment {
+    outline: 2px solid var(--stage);
+    outline-offset: 2px;
+  }
+
+  .stage-step-name {
+    @apply text-sm font-medium [overflow-wrap:anywhere];
+  }
+
+  .stage-step[data-state="current"] > .stage-step-name {
+    @apply font-bold;
+  }
+
+  .stage-step[data-state="ahead"] > .stage-step-name {
+    @apply font-normal text-muted-foreground;
+  }
+
+  .stage-step-when {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .stage-step[data-state="current"] > .stage-step-when {
+    color: var(--stage-ink);
+  }
+
+  .stage-step-note {
+    @apply text-xs [overflow-wrap:anywhere];
+    color: var(--stage-ink);
+  }
+
+  /* Proportion: one bar, each segment as wide as its count, Ended apart. */
+  .stage-track {
+    @apply flex h-3.5 gap-[3px];
+  }
+
+  .stage-track > .stage-segment {
+    @apply min-w-1 basis-0;
+  }
+
+  .stage-track > .stage-segment[data-apart] {
+    @apply ms-2;
+  }
+
+  .stage-legend {
+    @apply mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground;
+  }
+
+  .stage-legend > li {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  .stage-legend .figures {
+    @apply text-foreground;
+  }
+
+  .stage-swatch {
+    @apply inline-block size-2 shrink-0 rounded-[2px];
+    background-color: var(--stage);
+  }
+
+  /* Forced colours take every background away. The segments keep a border; those reached
+     -- and every segment of the proportion form, whose counts are written -- are filled in
+     the text colour, the stages ahead left empty, and the current one keeps its ring. */
+  @media (forced-colors: active) {
+    .stage-segment,
+    .stage-swatch {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background-color: CanvasText;
+    }
+
+    .stage-step[data-state="ahead"] > .stage-segment,
+    .stage-track > .stage-segment[data-stage=""] {
+      background-color: Canvas;
+    }
+
+    .stage-step[data-state="current"] > .stage-segment {
+      background-color: Highlight;
+      outline-color: CanvasText;
+    }
   }
 }
 

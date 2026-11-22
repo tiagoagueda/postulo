@@ -1018,6 +1018,12 @@ msgstr[1] "%(label)s għadu jżomm %(count)d rekords, u jekk tiddiżinstallah da
 msgstr[2] "%(label)s għadu jżomm %(count)d rekord, u jekk tiddiżinstallah dawn jibqgħu f'tabella li xejn ma jista' jaqra, jesporta jew jirrestawra. L-ewwel battalha mill-paġni proprji tal-plugin, jew itfi l-plugin minflok — meta jkun mitfi jżomm kollox."
 msgstr[3] "%(label)s għadu jżomm %(count)d rekord, u jekk tiddiżinstallah dawn jibqgħu f'tabella li xejn ma jista' jaqra, jesporta jew jirrestawra. L-ewwel battalha mill-paġni proprji tal-plugin, jew itfi l-plugin minflok — meta jkun mitfi jżomm kollox."
 
+#. what a pipeline bar shows, then every stage and its count: "Pipeline: Draft 3, Applied 3, Screening 1".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(label)s: %(stages)s"
+msgstr ""
+
 #: src/postulo/resume/candidate.py
 #, python-format
 msgid "%(language)s: %(fields)s"
@@ -1744,6 +1750,12 @@ msgstr "%(share)s%%"
 #: src/postulo/templates/jobs/listing_search.html
 #, python-format
 msgid "%(source)s: asked at %(hosts)s. It is sent the words, the place and the filters you search for, or an advert's number when you press Review, and nothing about you."
+msgstr ""
+
+#. one stage of the pipeline bar and how many applications are at it, read out as its text alternative: "Draft 3".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(stage)s %(count)s"
 msgstr ""
 
 #: src/postulo/applications/agenda.py
@@ -8009,6 +8021,10 @@ msgid "Every row of the table as it is now, not only the page on screen: your co
 msgstr "Kull ringiela tat-tabella kif inhi issa, mhux biss il-paġna fuq l-iskrin: il-kolonni tiegħek fl-ordni tiegħek, bil-filtri u l-ordni tagħha. Jitniżżel, u ma jinżammx f'Postulo."
 
 #: src/postulo/templates/server/design.html
+msgid "Every status belongs to one of six stages, each with a colour of its own. The chip says the status in its stage's colours; the bar draws the stages one application has passed through, or how many applications stand at each."
+msgstr ""
+
+#: src/postulo/templates/server/design.html
 msgid "Every step derived from one radius, so there is one number to change."
 msgstr "Kull pass derivat minn raġġ wieħed, għalhekk hemm numru wieħed biss li trid tbiddel."
 
@@ -9467,6 +9483,10 @@ msgstr "Kemm kont selettiv"
 #: src/postulo/templates/applications/interview_list.html
 msgid "How did it go?"
 msgstr "Kif marret?"
+
+#: src/postulo/templates/server/design.html
+msgid "How far one application has got"
+msgstr ""
 
 #: src/postulo/applications/widgets.py
 msgid "How far things got"
@@ -13191,6 +13211,11 @@ msgstr "Mhux stampat fuq CV."
 msgid "Not printed on any CV until they have agreed."
 msgstr "Mhux stampat fuq ebda CV sakemm ma jkunux qablu."
 
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "not reached"
+msgstr ""
+
 #: src/postulo/templates/applications/subscription_list.html
 msgid "Not read yet. It will be within minutes."
 msgstr "Għadu ma nqarax. Se jinqara fi ftit minuti."
@@ -14347,6 +14372,10 @@ msgstr[1] "%(counter)s applikazzjonijiet konklużi jaqblu ma' dawn il-filtri. Il
 msgstr[2] "%(counter)s applikazzjoni konkluża jaqblu ma' dawn il-filtri. Il-bord juri biss dak li għadu ħaj; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">arahom fit-tabella</a>."
 msgstr[3] "%(counter)s applikazzjoni konkluża jaqblu ma' dawn il-filtri. Il-bord juri biss dak li għadu ħaj; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">arahom fit-tabella</a>."
 
+#: src/postulo/templates/server/design.html
+msgid "One that ended"
+msgstr ""
+
 #: src/postulo/templates/applications/interview_form.html
 msgid "One that has already happened is recorded straight onto the timeline as held."
 msgstr "Waħda li diġà saret tiġi rreġistrata direttament fuq il-kronoloġija bħala saret."
@@ -15195,6 +15224,10 @@ msgstr "Imwaħħal ma' %(version)s"
 #, fuzzy
 msgid "Pinned to a version"
 msgstr "Imwaħħal ma' verżjoni"
+
+#: src/postulo/templates/server/design.html
+msgid "Pipeline"
+msgstr ""
 
 #: src/postulo/core/models.py src/postulo/jobs/search_views.py
 msgid "Place"
@@ -16186,6 +16219,11 @@ msgstr "Test iktar kwiet: spjegazzjoni taħt titlu, jew valur li ħadd ma mela."
 #, fuzzy
 msgid "Raised"
 msgstr "Mgħolli"
+
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "reached, date not recorded"
+msgstr ""
 
 #: src/postulo/templates/server/people.html
 msgid "Reactivate"
@@ -18148,6 +18186,12 @@ msgstr "Jidħol bis-settings kif ġew issejvjati l-aħħar darba u jelenka x'hem
 msgid "since"
 msgstr "minn"
 
+#: src/postulo/templates/cotton/stage_bar.html
+#, python-format
+msgctxt "stage bar"
+msgid "since %(day)s"
+msgstr ""
+
 #: src/postulo/resume/models.py
 #, python-format
 msgid "since %(year)s"
@@ -18516,6 +18560,11 @@ msgstr "Stabbli"
 #, fuzzy
 msgid "Staffing"
 msgstr "Provvista tal-persunal"
+
+#: src/postulo/core/design.py src/postulo/templates/cotton/stage_bar.html
+#: src/postulo/templates/server/design.html
+msgid "Stages"
+msgstr ""
 
 #: src/postulo/templates/applications/ical_import.html
 #: src/postulo/templates/core/kind_file.html
@@ -23981,6 +24030,10 @@ msgstr "Fejn"
 #: src/postulo/templates/help/links.html
 msgid "Where a card has a <em>Service</em> menu, choose the service the address is on. Its icon is shown beside it, and the address is checked against what an address on that service looks like, so a mistyped one is refused, and the refusal says why. Paste an address without choosing a service, and saving chooses it where the address is on one Postulo knows."
 msgstr "Fejn karta għandha menu ta' <em>Servizz</em>, agħżel is-servizz li fuqu hu l-indirizz. L-ikona tiegħu tintwera ħdejha, u l-indirizz jiġi ċċekkjat kontra kif jidher indirizz fuq dak is-servizz, biex wieħed ittajpjat ħażin jiġi rrifjutat, u r-rifjut jgħid għaliex. Waħħal indirizz mingħajr ma tagħżel servizz, u meta tissejvja jintgħażel waħdu, jekk l-indirizz ikun fuq servizz li Postulo jaf."
+
+#: src/postulo/templates/server/design.html
+msgid "Where a set of applications stands"
+msgstr ""
 
 #: src/postulo/templates/cotton/identifier_schemes.html
 msgid "Where a value leads: an http or https address with <code dir=\"ltr\">{value}</code> where the identifier goes, after the host. <code dir=\"ltr\">person_link</code> is the address for a person, where that is another one."

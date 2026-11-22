@@ -403,6 +403,38 @@
     </div>
   </section>
 
+  <!-- ------------------------------------------------------------------- stages -->
+  <section id="design-stages" class="mb-10" aria-labelledby="design-stages-heading">
+    <c-section-title id="design-stages-heading">
+      {% translate "Stages" %}
+      <c-slot name="subtitle">{% blocktranslate trimmed %}
+        Every status belongs to one of six stages, each with a colour of its own. The chip
+        says the status in its stage's colours; the bar draws the stages one application
+        has passed through, or how many applications stand at each.
+      {% endblocktranslate %}</c-slot>
+    </c-section-title>
+    <div class="card space-y-6">
+      <div>
+        <h3 class="mb-2 text-sm font-medium">{% translate "Chips" %}</h3>
+        <span class="flex flex-wrap items-center gap-1">
+          {% for status in stage_statuses %}<c-stage-chip :status="status" />{% endfor %}
+        </span>
+      </div>
+      <div>
+        <h3 class="mb-2 text-sm font-medium">{% translate "How far one application has got" %}</h3>
+        <c-stage-bar :application="stage_live" />
+      </div>
+      <div>
+        <h3 class="mb-2 text-sm font-medium">{% translate "One that ended" %}</h3>
+        <c-stage-bar :application="stage_ended" />
+      </div>
+      <div>
+        <h3 class="mb-2 text-sm font-medium">{% translate "Where a set of applications stands" %}</h3>
+        <c-stage-bar :counts="stage_counts" label="{% translate 'Pipeline' %}" />
+      </div>
+    </div>
+  </section>
+
   <!-- ------------------------------------------------------------------ density -->
   <section id="design-density" class="mb-10" aria-labelledby="design-density-heading">
     <c-section-title id="design-density-heading">

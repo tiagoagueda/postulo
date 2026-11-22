@@ -935,6 +935,12 @@ msgstr[0] "%(label)s stále obsahuje %(count)d záznam a odinštalovaním by zos
 msgstr[1] "%(label)s stále obsahuje %(count)d záznamy a odinštalovaním by zostali v tabuľke, ktorú nič nevie prečítať, exportovať ani obnoviť. Najprv ich vymažte na stránkach samotného zásuvného modulu, alebo zásuvný modul radšej vypnite – vypnutie zachová všetko."
 msgstr[2] "%(label)s stále obsahuje %(count)d záznamov a odinštalovaním by zostali v tabuľke, ktorú nič nevie prečítať, exportovať ani obnoviť. Najprv ich vymažte na stránkach samotného zásuvného modulu, alebo zásuvný modul radšej vypnite – vypnutie zachová všetko."
 
+#. what a pipeline bar shows, then every stage and its count: "Pipeline: Draft 3, Applied 3, Screening 1".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(label)s: %(stages)s"
+msgstr ""
+
 #: src/postulo/resume/candidate.py
 #, python-format
 msgid "%(language)s: %(fields)s"
@@ -1655,6 +1661,12 @@ msgstr "%(share)s%%"
 #: src/postulo/templates/jobs/listing_search.html
 #, python-format
 msgid "%(source)s: asked at %(hosts)s. It is sent the words, the place and the filters you search for, or an advert's number when you press Review, and nothing about you."
+msgstr ""
+
+#. one stage of the pipeline bar and how many applications are at it, read out as its text alternative: "Draft 3".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(stage)s %(count)s"
 msgstr ""
 
 #: src/postulo/applications/agenda.py
@@ -7820,6 +7832,10 @@ msgid "Every row of the table as it is now, not only the page on screen: your co
 msgstr "Každý riadok tabuľky v aktuálnom stave, nielen stránka na obrazovke: vaše stĺpce vo vašom poradí, s jej filtrami a zoradením. Stiahne sa a v Postulo sa neuloží."
 
 #: src/postulo/templates/server/design.html
+msgid "Every status belongs to one of six stages, each with a colour of its own. The chip says the status in its stage's colours; the bar draws the stages one application has passed through, or how many applications stand at each."
+msgstr ""
+
+#: src/postulo/templates/server/design.html
 msgid "Every step derived from one radius, so there is one number to change."
 msgstr "Každý stupeň je odvodený z jedného polomeru, takže stačí zmeniť jedno číslo."
 
@@ -9252,6 +9268,10 @@ msgstr "Akí ste boli vyberaví"
 #: src/postulo/templates/applications/interview_list.html
 msgid "How did it go?"
 msgstr "Ako to dopadlo?"
+
+#: src/postulo/templates/server/design.html
+msgid "How far one application has got"
+msgstr ""
 
 #: src/postulo/applications/widgets.py
 msgid "How far things got"
@@ -12926,6 +12946,11 @@ msgstr "V životopise sa nevytlačí."
 msgid "Not printed on any CV until they have agreed."
 msgstr "Nevytlačí sa v žiadnom životopise, kým nevyjadria súhlas."
 
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "not reached"
+msgstr ""
+
 #: src/postulo/templates/applications/subscription_list.html
 msgid "Not read yet. It will be within minutes."
 msgstr "Ešte neprečítané. Stane sa tak v priebehu niekoľkých minút."
@@ -14049,6 +14074,10 @@ msgstr[0] "Týmto filtrom zodpovedá jedna uzavretá žiadosť. Nástenka ukazuj
 msgstr[1] "Týmto filtrom zodpovedajú %(counter)s uzavreté žiadosti. Nástenka ukazuje len to, čo je ešte aktívne; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">pozrite si ich v tabuľke</a>."
 msgstr[2] "Týmto filtrom zodpovedá %(counter)s uzavretých žiadostí. Nástenka ukazuje len to, čo je ešte aktívne; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">pozrite si ich v tabuľke</a>."
 
+#: src/postulo/templates/server/design.html
+msgid "One that ended"
+msgstr ""
+
 #: src/postulo/templates/applications/interview_form.html
 msgid "One that has already happened is recorded straight onto the timeline as held."
 msgstr "Pohovor, ktorý sa už konal, sa zapíše rovno na časovú os ako uskutočnený."
@@ -14879,6 +14908,10 @@ msgstr "Pripnuté na %(version)s"
 #: src/postulo/plugins/models.py
 msgid "Pinned to a version"
 msgstr "Pripnuté na verziu"
+
+#: src/postulo/templates/server/design.html
+msgid "Pipeline"
+msgstr ""
 
 #: src/postulo/core/models.py src/postulo/jobs/search_views.py
 msgid "Place"
@@ -15852,6 +15885,11 @@ msgstr "Tichší text: vysvetlenie pod nadpisom alebo hodnota, ktorú nikto nevy
 #: src/postulo/core/design.py
 msgid "Raised"
 msgstr "Vyvýšené"
+
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "reached, date not recorded"
+msgstr ""
 
 #: src/postulo/templates/server/people.html
 msgid "Reactivate"
@@ -17777,6 +17815,12 @@ msgstr "Prihlási sa s naposledy uloženými nastaveniami a vypíše, čo tam je
 msgid "since"
 msgstr "od"
 
+#: src/postulo/templates/cotton/stage_bar.html
+#, python-format
+msgctxt "stage bar"
+msgid "since %(day)s"
+msgstr ""
+
 #: src/postulo/resume/models.py
 #, python-format
 msgid "since %(year)s"
@@ -18134,6 +18178,11 @@ msgstr "Stabilné"
 #: src/postulo/jobs/industries.py
 msgid "Staffing"
 msgstr "Personálne služby"
+
+#: src/postulo/core/design.py src/postulo/templates/cotton/stage_bar.html
+#: src/postulo/templates/server/design.html
+msgid "Stages"
+msgstr ""
 
 #: src/postulo/templates/applications/ical_import.html
 #: src/postulo/templates/core/kind_file.html
@@ -23517,6 +23566,10 @@ msgstr "Kde"
 #: src/postulo/templates/help/links.html
 msgid "Where a card has a <em>Service</em> menu, choose the service the address is on. Its icon is shown beside it, and the address is checked against what an address on that service looks like, so a mistyped one is refused, and the refusal says why. Paste an address without choosing a service, and saving chooses it where the address is on one Postulo knows."
 msgstr "Kde má karta zoznam <em>Služba</em>, vyberte službu, na ktorej je adresa. Vedľa nej sa zobrazí jej ikona a adresa sa porovná s tým, ako vyzerá adresa v tejto službe, takže preklep sa odmietne a odmietnutie uvedie dôvod. Ak vložíte adresu bez voľby služby, uloženie ju zvolí, ak je adresa v službe, ktorú Postulo pozná."
+
+#: src/postulo/templates/server/design.html
+msgid "Where a set of applications stands"
+msgstr ""
 
 #: src/postulo/templates/cotton/identifier_schemes.html
 msgid "Where a value leads: an http or https address with <code dir=\"ltr\">{value}</code> where the identifier goes, after the host. <code dir=\"ltr\">person_link</code> is the address for a person, where that is another one."

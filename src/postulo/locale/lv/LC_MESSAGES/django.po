@@ -935,6 +935,12 @@ msgstr[0] "%(label)s joprojām satur %(count)d ierakstu, un atinstalēšana to a
 msgstr[1] "%(label)s joprojām satur %(count)d ierakstus, un atinstalēšana tos atstātu tabulā, ko nekas nevar nolasīt, eksportēt vai atjaunot. Vispirms iztukšojiet tos paša spraudņa lapās vai tā vietā izslēdziet spraudni — izslēgšana saglabā visu."
 msgstr[2] "%(label)s joprojām satur %(count)d ierakstu, un atinstalēšana tos atstātu tabulā, ko nekas nevar nolasīt, eksportēt vai atjaunot. Vispirms iztukšojiet tos paša spraudņa lapās vai tā vietā izslēdziet spraudni — izslēgšana saglabā visu."
 
+#. what a pipeline bar shows, then every stage and its count: "Pipeline: Draft 3, Applied 3, Screening 1".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(label)s: %(stages)s"
+msgstr ""
+
 #: src/postulo/resume/candidate.py
 #, python-format
 msgid "%(language)s: %(fields)s"
@@ -1655,6 +1661,12 @@ msgstr "%(share)s%%"
 #: src/postulo/templates/jobs/listing_search.html
 #, python-format
 msgid "%(source)s: asked at %(hosts)s. It is sent the words, the place and the filters you search for, or an advert's number when you press Review, and nothing about you."
+msgstr ""
+
+#. one stage of the pipeline bar and how many applications are at it, read out as its text alternative: "Draft 3".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(stage)s %(count)s"
 msgstr ""
 
 #: src/postulo/applications/agenda.py
@@ -7832,6 +7844,10 @@ msgid "Every row of the table as it is now, not only the page on screen: your co
 msgstr "Visas tabulas rindas tās pašreizējā veidā, ne tikai ekrānā redzamā lapa: jūsu kolonnas jūsu secībā, ar tās filtriem un kārtojumu. Tiek lejupielādēts, un Postulo to neglabā."
 
 #: src/postulo/templates/server/design.html
+msgid "Every status belongs to one of six stages, each with a colour of its own. The chip says the status in its stage's colours; the bar draws the stages one application has passed through, or how many applications stand at each."
+msgstr ""
+
+#: src/postulo/templates/server/design.html
 msgid "Every step derived from one radius, so there is one number to change."
 msgstr "Katrs solis atvasināts no viena rādiusa, tāpēc ir viens skaitlis, ko mainīt."
 
@@ -9281,6 +9297,10 @@ msgstr "Cik izvēlīgs esat bijis"
 #: src/postulo/templates/applications/interview_list.html
 msgid "How did it go?"
 msgstr "Kā gāja?"
+
+#: src/postulo/templates/server/design.html
+msgid "How far one application has got"
+msgstr ""
 
 #: src/postulo/applications/widgets.py
 msgid "How far things got"
@@ -12975,6 +12995,11 @@ msgstr "CV to neizdrukā."
 msgid "Not printed on any CV until they have agreed."
 msgstr "CV netiek drukāts, kamēr viņš nav piekritis."
 
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "not reached"
+msgstr ""
+
 #: src/postulo/templates/applications/subscription_list.html
 msgid "Not read yet. It will be within minutes."
 msgstr "Vēl nav nolasīts. Tas notiks dažu minūšu laikā."
@@ -14106,6 +14131,10 @@ msgstr[0] "Šiem filtriem atbilst %(counter)s noslēgts pieteikums. Tāfele rād
 msgstr[1] "Šiem filtriem atbilst %(counter)s noslēgti pieteikumi. Tāfele rāda tikai to, kas vēl ir aktīvs; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">apskatiet tos tabulā</a>."
 msgstr[2] "Šiem filtriem atbilst %(counter)s noslēgtu pieteikumu. Tāfele rāda tikai to, kas vēl ir aktīvs; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">apskatiet tos tabulā</a>."
 
+#: src/postulo/templates/server/design.html
+msgid "One that ended"
+msgstr ""
+
 #: src/postulo/templates/applications/interview_form.html
 msgid "One that has already happened is recorded straight onto the timeline as held."
 msgstr "Intervija, kas jau notikusi, tiek uzreiz ierakstīta laika skalā kā notikusi."
@@ -14939,6 +14968,10 @@ msgstr "Piesprausts pie %(version)s"
 #: src/postulo/plugins/models.py
 msgid "Pinned to a version"
 msgstr "Piesprausts pie versijas"
+
+#: src/postulo/templates/server/design.html
+msgid "Pipeline"
+msgstr ""
 
 #: src/postulo/core/models.py src/postulo/jobs/search_views.py
 msgid "Place"
@@ -15915,6 +15948,11 @@ msgstr "Klusāks teksts: paskaidrojums zem virsraksta vai vērtība, ko neviens 
 #: src/postulo/core/design.py
 msgid "Raised"
 msgstr "Paaugstināts"
+
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "reached, date not recorded"
+msgstr ""
 
 #: src/postulo/templates/server/people.html
 msgid "Reactivate"
@@ -17839,6 +17877,12 @@ msgstr "Pierakstās ar pēdējoreiz saglabātajiem iestatījumiem un parāda, ka
 msgid "since"
 msgstr "kopš"
 
+#: src/postulo/templates/cotton/stage_bar.html
+#, python-format
+msgctxt "stage bar"
+msgid "since %(day)s"
+msgstr ""
+
 #: src/postulo/resume/models.py
 #, python-format
 msgid "since %(year)s"
@@ -18195,6 +18239,11 @@ msgstr "Stabils"
 #: src/postulo/jobs/industries.py
 msgid "Staffing"
 msgstr "Personāla pakalpojumi"
+
+#: src/postulo/core/design.py src/postulo/templates/cotton/stage_bar.html
+#: src/postulo/templates/server/design.html
+msgid "Stages"
+msgstr ""
 
 #: src/postulo/templates/applications/ical_import.html
 #: src/postulo/templates/core/kind_file.html
@@ -23575,6 +23624,10 @@ msgstr "Kur"
 #: src/postulo/templates/help/links.html
 msgid "Where a card has a <em>Service</em> menu, choose the service the address is on. Its icon is shown beside it, and the address is checked against what an address on that service looks like, so a mistyped one is refused, and the refusal says why. Paste an address without choosing a service, and saving chooses it where the address is on one Postulo knows."
 msgstr "Ja kartītē ir izvēlne <em>Pakalpojums</em>, izvēlieties pakalpojumu, kurā ir adrese. Blakus tiek rādīta tā ikona, un adrese tiek pārbaudīta pret to, kā izskatās adrese šajā pakalpojumā, tāpēc kļūdaini ievadīta tiek noraidīta, un noraidījums norāda iemeslu. Ielīmējiet adresi, neizvēloties pakalpojumu, un saglabājot tas tiek izvēlēts, ja adrese ir kādā, ko Postulo pazīst."
+
+#: src/postulo/templates/server/design.html
+msgid "Where a set of applications stands"
+msgstr ""
 
 #: src/postulo/templates/cotton/identifier_schemes.html
 msgid "Where a value leads: an http or https address with <code dir=\"ltr\">{value}</code> where the identifier goes, after the host. <code dir=\"ltr\">person_link</code> is the address for a person, where that is another one."

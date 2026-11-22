@@ -13,6 +13,7 @@ copies did.
 
 from __future__ import annotations
 
+import datetime as dt
 from dataclasses import dataclass, field
 
 from django.utils.translation import gettext_lazy as _
@@ -139,12 +140,67 @@ SECTIONS: tuple[Section, ...] = (
     Section("choices", _("Choices")),
     Section("surfaces", _("Surfaces")),
     Section("chips", _("Chips and tags")),
+    Section("stages", _("Stages")),
     Section("alerts", _("Alerts")),
     Section("density", _("How much room")),
     Section("empty", _("Nothing there")),
     Section("dialogs", _("Dialogs")),
     Section("help", _("Help")),
 )
+
+
+def _sample_application(status: str, *moves: tuple[str, str, int, str]):
+    """An application that is nowhere in the database, for the stage bar to draw (#1195):
+    its status and the status entries a list would have loaded beside it."""
+    from types import SimpleNamespace
+
+    from django.utils import timezone
+
+    now = timezone.now()
+    log = [
+        SimpleNamespace(
+            pk=pk,
+            occurred_at=now - dt.timedelta(days=ago),
+            from_status=from_status,
+            to_status=to_status,
+            end_reason=reason,
+            body="",
+        )
+        for pk, (from_status, to_status, ago, reason) in enumerate(moves, start=1)
+    ]
+    return SimpleNamespace(status=status, status_log=log, created_at=now - dt.timedelta(days=40))
+
+
+def stage_samples() -> dict:
+    """The stage chip and both forms of the stage bar, on applications made up for the page."""
+    from postulo.applications.models import EndReason, Status
+
+    live = _sample_application(
+        Status.INTERVIEWING,
+        (Status.DRAFT, Status.APPLIED, 35, ""),
+        (Status.APPLIED, Status.ACKNOWLEDGED, 32, ""),
+        (Status.ACKNOWLEDGED, Status.SCREENING, 28, ""),
+        (Status.SCREENING, Status.INTERVIEWING, 21, ""),
+    )
+    ended = _sample_application(
+        Status.REJECTED,
+        (Status.DRAFT, Status.APPLIED, 30, ""),
+        (Status.APPLIED, Status.SCREENING, 20, ""),
+        (Status.SCREENING, Status.REJECTED, 6, EndReason.choices[0][0]),
+    )
+    return {
+        "stage_statuses": list(Status.values),
+        "stage_live": live,
+        "stage_ended": ended,
+        "stage_counts": {
+            "draft": 3,
+            "applied": 6,
+            "screening": 1,
+            "interviewing": 3,
+            "offer": 1,
+            "ended": 16,
+        },
+    }
 
 
 def gallery() -> dict:
@@ -163,4 +219,5 @@ def gallery() -> dict:
         # each option with its flag, and the icons the short one draws.
         "countries": phones.country_choices(),
         "choice_icons": CHOICE_ICONS,
+        **stage_samples(),
     }

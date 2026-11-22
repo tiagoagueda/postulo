@@ -118,7 +118,12 @@ def test_a_page_load_would_have_moved_it(page: Page, live_server, application):
     page.locator("#status-card").get_by_role("button", name="Record").click()
     expect(page.locator("#timeline")).to_contain_text("Interviewing")
 
-    assert scrolled > 0 and page.evaluate("window.scrollY") == 0, "a reload starts at the top"
+    # Not always exactly the top: Chromium may restore the old offset onto the new page while
+    # it is still being parsed, clamped to however tall the page was then -- 40 pixels once
+    # the stage bar (#1195) made the card taller. What matters is that it was not kept.
+    assert scrolled > 0 and page.evaluate("window.scrollY") < scrolled / 2, (
+        "a reload does not keep the position"
+    )
 
 
 def test_an_entry_appears_in_the_timeline_and_the_form_empties(

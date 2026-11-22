@@ -23,7 +23,7 @@
             </a>
             <p class="truncate text-sm text-ink-500 dark:text-ink-400">
               <bdi>{{ application.posting.company.display_name }}</bdi>
-              · {{ application.get_status_display }}
+              · <c-stage-chip :status="application.status" />
               ·
               {% blocktranslate trimmed count days=application.days_since_activity %}
                 quiet for {{ days }} day

@@ -556,6 +556,15 @@ assistant alone: write it in `AGENTS.md`. `tests/test_contribution_rules.py` hol
   page. A component can see the caller's whole context; read only what the tag was given,
   so the line at the top stays the truth about it. Isolation is off on purpose: switched
   on, it runs every context processor again for each component on the page.
+  An application's stage is drawn by two of them (#1195), never by hand:
+  - `<c-stage-chip :status="application.status" />` -- the status's words on its stage's
+    tint and ink; `label` replaces the words, `class` places it.
+  - `<c-stage-bar :application="application" />` -- the *progress* form: stages reached,
+    the current one with `aria-current="step"`, each dated from the timeline (one query at
+    most, none after `with_status_log()`), an ended one closing on an Ended step with the
+    reason. `<c-stage-bar :counts="company.stage_counts" label="…" />` -- the *proportion*
+    form: one bar, each stage as wide as its count, Ended apart, named "Pipeline: Draft 3,
+    Applied 3, …"; `:legend="False"` drops the written counts where the page shows its own.
 - **Components look the way [Basecoat](https://basecoatui.com/) draws them** (#262): a
   button is `class="btn" data-variant="outline" data-size="sm"`, with the variants and
   sizes `assets/css/basecoat.css` paints. That file is Postulo's style pack -- Basecoat's

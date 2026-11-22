@@ -1101,6 +1101,12 @@ msgstr[2] "Tá %(count)d thaifead fós ag %(label)s, agus dá ndíshuiteálfaí 
 msgstr[3] "Tá %(count)d dtaifead fós ag %(label)s, agus dá ndíshuiteálfaí é, d’fhágfaí iad i dtábla nach féidir le haon rud a léamh, a easpórtáil ná a athbhunú. Folmhaigh é ó leathanaigh an bhreiseáin féin ar dtús, nó múch an breiseán ina ionad sin — coinníonn múchadh gach rud."
 msgstr[4] "Tá %(count)d taifead fós ag %(label)s, agus dá ndíshuiteálfaí é, d’fhágfaí iad i dtábla nach féidir le haon rud a léamh, a easpórtáil ná a athbhunú. Folmhaigh é ó leathanaigh an bhreiseáin féin ar dtús, nó múch an breiseán ina ionad sin — coinníonn múchadh gach rud."
 
+#. what a pipeline bar shows, then every stage and its count: "Pipeline: Draft 3, Applied 3, Screening 1".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(label)s: %(stages)s"
+msgstr ""
+
 #: src/postulo/resume/candidate.py
 #, python-format
 msgid "%(language)s: %(fields)s"
@@ -1833,6 +1839,12 @@ msgstr "%(share)s%%"
 #: src/postulo/templates/jobs/listing_search.html
 #, python-format
 msgid "%(source)s: asked at %(hosts)s. It is sent the words, the place and the filters you search for, or an advert's number when you press Review, and nothing about you."
+msgstr ""
+
+#. one stage of the pipeline bar and how many applications are at it, read out as its text alternative: "Draft 3".
+#: src/postulo/applications/stage_bar.py
+#, python-format
+msgid "%(stage)s %(count)s"
 msgstr ""
 
 #: src/postulo/applications/agenda.py
@@ -8125,6 +8137,10 @@ msgid "Every row of the table as it is now, not only the page on screen: your co
 msgstr "Gach ró den tábla mar atá sé anois, ní hamháin an leathanach ar an scáileán: do cholúin i d’ord féin, lena scagairí agus lena shórtáil. Íoslódáilte, agus ní choinnítear i Postulo é."
 
 #: src/postulo/templates/server/design.html
+msgid "Every status belongs to one of six stages, each with a colour of its own. The chip says the status in its stage's colours; the bar draws the stages one application has passed through, or how many applications stand at each."
+msgstr ""
+
+#: src/postulo/templates/server/design.html
 msgid "Every step derived from one radius, so there is one number to change."
 msgstr "Gach céim díorthaithe ó gha amháin, mar sin tá uimhir amháin le hathrú."
 
@@ -9579,6 +9595,10 @@ msgstr "Cé chomh roghnach is a bhí tú"
 #: src/postulo/templates/applications/interview_list.html
 msgid "How did it go?"
 msgstr "Conas a d'éirigh leis?"
+
+#: src/postulo/templates/server/design.html
+msgid "How far one application has got"
+msgstr ""
 
 #: src/postulo/applications/widgets.py
 msgid "How far things got"
@@ -13309,6 +13329,11 @@ msgstr "Ní phriontáiltear ar CV é."
 msgid "Not printed on any CV until they have agreed."
 msgstr "Ní phriontáiltear ar aon CV é go dtí go n-aontóidh siad."
 
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "not reached"
+msgstr ""
+
 #: src/postulo/templates/applications/subscription_list.html
 msgid "Not read yet. It will be within minutes."
 msgstr "Gan léamh fós. Léifear é laistigh de chúpla nóiméad."
@@ -14485,6 +14510,10 @@ msgstr[2] "Tá %(counter)s iarratas réitithe ag teacht leis na scagairí seo. N
 msgstr[3] "Tá %(counter)s n-iarratas réitithe ag teacht leis na scagairí seo. Ní thaispeánann an clár ach a bhfuil beo fós; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">féach iad sa tábla</a>."
 msgstr[4] "Tá %(counter)s iarratas réitithe ag teacht leis na scagairí seo. Ní thaispeánann an clár ach a bhfuil beo fós; <a href=\"%(url)s\" class=\"text-brand-600 underline dark:text-brand-400\">féach iad sa tábla</a>."
 
+#: src/postulo/templates/server/design.html
+msgid "One that ended"
+msgstr ""
+
 #: src/postulo/templates/applications/interview_form.html
 msgid "One that has already happened is recorded straight onto the timeline as held."
 msgstr "Taifeadtar ceann atá thart cheana díreach ar an amlíne mar cheann a reáchtáladh."
@@ -15328,6 +15357,10 @@ msgstr "Pionnáilte ag %(version)s"
 #, fuzzy
 msgid "Pinned to a version"
 msgstr "Pionnáilte ag leagan"
+
+#: src/postulo/templates/server/design.html
+msgid "Pipeline"
+msgstr ""
 
 #: src/postulo/core/models.py src/postulo/jobs/search_views.py
 msgid "Place"
@@ -16335,6 +16368,11 @@ msgstr "Téacs níos ciúine: míniú faoi cheannteideal, nó luach nár líon a
 #, fuzzy
 msgid "Raised"
 msgstr "Ardaithe"
+
+#: src/postulo/templates/cotton/stage_bar.html
+msgctxt "stage bar"
+msgid "reached, date not recorded"
+msgstr ""
 
 #: src/postulo/templates/server/people.html
 msgid "Reactivate"
@@ -18285,6 +18323,12 @@ msgstr "Síníonn sé isteach leis na socruithe mar a sábháladh go deireanach 
 msgid "since"
 msgstr "ó"
 
+#: src/postulo/templates/cotton/stage_bar.html
+#, python-format
+msgctxt "stage bar"
+msgid "since %(day)s"
+msgstr ""
+
 #: src/postulo/resume/models.py
 #, python-format
 msgid "since %(year)s"
@@ -18650,6 +18694,11 @@ msgstr "Cobhsaí"
 #, fuzzy
 msgid "Staffing"
 msgstr "Soláthar foirne"
+
+#: src/postulo/core/design.py src/postulo/templates/cotton/stage_bar.html
+#: src/postulo/templates/server/design.html
+msgid "Stages"
+msgstr ""
 
 #: src/postulo/templates/applications/ical_import.html
 #: src/postulo/templates/core/kind_file.html
@@ -24136,6 +24185,10 @@ msgstr "Cá háit"
 #: src/postulo/templates/help/links.html
 msgid "Where a card has a <em>Service</em> menu, choose the service the address is on. Its icon is shown beside it, and the address is checked against what an address on that service looks like, so a mistyped one is refused, and the refusal says why. Paste an address without choosing a service, and saving chooses it where the address is on one Postulo knows."
 msgstr "Nuair atá roghchlár <em>Seirbhís</em> ag cárta, roghnaigh an tseirbhís a bhfuil an seoladh uirthi. Taispeántar a deilbhín lena taobh, agus seiceáiltear an seoladh i gcoinne chuma seoladh ar an tseirbhís sin, mar sin diúltaítear do sheoladh mícheart, agus deir an diúltú cén fáth. Greamaigh seoladh gan seirbhís a roghnú, agus roghnaítear í nuair a shábhálann tú, más ar sheirbhís a bhfuil aithne ag Postulo uirthi atá an seoladh."
+
+#: src/postulo/templates/server/design.html
+msgid "Where a set of applications stands"
+msgstr ""
 
 #: src/postulo/templates/cotton/identifier_schemes.html
 msgid "Where a value leads: an http or https address with <code dir=\"ltr\">{value}</code> where the identifier goes, after the host. <code dir=\"ltr\">person_link</code> is the address for a person, where that is another one."
