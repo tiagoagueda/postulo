@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s oferta oberta"
 msgstr[1] "%(counter)s ofertes obertes"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2762,6 +2763,10 @@ msgstr "Un interval com ara 41–52, o una sola pàgina."
 msgid "A record since deleted"
 msgstr "Un registre suprimit des d'aleshores"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "Una persona de referència que encara no és un contacte. N'hi ha prou amb el nom; s'afegeix als vostres contactes sense empresa i s'utilitza en lloc de l'opció de dalt."
@@ -3140,6 +3145,7 @@ msgstr "A tot el grup %(name)s"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "En tot el fitxer, s'ometen les files sense empresa o sense càrrec. Les files ja registrades es detecten i s'ometen a mesura que s'importen."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3615,6 +3621,11 @@ msgstr "Tots els vostres treballs"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Tot és opcional, i res no es dedueix d'altres dades. No s'imprimeix res fins que un CV no estigui configurat per imprimir-ho, un per un, a «Tria quines dades» del CV."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5164,6 +5175,10 @@ msgstr "Captura"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "captura"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8317,6 +8332,10 @@ msgstr "Flotant"
 msgid "Follow the latest"
 msgstr "Segueix l'última versió"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 msgid "Follow your details"
 msgstr "Segueix les vostres dades"
@@ -10361,6 +10380,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 msgid "Keep"
 msgstr "Conserva"
@@ -12040,14 +12064,27 @@ msgstr "Comptes nous"
 msgid "New answer"
 msgstr "Resposta nova"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "Nova cita"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "Nova empresa"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12078,6 +12115,7 @@ msgstr "Nova oferta"
 msgid "New message"
 msgstr "Nou missatge"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13218,6 +13256,7 @@ msgstr "Res no coincideix amb aquests filtres"
 msgid "Nothing matches those filters"
 msgstr "Res no coincideix amb aquells filtres"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14442,6 +14481,10 @@ msgstr "Pàgina %(page)s de %(count)s"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "Codi font de la pàgina"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16949,6 +16992,7 @@ msgstr "Segell no verificat per Postulo"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17252,6 +17296,7 @@ msgstr "col·lecció"
 msgid "Server"
 msgstr "Servidor"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17343,8 +17388,8 @@ msgstr "Configura"
 msgid "Set when the opening is no longer available."
 msgstr "Poseu-hi la data quan la vacant ja no estigui disponible."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17759,10 +17804,6 @@ msgstr "dreceres d'una sola tecla"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "lloc"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "Cerca al lloc"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18433,6 +18474,14 @@ msgstr "Desactiva"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "Activa"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 #, fuzzy
@@ -21170,6 +21219,7 @@ msgstr "El seu nom d'usuari o adreça de correu electrònic en aquesta instànci
 msgid "theme"
 msgstr "tema"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22444,7 +22494,7 @@ msgstr "Actualitzacions"
 msgid "Upload a CV photo"
 msgstr "Puja una foto del CV"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24521,8 +24571,9 @@ msgstr "El vostre navegador només crea una clau d'accés en una pàgina servida
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Les vostres captures no conserven la pàgina d'on es llegeixen. Si ho activeu, s'aplica a les captures que es facin després."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24584,8 +24635,9 @@ msgstr "Les vostres dades estan llestes per baixar."
 msgid "Your deadline"
 msgstr "El vostre termini"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24617,7 +24669,8 @@ msgstr "El vostre nom i cognoms són el nom que els vostres CV i cartes imprimei
 msgid "Your Gravatar has been fetched again."
 msgstr "S'ha tornat a obtenir el vostre Gravatar."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "Els vostres grups"
 

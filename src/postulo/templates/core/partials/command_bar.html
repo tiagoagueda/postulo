@@ -1,0 +1,39 @@
+{% load i18n postulo %}
+{% comment %} *Jump to anything*, the command bar's dialog (#1199), asked for by `app.js` the first
+   time the bar opens on a page and put at the end of `<body>`: `core:command_bar`. Not written
+   into every page, where it would sit inside the masthead -- a `<header>` holding the dialog's
+   own -- and cost every page the queries for what it offers, for a dialog that is only ever
+   opened by a script. `cotton/site_search.html` says what it does. The theme forms' `next` is
+   filled in by the script with the page the bar is open over. {% endcomment %}
+{% command_entries as bar %}
+<c-dialog id="command-bar" tone="plain" data-command-bar data-results="{% url 'core:jump' %}">
+  <c-slot name="title">{% translate "Jump to anything" %}</c-slot>
+  <form method="get" action="{% url 'core:search' %}" data-command-form>
+    <div class="command-box">
+      {% icon "search" class="size-5" %}
+      <input type="text" id="command-q" name="q" role="combobox" aria-labelledby="command-bar-title"
+             aria-expanded="true" aria-controls="command-list" aria-autocomplete="list" autocomplete="off"
+             spellcheck="false" enterkeyhint="go" placeholder="{% translate 'A record, a page or something to do' %}">
+    </div>
+    <div id="command-list" role="listbox" aria-labelledby="command-bar-title" class="command-list" data-command-list>
+      {% for kind, heading, entries in bar.groups %}
+        <div role="group" aria-labelledby="command-group-{{ kind }}" data-command-static>
+          <div role="presentation" id="command-group-{{ kind }}" class="command-heading">{{ heading }}</div>
+          {% for entry in entries %}
+            <div role="option" id="command-{{ entry.key }}" class="command-option" aria-selected="false"
+                 data-command-href="{{ entry.url }}"{% if entry.post %} data-command-submit="command-form-{{ entry.key }}"{% endif %}
+                 data-command-words="{{ entry.label }} {{ entry.hint }}">
+              {% icon entry.icon %}
+              <span class="min-w-0 flex-1 truncate">{{ entry.label }}</span>
+              {% if entry.hint %}<span class="command-hint">{{ entry.hint }}</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <p role="status" class="sr-only" data-command-status></p>
+  </form>
+  {% for entry in bar.actions %}{% if entry.post %}
+    <form method="post" action="{{ entry.url }}" id="command-form-{{ entry.key }}" hidden>{% csrf_token %}{% for name, value in entry.post %}<input type="hidden" name="{{ name }}" value="{{ value }}"{% if name == "next" %} data-command-here{% endif %}>{% endfor %}</form>
+  {% endif %}{% endfor %}
+</c-dialog>

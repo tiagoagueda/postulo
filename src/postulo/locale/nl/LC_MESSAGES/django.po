@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s open vacature"
 msgstr[1] "%(counter)s open vacatures"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2756,6 +2757,10 @@ msgstr "Een bereik zoals 41–52, of één pagina."
 msgid "A record since deleted"
 msgstr "Een inmiddels verwijderd item"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "Een referentie die nog geen contactpersoon is. De naam volstaat; die wordt zonder bedrijf aan uw contacten toegevoegd en gebruikt in plaats van de keuze hierboven."
@@ -3129,6 +3134,7 @@ msgstr "In de hele groep %(name)s"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "Over het hele bestand worden rijen overgeslagen bij gebrek aan een bedrijf of een functie. Reeds vastgelegde rijen worden tijdens het importeren herkend en overgeslagen."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3595,6 +3601,11 @@ msgstr "Al uw werk"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Alles is optioneel, en niets ervan wordt uit iets anders afgeleid. Niets ervan wordt afgedrukt totdat een cv is ingesteld om het af te drukken, onderdeel voor onderdeel, onder “Kies welke gegevens” op het cv."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5132,6 +5143,10 @@ msgstr "Vastleggen"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "vastlegging"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8269,6 +8284,10 @@ msgstr "Zwevend"
 msgid "Follow the latest"
 msgstr "De nieuwste volgen"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 #, fuzzy
 msgid "Follow your details"
@@ -10314,6 +10333,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 msgid "Keep"
 msgstr "Behouden"
@@ -11991,14 +12015,27 @@ msgstr "Nieuwe accounts"
 msgid "New answer"
 msgstr "Nieuw antwoord"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "Nieuwe afspraak"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "Nieuw bedrijf"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12029,6 +12066,7 @@ msgstr "Nieuwe vacature"
 msgid "New message"
 msgstr "Nieuw bericht"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13169,6 +13207,7 @@ msgstr "Niets komt overeen met deze filters"
 msgid "Nothing matches those filters"
 msgstr "Niets komt overeen met deze filters"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14393,6 +14432,10 @@ msgstr "Pagina %(page)s van %(count)s"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "Paginabron"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16882,6 +16925,7 @@ msgstr "Zegel niet door Postulo gecontroleerd"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17182,6 +17226,7 @@ msgstr "serie"
 msgid "Server"
 msgstr "Server"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17275,8 +17320,8 @@ msgstr "Instellen"
 msgid "Set when the opening is no longer available."
 msgstr "Wordt ingesteld wanneer de vacature niet meer beschikbaar is."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17690,10 +17735,6 @@ msgstr "sneltoetsen met één toets"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "site"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "Zoeken op de site"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18352,6 +18393,14 @@ msgstr "Uitschakelen"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "Inschakelen"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 msgid "Switchboard"
@@ -21077,6 +21126,7 @@ msgstr "Exact hun gebruikersnaam of e-mailadres op deze instantie."
 msgid "theme"
 msgstr "thema"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22346,7 +22396,7 @@ msgstr "Updates"
 msgid "Upload a CV photo"
 msgstr "Cv-foto uploaden"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24403,8 +24453,9 @@ msgstr "Uw browser maakt alleen een passkey aan op een pagina die via HTTPS word
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Uw vastleggingen bewaren de pagina waaruit ze worden gelezen niet. Inschakelen geldt voor de vastleggingen die daarna worden gemaakt."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24465,8 +24516,9 @@ msgstr "Uw gegevens staan klaar om te downloaden."
 msgid "Your deadline"
 msgstr "Uw deadline"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24498,7 +24550,8 @@ msgstr "Uw voor- en achternaam zijn de naam die uw cv’s en brieven bovenaan af
 msgid "Your Gravatar has been fetched again."
 msgstr "Uw Gravatar is opnieuw opgehaald."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "Uw groepen"
 

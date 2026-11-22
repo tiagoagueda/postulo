@@ -453,20 +453,24 @@ def test_listings_search_is_one_persons(client, rows, other_user):
 
 @pytest.mark.parametrize("url_name", ["core:home", "core:search", "jobs:industry_list"])
 def test_a_page_without_a_table_to_narrow_keeps_the_search_over_everything(client, rows, url_name):
+    """Over everything the masthead holds *Jump to anything* (#1199): a link to the search
+    page, which the script turns into the button of the command bar."""
     client.force_login(rows)
-    found = controls(client.get(reverse(url_name)).content.decode())
-    box = the_box(found)
-    assert box["_header"] and box["_form"]["action"] == reverse("core:search")
-    assert box["_form"]["aria-label"] == "Site search"
-    assert "data-table-search" not in box and "hx-get" not in box
+    html = client.get(reverse(url_name)).content.decode()
+    header = html[html.index("<header") : html.index("</header>")]
+    search = reverse("core:search")
+    assert re.search(rf'<a href="{search}"[^>]*data-command-open', header)
+    found = controls(html)
+    assert not any(i.get("id") == "site-search" for i in found.inputs), "no table's box"
     assert not any("formaction" in b for b in found.buttons if b["_header"])
 
 
 def test_listings_with_nothing_listed_keep_the_search_over_everything(client, user):
     """At no listings at all the page draws no table (#160), so there is nothing to narrow."""
     client.force_login(user)
-    box = the_box(controls(client.get(reverse("listings:list")).content.decode()))
-    assert box["_form"]["action"] == reverse("core:search")
+    html = client.get(reverse("listings:list")).content.decode()
+    assert not any(i.get("id") == "site-search" for i in controls(html).inputs)
+    assert "data-command-open" in html
 
 
 def test_every_table_that_reads_q_names_its_box():

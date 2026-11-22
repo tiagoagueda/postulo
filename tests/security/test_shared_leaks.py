@@ -83,6 +83,10 @@ def test_the_search_finds_nothing_of_the_owner_s(client, user, world):
         found = client.get(reverse("core:search"), {"q": secret}).content.decode()
         # The page says what was searched for; what it must not do is find anything by it.
         assert shared not in found, f"the search for {secret} found the company"
+        # Nor the command bar's records, which are the same search, asked as one types (#1199).
+        jumped = client.get(reverse("core:jump"), {"q": secret}, HTTP_HX_REQUEST="true")
+        assert shared not in jumped.content.decode(), f"the bar's {secret} found the company"
+        assert 'role="option" id="jump-companies' not in jumped.content.decode()
 
 
 def test_the_api_carries_nothing_of_the_owner_s(client, user, world):

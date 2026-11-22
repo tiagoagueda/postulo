@@ -1,22 +1,33 @@
 {% load i18n postulo %}
-<c-vars table="" form_id="" table_id="" shortcuts=False hints=False />
-{% comment %} The masthead's search: one box, which searches everything or narrows the table the
-   page is showing (#313).
+<c-vars table="" form_id="" table_id="" shortcuts=False hints=False jump=False />
+{% comment %} The search, and *Jump to anything*, the command bar (#313, #1199).
 
-   `<c-site-search :shortcuts="keyboard_shortcuts" />` is the search over everything, and is
-   what `base.html` draws on every page. A page with a table to narrow says so by filling
-   the `site_search` block with the table, the id of its filter form and the id of the
-   element its swaps replace: `<c-site-search :table="table" form_id="company-filters"
-   table_id="companies-table" :shortcuts="keyboard_shortcuts" />`. That is the one place a
-   page says it; nothing else in the masthead asks.
+   `<c-site-search :shortcuts="keyboard_shortcuts" :hints="key_hints" />` is the search over
+   everything, and is what `base.html` draws on every page. A page with a table to narrow says
+   so by filling the `site_search` block with the table, the id of its filter form and the id
+   of the element its swaps replace: `<c-site-search :table="table" form_id="company-filters"
+   table_id="companies-table" :shortcuts="keyboard_shortcuts" :hints="key_hints" />`. That is
+   the one place a page says it. Props: `table`, `form_id`, `table_id`, `shortcuts` (single
+   keys on: "/" is announced and works), `hints` (key caps drawn), and `jump`, which draws the
+   *Jump to anything* button on a table page as well (it is drawn on every other page already;
+   the table's box takes its room in the masthead, and Ctrl K opens the bar there either way).
 
-   **Everything.** From `lg` up, one box, small until it has focus, and "/" jumps to it.
-   Below that the box would take the row's room, and on a phone there was no search at all
-   -- so it is a link to the search page, which has a box of its own and works with scripts
-   off. An icon standing alone, so it carries the name; 44 pixels square, the target a thumb
-   wants, like the account button beside it. The box grows by half rather than doubling:
-   the row beside it is counted to fit with the box open, and every pixel the box takes
-   when it opens is a pixel the row cannot have (#299).
+   **Everything: the command bar.** One button, *Jump to anything* with its key cap, which
+   is a link to the search page and stays one with scripts off. With them, it, Ctrl K (Cmd K
+   on Apple platforms) and "/" -- where single keys are on (WCAG 2.1.4) and the page has no
+   box of its own -- open `#command-bar`, a modal `<c-dialog>` holding a combobox and its
+   listbox: records from the search as the person types (`core:jump`, owner-scoped, a few of
+   each kind, then *All results*), then pages, then actions. The pages and the actions are
+   written by the server (`{% command_entries %}`, `core/command_bar.py`), translated
+   and with their addresses reversed, and only what the person may do is offered; the
+   script filters them and holds no words of its own. Arrow keys move, Enter acts, Escape
+   closes, and the focus goes back where it was. The dialog is not in this markup: the script
+   asks `core:command_bar` for it the first time it opens (`data-command-bar-url`, on the
+   button, or on *Search everything* on a table page) and puts it at the end of `<body>`
+   (`core/partials/command_bar.html` says why). Enter with nothing chosen sends the form,
+   which is a plain search: the search page with the words. Below `lg` the button is the
+   44-pixel icon a thumb wants, its words for a screen reader only; from `lg` up it shows
+   them, 192 pixels wide, the room the box it replaces had, and from `2xl` its key cap.
 
    **This table.** *Companies* had two boxes on one screen, the masthead's, which searched
    everything, and the page's, which narrowed the table; the page's is gone and the
@@ -59,21 +70,12 @@
    newest request is always the whole of the question as it stands.
 
    **On a phone the mode goes with it.** Below `lg` the icon that is a link above becomes
-   the button that opens the same form. With scripts, it opens in the masthead row exactly as
-   the box over everything does (#833, below); without them, in a panel under the masthead: a
+   the button that opens the same form. With scripts, it opens in the masthead row (#833,
+   below); without them, in a panel under the masthead: a
    popover, which the browser opens and closes with no script, closes on Escape and gives
    focus back to its button. From `lg` up the same element is drawn in the row, open, and is not a popover in
    anything but name -- the stylesheet undoes what the browser does to one. One form and one
    box at every width, so there is one search landmark on the page and one input named `q`.
-
-   **On a phone, over everything, the field opens in the masthead** (#350). Below `lg` the
-   icon is a link to the search page, and stays one: that is the whole answer with scripts
-   off. With them, `app.js` takes the tap, marks the masthead `data-search-open`, and the
-   stylesheet draws the form in the place of the wordmark and the instance's name, with the
-   close button (`data-search-close`, drawn only then) where the icon was. No
-   drawer and no second row, so the masthead stays one line high with the keyboard up.
-   Escape and the close button put the wordmark back and the focus on the icon, which says
-   `aria-expanded` meanwhile. 16 pixels of text, so that iOS does not zoom the page.
 
    **The table's box opens in the row too** (#833). `app.js` takes the tap on the popover's
    button as it takes the link's: it keeps the browser from opening the popover, marks the
@@ -108,7 +110,7 @@
                 hx-target="#{{ table_id }}" hx-swap="outerHTML" hx-push-url="true"{% endif %}>{% icon "search" class="size-4" %}</button>
         <button type="submit" formaction="{% url 'core:search' %}" class="btn size-11 lg:size-7" data-variant="ghost" data-size="icon"
                 aria-label="{% translate 'Search everything' %}" title="{% translate 'Search everything' %}"
-                data-search-everything>{% icon "globe" class="size-4" %}</button>
+                data-search-everything data-command-bar-url="{% url 'core:command_bar' %}">{% icon "globe" class="size-4" %}</button>
       </div>
       <button type="button" class="btn size-11" data-variant="ghost" data-size="icon" data-search-close
               aria-label="{% translate 'Close search' %}" title="{% translate 'Close search' %}">{% icon "x" class="size-5" %}</button>
@@ -116,22 +118,12 @@
       {% if table_id %}<noscript>{% for name, value in table.search_keeps %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}</noscript>{% else %}{% for name, value in table.search_keeps %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}{% endif %}
     </form>
   </div>
-{% else %}
-  <a href="{% url 'core:search' %}" class="btn size-11 lg:hidden" data-variant="ghost" data-size="icon"
-     data-search-link aria-label="{% translate 'Search' %}">{% icon "search" class="size-5" %}</a>
-  <form method="get" action="{% url 'core:search' %}" role="search" data-site-search-form
-        aria-label="{% translate 'Site search' %}" class="hidden lg:block">
-    <label for="site-search" class="sr-only">{% translate "Search everything" %}</label>
-    {% comment %} The "/" is a key cap beside the box rather than text in its placeholder
-       (#658): drawn while the box is empty and not focused, and only when hints and
-       shortcuts are both on. The key is named by `aria-keyshortcuts` either way. {% endcomment %}
-    <span class="relative inline-block" data-search-box>
-      <input type="search" id="site-search" name="q" value="{% if request.resolver_match.view_name == 'core:search' %}{{ request.GET.q }}{% endif %}"
-             enterkeyhint="search" placeholder="{% translate 'Search' %}"{% if shortcuts %} aria-keyshortcuts="/"{% endif %} data-search-shortcut
-             class="peer w-32 py-1 text-sm transition-[width] focus:w-48">
-      {% if hints and shortcuts %}<span class="pointer-events-none absolute inset-y-0 end-2 flex items-center peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden" aria-hidden="true" data-key-hint><kbd class="kbd">/</kbd></span>{% endif %}
-    </span>
-    <button type="button" class="btn size-11" data-variant="ghost" data-size="icon" data-search-close
-            aria-label="{% translate 'Close search' %}" title="{% translate 'Close search' %}">{% icon "x" class="size-5" %}</button>
-  </form>
+{% endif %}
+{% if not table or jump %}
+  <a href="{% url 'core:search' %}" class="btn command-trigger" data-variant="ghost" data-command-open
+     data-command-bar-url="{% url 'core:command_bar' %}"
+     aria-keyshortcuts="Control+K Meta+K{% if shortcuts and not table %} /{% endif %}">
+    {% icon "search" class="size-5 lg:size-4" %}<span class="command-trigger-label">{% translate "Jump to anything" %}</span>
+    <span class="command-trigger-keys"><c-key-hint key="K" ctrl :show="hints" /></span>
+  </a>
 {% endif %}

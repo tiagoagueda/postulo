@@ -7,6 +7,8 @@ from urllib.parse import urlencode
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET
 
 from . import search as searching
 
@@ -35,3 +37,50 @@ def search_page(request: HttpRequest):
             "total": sum(group.total for group in groups),
         },
     )
+
+
+#: How many hits of each kind the command bar shows: a glance, not the page.
+JUMP_LIMIT = 3
+
+
+@login_required
+@require_GET
+def jump_results(request: HttpRequest):
+    """The command bar's records for what is typed so far (#1199): the search, a few of each.
+
+    The same search as the page, through the same owner-scoped functions, capped lower. The
+    answer is the listbox's rows and nothing else, for the script to put in the dialog; asked
+    for as a page, it is the search page, which is what the address means.
+    """
+    query = searching.clean_query(request.GET.get("q", ""))
+    if not getattr(request, "htmx", False):
+        return redirect(
+            f"{reverse('core:search')}?{urlencode({'q': query})}" if query else "core:search"
+        )
+    if len(query) < searching.MIN_QUERY_LENGTH:
+        # Too short to be a question; the pages and actions are all the bar shows.
+        query = ""
+    groups = searching.search(request.user, query, limit=JUMP_LIMIT)
+    return render(
+        request,
+        "core/partials/jump_results.html",
+        {
+            "query": query,
+            "groups": groups,
+            "total": sum(group.total for group in groups),
+            "all_url": f"{reverse('core:search')}?{urlencode({'q': query})}",
+        },
+    )
+
+
+@login_required
+@require_GET
+def command_bar(request: HttpRequest):
+    """The command bar's dialog, for the script to put in the page the first time it opens (#1199).
+
+    Its pages and actions are the person's own: what they may do, in their language. Asked for
+    as a page, it is the search page, which is where the bar's button goes without a script.
+    """
+    if not getattr(request, "htmx", False):
+        return redirect("core:search")
+    return render(request, "core/partials/command_bar.html")

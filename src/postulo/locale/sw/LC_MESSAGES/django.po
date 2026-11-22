@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s Orodha ya wazi"
 msgstr[1] "%(counter)s Orodha ya wazi"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, fuzzy, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2923,6 +2924,10 @@ msgstr "Masafa kama 41–52, au ukurasa mmoja."
 msgid "A record since deleted"
 msgstr ""
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 #, fuzzy
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
@@ -3367,6 +3372,7 @@ msgstr "Katika kikundi chote cha %(name)s"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "Katika faili nzima, safu zinaruka kwa kutaka kampuni au jukumu. Vipeperushi tayari vimepatikana na kupeperushwa kama walivyoagizwa."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3897,6 +3903,11 @@ msgstr ""
 #, fuzzy
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Yote ni ya hiari, na hakuna hata mmoja wao anafanya kazi kutoka kwa kitu kingine chochote. Hakuna hata moja ambayo huchapishwa hadi CV itakapowekwa kuichapisha, moja kwa moja, chini ya \"Choose maelezo gani\" kwenye CV."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 #, fuzzy
@@ -5669,6 +5680,10 @@ msgstr "Kukamatwa kwa"
 #, fuzzy
 msgid "capture"
 msgstr "kukamata"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -9301,6 +9316,10 @@ msgstr "Ufugaji"
 msgid "Follow the latest"
 msgstr ""
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 #, fuzzy
 msgid "Follow your details"
@@ -11672,6 +11691,11 @@ msgstr "JSONSON MWENYEWE"
 msgid "JSON Resume"
 msgstr ""
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 #, fuzzy
 msgid "Keep"
@@ -13622,16 +13646,29 @@ msgstr "Akaunti mpya"
 msgid "New answer"
 msgstr ""
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 #, fuzzy
 msgid "New appointment"
 msgstr "Uteuzi mpya"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 #, fuzzy
 msgid "New company"
 msgstr "Kampuni mpya ya kampuni"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 #, fuzzy
@@ -13668,6 +13705,7 @@ msgstr "Orodha mpya"
 msgid "New message"
 msgstr ""
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 #, fuzzy
@@ -14998,6 +15036,7 @@ msgstr "Hakuna kitu kama filters hizi"
 msgid "Nothing matches those filters"
 msgstr "Hakuna kitu kama filters hizi"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, fuzzy, python-format
 msgid "Nothing matches “%(term)s”"
@@ -16408,6 +16447,10 @@ msgstr ""
 #, fuzzy
 msgid "Page source"
 msgstr "Ukurasa wa chanzo"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 #, fuzzy
@@ -19288,6 +19331,7 @@ msgstr ""
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -19640,6 +19684,7 @@ msgstr "mfululizo wa mfululizo"
 msgid "Server"
 msgstr "Server"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -19745,8 +19790,8 @@ msgstr "Kuwa tayari"
 msgid "Set when the opening is no longer available."
 msgstr "Weka wakati wa kufungua tena."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -20232,11 +20277,6 @@ msgstr "vifaa vya shorts"
 #, fuzzy
 msgid "site"
 msgstr "tovuti ya tovuti"
-
-#: src/postulo/templates/cotton/site_search.html
-#, fuzzy
-msgid "Site search"
-msgstr "Tovuti ya kutafuta"
 
 #: src/postulo/core/models.py
 #, fuzzy
@@ -20998,6 +21038,14 @@ msgstr "Kubadilisha mbali"
 #, fuzzy
 msgid "Switch on"
 msgstr "Badilisha kwenye"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 #, fuzzy
@@ -24114,6 +24162,7 @@ msgstr "Jina la mtumiaji au anwani ya barua pepe kwenye tukio hili, hasa."
 msgid "theme"
 msgstr "mada ya mada"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -25578,7 +25627,7 @@ msgstr ""
 msgid "Upload a CV photo"
 msgstr "Ongeza picha ya CV"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 #, fuzzy
@@ -28008,8 +28057,9 @@ msgstr "Kivinjari chako kitafanya tu passkey kwenye ukurasa uliotumiwa juu ya HT
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Kukamata yako si kuweka ukurasa wao ni kusoma kutoka. Hii inatumika kwa vifaa vilivyotengenezwa baadaye."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -28082,8 +28132,9 @@ msgstr "Data yako iko tayari kupakuliwa."
 msgid "Your deadline"
 msgstr "Tarehe yako ya mwisho"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -28122,7 +28173,8 @@ msgstr "Jina lako la kwanza na la mwisho ndilo jina ambalo CV na barua zako huch
 msgid "Your Gravatar has been fetched again."
 msgstr "Mwili wako umeharibiwa tena."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 #, fuzzy
 msgid "Your groups"
 msgstr "Makundi yako"

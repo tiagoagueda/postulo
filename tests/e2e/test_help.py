@@ -316,14 +316,15 @@ def test_escape_is_not_taken_by_a_tooltip_nobody_is_looking_at(page: Page, live_
     tip = page.locator("#id_headline_helptext")
     page.locator("label[for=id_headline]").hover()
     expect(tip).to_be_visible()
-    search = page.locator("#site-search")
-    search.focus()
+    # The masthead's search is *Jump to anything* since #1199: its Escape closes the bar.
+    page.keyboard.press("Control+k")
+    search = page.locator("#command-q")
+    expect(search).to_be_focused()
     page.keyboard.type("abc")
     expect(tip).to_be_visible()
 
     page.keyboard.press("Escape")
-    expect(search).to_have_value("")
-    expect(search).to_be_focused()
+    expect(search).to_be_hidden()
     expect(tip).to_be_hidden()
 
     mark = page.locator("#section-phones [data-help-mark]")

@@ -39,6 +39,14 @@ EXCUSED: dict[str, str] = {
         "an HTML fragment a field asks for while one types, drawn in the browser by the "
         "combobox (#1251); the combobox is what the accessibility walks visit"
     ),
+    "core:jump": (
+        "an HTML fragment of the command bar's records as one types (#1199), drawn in its "
+        "listbox; tests/e2e/test_command_bar.py runs axe with it drawn"
+    ),
+    "core:command_bar": (
+        "the command bar's dialog as an HTML fragment (#1199), put in a page by the script; "
+        "tests/e2e/test_command_bar.py runs axe with it open"
+    ),
     "core:csp_report": "an endpoint a browser posts violation reports to; it draws nothing (#822)",
     "core:manifest": "the JSON manifest a browser reads when installing the app",
     "notifications:worker": "the service worker's script, which a browser runs rather than shows",

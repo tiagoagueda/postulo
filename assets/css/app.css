@@ -3068,9 +3068,10 @@ select[data-select-ready] {
 }
 
 /*
- * The masthead's search over everything, open on a phone (#350). `app.js` sets
+ * The masthead's search, open on a phone (#350): since #1199 the box that narrows a table,
+ * over everything being *Jump to anything*. `app.js` sets
  * `data-search-open` on the masthead when the magnifier is tapped; the form, which is
- * `hidden` below `lg` with scripts off, is then drawn in the row in the place of the
+ * a popover with scripts off, is then drawn in the row in the place of the
  * wordmark and the instance's name, takes the room they leave, and its close button
  * stands where the magnifier was. The `+` menu and the account menu stay: they are one
  * row, as high as it was. 16 pixels of text, because iOS zooms the page on focus into
@@ -3093,16 +3094,6 @@ select[data-select-ready] {
 
   [data-site-header][data-search-open] [data-site-search-form] {
     @apply flex min-w-0 flex-1 items-center;
-  }
-
-  /* The box sits in a wrapper that carries the "/" key cap (#658); it takes the room the
-     input took, and the cap, which is for a keyboard, is not drawn here. */
-  [data-site-header][data-search-open] [data-search-box] {
-    @apply flex min-w-0 flex-1;
-  }
-
-  [data-site-header][data-search-open] [data-search-box] [data-key-hint] {
-    display: none;
   }
 
   [data-site-header][data-search-open] [data-site-search-form] input {
@@ -3137,6 +3128,113 @@ select[data-select-ready] {
   [data-site-header][data-search-open] .site-search [data-search-group] {
     flex: 1 1 0%;
     min-width: 0;
+  }
+}
+
+/* ---------------------------------------------------------- command bar */
+
+/*
+ * *Jump to anything* (#1199): the button `cotton/site_search.html` draws, and the dialog it
+ * opens. Below `lg` the button is a 44-pixel icon, its words for a screen reader; from `lg`
+ * it shows them in 192 pixels, the room the masthead's box had, and from `2xl` its key cap
+ * too, where the masthead has room for a wider button. `aria-keyshortcuts` names the keys
+ * at every width.
+ *
+ * The dialog is painted in `basecoat.css`. The chosen row is the one `aria-selected` marks,
+ * and the focus stays in the box: the row says it is chosen by its ground and by a bar at its
+ * inline start, so not by colour alone, and in forced colours by the system's highlight.
+ */
+@layer components {
+  .command-trigger {
+    @apply size-11 gap-2 px-0 text-muted-foreground;
+  }
+
+  .command-trigger-label,
+  .command-trigger-keys {
+    @apply sr-only;
+  }
+
+  @variant lg {
+    /* A ghost button below `lg`, the icon alone as the other icons beside it; drawn as a
+       field from `lg`, which is what it stands in for. */
+    .command-trigger {
+      @apply h-8 w-48 justify-start border border-input px-2.5 text-sm font-normal;
+    }
+
+    .command-trigger-label {
+      @apply not-sr-only min-w-0 flex-1 truncate text-start;
+    }
+
+  }
+
+  /* The key cap only where there is room for it beside all of the words. */
+  @variant 2xl {
+    .command-trigger {
+      @apply w-auto min-w-48;
+    }
+
+    .command-trigger-keys {
+      @apply not-sr-only flex;
+    }
+  }
+
+  .command-box {
+    @apply relative flex items-center;
+  }
+
+  .command-box > svg {
+    @apply pointer-events-none absolute start-3 text-muted-foreground;
+  }
+
+  .command-box > input {
+    @apply h-11 w-full ps-10 text-base;
+  }
+
+  .command-list {
+    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain;
+    max-height: 55dvh;
+  }
+
+  .command-heading {
+    @apply px-2 pt-3 pb-1 text-xs font-medium text-muted-foreground;
+  }
+
+  .command-option {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-s-4 border-transparent
+      px-2 py-1.5 text-sm;
+  }
+
+  .command-option:hover {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .command-option[aria-selected="true"] {
+    @apply border-primary bg-primary-tint text-primary-tint-foreground;
+  }
+
+  .command-option[hidden],
+  .command-list > [hidden] {
+    display: none;
+  }
+
+  .command-hint {
+    @apply shrink-0 text-xs text-muted-foreground;
+  }
+
+  .command-option[aria-selected="true"] .command-hint {
+    @apply text-primary-tint-foreground;
+  }
+
+  @media (forced-colors: active) {
+    .command-option[aria-selected="true"] {
+      background: Highlight;
+      color: HighlightText;
+      border-color: HighlightText;
+    }
+
+    .command-option[aria-selected="true"] .command-hint {
+      color: HighlightText;
+    }
   }
 }
 

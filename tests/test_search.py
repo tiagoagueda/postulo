@@ -261,8 +261,9 @@ def test_the_page_groups_marks_and_links_to_more(client, user, world):
 def test_the_header_has_the_box_and_the_shortcut_marker(client, user):
     client.force_login(user)
     html = client.get(reverse("core:home")).content.decode()
-    assert 'id="site-search"' in html and "data-search-shortcut" in html
-    assert f'action="{reverse("core:search")}"' in html
+    # *Jump to anything* (#1199): a link to the search page, "/" named on it.
+    assert "data-command-open" in html and 'aria-keyshortcuts="Control+K Meta+K /"' in html
+    assert f'href="{reverse("core:search")}"' in html
     assert "<mark>" not in html
 
 

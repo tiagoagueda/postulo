@@ -224,7 +224,8 @@ def test_a_single_key_does_nothing_once_it_is_switched_off(page: Page, live_serv
 
     page.locator("body").press("/")
 
-    assert focused_id(page) != "site-search", "the key is off, so the box did not take focus"
+    assert focused_id(page) != "command-q", "the key is off, so the bar did not open"
+    expect(page.locator("#command-q")).to_be_hidden()
 
 
 # ------------------------------------------------------------------ key hints (#658)
@@ -275,9 +276,10 @@ def test_hints_on_show_a_hidden_badge_beside_each_control(
         badge = control.locator("[data-key-hint]")
         expect(badge).to_be_visible()
         expect(badge).to_have_attribute("aria-hidden", "true")
-    search = page.locator("#site-search")
-    expect(search).to_have_attribute("aria-keyshortcuts", "/")
-    expect(page.locator("[data-key-hint] kbd", has_text="/")).to_be_visible()
+    # *Jump to anything* (#1199) names its keys; its cap is drawn where it has the room.
+    search = page.locator("[data-command-open]")
+    expect(search).to_have_attribute("aria-keyshortcuts", "Control+K Meta+K /")
+    expect(search.locator("[data-key-hint] kbd", has_text="K")).to_have_count(1)
 
 
 def test_hints_off_leave_no_badge_and_keep_the_attribute(
@@ -291,7 +293,9 @@ def test_hints_off_leave_no_badge_and_keep_the_attribute(
     for name, keys in CONTROLS:
         control = page.get_by_role("button" if name != "Skip to the next" else "link", name=name)
         expect(control).to_have_attribute("aria-keyshortcuts", keys)
-    expect(page.locator("#site-search")).to_have_attribute("aria-keyshortcuts", "/")
+    expect(page.locator("[data-command-open]")).to_have_attribute(
+        "aria-keyshortcuts", "Control+K Meta+K /"
+    )
 
 
 def test_shortcuts_off_leave_no_badge_for_a_single_key(
@@ -301,9 +305,13 @@ def test_shortcuts_off_leave_no_badge_for_a_single_key(
     _set_switches(page, live_server, keys=False, hints=True)
     page.goto(review_url[0])
 
-    badges = page.locator("[data-key-hint]")
+    badges = page.locator("main [data-key-hint]")
     expect(badges).to_have_count(1)
     expect(badges.first).to_contain_text("Enter")
+    # Ctrl K has a modifier, so its cap stays (#1199); "/" is a single key and goes.
+    expect(page.locator("[data-command-open]")).to_have_attribute(
+        "aria-keyshortcuts", "Control+K Meta+K"
+    )
     expect(page.get_by_role("link", name="Skip to the next").locator("kbd")).to_have_count(0)
     expect(page.get_by_role("button", name="Discard and next").locator("kbd")).to_have_count(0)
     expect(page.locator("[data-key-hint] kbd", has_text="/")).to_have_count(0)

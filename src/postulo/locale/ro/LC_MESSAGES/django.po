@@ -614,6 +614,7 @@ msgstr[0] "%(counter)s anunț deschis"
 msgstr[1] "%(counter)s anunțuri deschise"
 msgstr[2] "%(counter)s de anunțuri deschise"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2869,6 +2870,10 @@ msgstr "Un interval, cum ar fi 41–52, sau o singură pagină."
 msgid "A record since deleted"
 msgstr "O înregistrare ștearsă între timp"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "O persoană de referință care nu este încă un contact. Numele este suficient; este adăugată la contactele dumneavoastră fără companie și este folosită în locul alegerii de mai sus."
@@ -3250,6 +3255,7 @@ msgstr "În tot grupul %(name)s"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "În tot fișierul, rândurile sunt omise din lipsa unei companii sau a unui rol. Rândurile deja înregistrate sunt găsite și omise la import."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3726,6 +3732,11 @@ msgstr "Toate publicațiile dumneavoastră"
 #, fuzzy
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Totul este opțional și nimic nu este dedus din altceva. Nimic nu este tipărit până când un CV nu este setat să tipărească, element cu element, la „Alegeți ce date” din CV."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5271,6 +5282,10 @@ msgstr "Capturați"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "captură"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8414,6 +8429,10 @@ msgstr "Plutitor"
 msgid "Follow the latest"
 msgstr "Urmăriți cea mai recentă versiune"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 #, fuzzy
 msgid "Follow your details"
@@ -10465,6 +10484,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 msgid "Keep"
 msgstr "Păstrați"
@@ -12148,14 +12172,27 @@ msgstr "Conturi noi"
 msgid "New answer"
 msgstr "Răspuns nou"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "Întâlnire nouă"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "Companie nouă"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12186,6 +12223,7 @@ msgstr "Anunț nou"
 msgid "New message"
 msgstr "Mesaj nou"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13339,6 +13377,7 @@ msgstr "Nimic nu se potrivește cu aceste filtre"
 msgid "Nothing matches those filters"
 msgstr "Nimic nu corespunde acestor filtre"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14584,6 +14623,10 @@ msgstr "Pagina %(page)s din %(count)s"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "Sursa paginii"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -17080,6 +17123,7 @@ msgstr "Sigiliu neverificat de Postulo"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17379,6 +17423,7 @@ msgstr "serie"
 msgid "Server"
 msgstr "Server"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17471,8 +17516,8 @@ msgstr "Configurați"
 msgid "Set when the opening is no longer available."
 msgstr "Se completează când postul nu mai este disponibil."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17887,10 +17932,6 @@ msgstr "scurtături dintr-o singură tastă"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "site"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "Căutare în site"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18547,6 +18588,14 @@ msgstr "Dezactivați"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "Activați"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 #, fuzzy
@@ -21287,6 +21336,7 @@ msgstr "Numele său de utilizator sau adresa de e-mail de pe această instanță
 msgid "theme"
 msgstr "temă"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22560,7 +22610,7 @@ msgstr "Actualizări"
 msgid "Upload a CV photo"
 msgstr "Încărcați o fotografie pentru CV"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24631,8 +24681,9 @@ msgstr "Browserul dumneavoastră creează o cheie de acces doar pe o pagină ser
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Capturile dumneavoastră nu păstrează pagina din care sunt citite. Activarea se aplică doar capturilor făcute ulterior."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24693,8 +24744,9 @@ msgstr "Datele dumneavoastră sunt gata de descărcare."
 msgid "Your deadline"
 msgstr "Termenul dumneavoastră limită"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24727,7 +24779,8 @@ msgstr "Prenumele și numele de familie sunt numele pe care CV-urile și scrisor
 msgid "Your Gravatar has been fetched again."
 msgstr "Gravatarul dumneavoastră a fost preluat din nou."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "Grupurile dumneavoastră"
 

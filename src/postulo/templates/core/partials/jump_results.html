@@ -1,0 +1,31 @@
+{% load i18n postulo %}
+{% comment %} The command bar's records for what is typed (#1199): a group of options per kind,
+   then the row that opens the whole search. `app.js` puts these at the top of the listbox, and
+   reads the sentence in `data-command-count` into the dialog's status line. {% endcomment %}
+{% for group in groups %}
+  <div role="group" aria-labelledby="jump-group-{{ group.kind }}" data-command-results>
+    <div role="presentation" id="jump-group-{{ group.kind }}" class="command-heading">{{ group.label }}</div>
+    {% for hit in group.hits %}
+      <div role="option" id="jump-{{ group.kind }}-{{ hit.id }}-{{ forloop.counter }}" class="command-option" aria-selected="false"
+           data-command-href="{{ hit.url }}">
+        {% if group.kind == "applications" %}{% icon "send" %}{% elif group.kind == "listings" %}{% icon "briefcase" %}{% elif group.kind == "companies" %}{% icon "building-2" %}{% elif group.kind == "contacts" %}{% icon "contact" %}{% elif group.kind == "reminders" %}{% icon "bell" %}{% elif group.kind == "sent" %}{% icon "mail-check" %}{% elif group.kind == "letters" %}{% icon "mail" %}{% elif group.kind == "cvs" %}{% icon "file-text" %}{% elif group.kind == "uploads" %}{% icon "paperclip" %}{% else %}{% icon "briefcase-business" %}{% endif %}
+        <span class="min-w-0 flex-1 truncate"><bdi>{{ hit.title|highlight:query }}</bdi>{% if hit.subtitle %}<span class="command-hint"> · <bdi>{{ hit.subtitle }}</bdi></span>{% endif %}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endfor %}
+{% if query %}
+  <div role="group" aria-labelledby="jump-group-all" data-command-results>
+    <div role="presentation" id="jump-group-all" class="command-heading">{% translate "Search" %}</div>
+    <div role="option" id="jump-all" class="command-option" aria-selected="false"
+         data-command-href="{{ all_url }}">
+      {% icon "search" %}
+      <span class="min-w-0 flex-1 truncate">{% blocktranslate with term=query trimmed %}All results for “<bdi>{{ term }}</bdi>”{% endblocktranslate %}</span>
+    </div>
+  </div>
+{% endif %}
+<p hidden data-command-count>{% if total %}{% blocktranslate count counter=total with term=query trimmed %}
+          {{ counter }} result for “{{ term }}”
+        {% plural %}
+          {{ counter }} results for “{{ term }}”
+        {% endblocktranslate %}{% elif query %}{% blocktranslate with term=query %}Nothing matches “{{ term }}”{% endblocktranslate %}{% endif %}</p>

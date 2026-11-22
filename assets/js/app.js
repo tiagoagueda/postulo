@@ -3172,12 +3172,10 @@
   // "/" jumps to the search box, as on most sites with one, unless the person is
   // already typing somewhere -- or has switched single-key shortcuts off.
   //
-  // The masthead's box is there from `lg` up; below that the masthead has a link to the
-  // search page instead (#299), and the key follows it -- unless the page already has a
-  // box of its own on the screen, which is the search page itself. Whichever box is drawn
-  // first wins, so on a wide screen it is still the one in the masthead. Where the box
-  // narrows the page's table (#313), what is below `lg` is the button that opens it, and
-  // clicking that opens the panel, which puts the focus in the box (below).
+  // A box drawn on the screen wins: the search page's own, or the masthead's where it
+  // narrows the page's table (#313). Below `lg` that box is behind the button that opens
+  // it, and the key presses the button, which puts the focus in the box (below). Anywhere
+  // else the key opens *Jump to anything*, the command bar (#1199).
   function drawn(element) {
     return element.getClientRects().length > 0;
   }
@@ -3203,12 +3201,18 @@
     if (link && drawn(link)) {
       event.preventDefault();
       link.click();
+      return;
+    }
+    // Over everything, the key opens *Jump to anything* (#1199).
+    if (openCommandBar(document.activeElement)) {
+      event.preventDefault();
     }
   });
 
   /*
-   * The masthead's search over everything, below `lg` (#350). The icon is a link to the
-   * search page, and with scripts off that is all it is. Here it becomes the button of a
+   * The masthead's search where it narrows the page's table, below `lg` (#350, #833; over
+   * everything it is *Jump to anything* since #1199, below). The icon is the button of a
+   * popover, and with scripts off that is all it is. Here it becomes the button of a
    * disclosure: tapping it opens the box in the masthead, in the place of the wordmark
    * (`data-search-open` on the masthead, and the stylesheet draws it), with the focus in
    * the box and the page where it was. Escape and the close button shut it and give the
@@ -3842,6 +3846,322 @@
     },
     true
   );
+
+  /* ------------------------------------------------------ Jump to anything (#1199)
+   *
+   * The command bar. The button that opens it is a link to the search page, which is all it
+   * is with no script; here it, Ctrl K (Cmd K) and "/" open the bar instead. The dialog is a
+   * `<c-dialog>` the server draws at `data-command-bar-url` (`core:command_bar`): asked for
+   * the first time the bar opens and put at the end of `<body>`, then kept. The keys typed
+   * while it is on its way are kept too, and land in its box. It opens with `showModal()`, and
+   * the focus goes back where it was when it closes, through `dialogOpener`, as for every
+   * other dialog.
+   *
+   * The pages and the actions are written into the listbox by the server, translated and with
+   * their addresses; this hides the ones the typed words do not match. The records are asked
+   * of `core:jump` as the person types, and their groups go in at the top. The newest answer
+   * wins: a slower one to an older question is dropped. Nothing here is a word anybody reads.
+   *
+   * The focus stays in the box and `aria-activedescendant` says which row is chosen, which is
+   * the combobox pattern: arrows move, Enter acts on the chosen row, and with none chosen the
+   * form is sent as it is -- a plain search. Typing chooses the first row that matches, until
+   * the arrows have chosen one by hand.
+   */
+  var commandBar = null;
+  var commandBox = null;
+  var commandList = null;
+  var commandAsked = 0;
+  var commandTimer = null;
+  var commandByHand = false;
+  var commandLoading = null;
+  var commandTyped = null;
+
+  function commandSource() {
+    return document.querySelector("[data-command-bar-url]");
+  }
+
+  function commandOptions() {
+    return Array.prototype.filter.call(
+      commandList.querySelectorAll('[role="option"]'),
+      function (option) {
+        return !option.hidden && !option.parentNode.hidden;
+      }
+    );
+  }
+
+  function commandChoose(option, scroll) {
+    commandList.querySelectorAll('[role="option"][aria-selected="true"]').forEach(function (other) {
+      other.setAttribute("aria-selected", "false");
+    });
+    if (!option) {
+      commandBox.removeAttribute("aria-activedescendant");
+      return;
+    }
+    option.setAttribute("aria-selected", "true");
+    commandBox.setAttribute("aria-activedescendant", option.id);
+    if (scroll && option.scrollIntoView) {
+      option.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function commandChosen() {
+    var id = commandBox.getAttribute("aria-activedescendant");
+    var option = id ? document.getElementById(id) : null;
+    return option && !option.hidden && !option.parentNode.hidden ? option : null;
+  }
+
+  function commandFilter() {
+    var words = commandBox.value.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    commandList.querySelectorAll("[data-command-static]").forEach(function (group) {
+      var shown = 0;
+      group.querySelectorAll('[role="option"]').forEach(function (option) {
+        var text = (option.getAttribute("data-command-words") || "").toLocaleLowerCase();
+        var matches = words.every(function (word) {
+          return text.indexOf(word) >= 0;
+        });
+        option.hidden = !matches;
+        shown += matches ? 1 : 0;
+      });
+      group.hidden = shown === 0;
+    });
+  }
+
+  function commandChooseFirst() {
+    if (commandByHand && commandChosen()) {
+      return;
+    }
+    commandByHand = false;
+    commandChoose(commandBox.value.trim() ? commandOptions()[0] || null : null, true);
+  }
+
+  function commandFound(html, asked) {
+    if (asked !== commandAsked) {
+      return;
+    }
+    commandList.querySelectorAll("[data-command-results]").forEach(function (group) {
+      group.remove();
+    });
+    var holder = document.createElement("template");
+    holder.innerHTML = html;
+    var count = holder.content.querySelector("[data-command-count]");
+    var status = commandBar.querySelector("[data-command-status]");
+    if (status) {
+      status.textContent = count ? count.textContent.replace(/\s+/g, " ").trim() : "";
+    }
+    if (count) {
+      count.remove();
+    }
+    var first = commandList.firstElementChild;
+    Array.prototype.slice.call(holder.content.children).forEach(function (group) {
+      commandList.insertBefore(group, first);
+    });
+    commandChooseFirst();
+  }
+
+  function commandAsk() {
+    var words = commandBox.value.trim();
+    var asked = ++commandAsked;
+    window.clearTimeout(commandTimer);
+    if (!words) {
+      commandFound("", asked);
+      return;
+    }
+    commandTimer = window.setTimeout(function () {
+      var address = commandBar.getAttribute("data-results") + "?" + new URLSearchParams({ q: words });
+      fetch(address, { headers: { "HX-Request": "true" }, credentials: "same-origin" })
+        .then(function (response) {
+          return response.ok ? response.text() : "";
+        })
+        .then(function (html) {
+          commandFound(html, asked);
+        })
+        .catch(function () {
+          // The pages and actions are still there; a record search that failed adds nothing.
+        });
+    }, 150);
+  }
+
+  function commandAct(option) {
+    var form = option.getAttribute("data-command-submit");
+    form = form ? document.getElementById(form) : null;
+    if (form) {
+      form.querySelectorAll("[data-command-here]").forEach(function (here) {
+        here.value = window.location.pathname + window.location.search;
+      });
+      form.requestSubmit ? form.requestSubmit() : form.submit();
+      return;
+    }
+    window.location.assign(option.getAttribute("data-command-href"));
+  }
+
+  // The dialog has come: put it in the page and listen to it. Once per page.
+  function commandArrived(html) {
+    var holder = document.createElement("template");
+    holder.innerHTML = html;
+    var dialog = holder.content.querySelector("dialog[data-command-bar]");
+    if (!dialog || typeof dialog.showModal !== "function") {
+      return false;
+    }
+    document.body.appendChild(dialog);
+    commandBar = dialog;
+    commandBox = dialog.querySelector('[role="combobox"]');
+    commandList = dialog.querySelector("[data-command-list]");
+    commandBox.addEventListener("input", function () {
+      commandByHand = false;
+      commandFilter();
+      commandChooseFirst();
+      commandAsk();
+    });
+    commandBox.addEventListener("keydown", function (event) {
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        var options = commandOptions();
+        if (!options.length) {
+          return;
+        }
+        event.preventDefault();
+        var at = options.indexOf(commandChosen());
+        var step = event.key === "ArrowDown" ? 1 : -1;
+        var next =
+          at < 0 ? (step > 0 ? 0 : options.length - 1) : (at + step + options.length) % options.length;
+        commandByHand = true;
+        commandChoose(options[next], true);
+      } else if (event.key === "Enter") {
+        var chosen = commandChosen();
+        if (chosen) {
+          event.preventDefault();
+          commandAct(chosen);
+        }
+      }
+    });
+    commandList.addEventListener("click", function (event) {
+      var option = event.target.closest('[role="option"]');
+      if (option) {
+        commandChoose(option, false);
+        commandAct(option);
+      }
+    });
+    commandBar.addEventListener("close", function () {
+      commandAsked++;
+      window.clearTimeout(commandTimer);
+    });
+    return true;
+  }
+
+  function commandShow(from, words) {
+    commandBox.value = words || "";
+    commandByHand = false;
+    commandFilter();
+    commandAsk();
+    commandChooseFirst();
+    dialogOpener[commandBar.id] = from && from !== document.body ? from : null;
+    commandBar.showModal();
+    commandBox.focus();
+    commandBox.setSelectionRange(commandBox.value.length, commandBox.value.length);
+  }
+
+  // Whether the bar opens: true where it does, or is on its way, and the key or the click
+  // that asked is then the bar's; false where there is no bar to open, and the link is left
+  // to go to the search page.
+  function openCommandBar(from) {
+    if (commandBar) {
+      if (commandBar.open) {
+        commandBox.focus();
+        commandBox.select();
+      } else {
+        commandShow(from, "");
+      }
+      return true;
+    }
+    var source = commandSource();
+    if (!source || typeof HTMLDialogElement === "undefined" || typeof fetch !== "function") {
+      return false;
+    }
+    if (!commandLoading) {
+      commandTyped = "";
+      commandLoading = fetch(source.getAttribute("data-command-bar-url"), {
+        headers: { "HX-Request": "true" },
+        credentials: "same-origin",
+      })
+        .then(function (response) {
+          return response.ok ? response.text() : "";
+        })
+        .then(function (html) {
+          var typed = commandTyped;
+          commandTyped = null;
+          if (commandArrived(html)) {
+            commandShow(from, typed);
+          } else {
+            commandLoading = null;
+            window.location.assign(source.getAttribute("href") || source.getAttribute("formaction"));
+          }
+        })
+        .catch(function () {
+          commandTyped = null;
+          commandLoading = null;
+        });
+    }
+    return true;
+  }
+
+  // What is typed between the key that opens the bar and the bar being there goes into it.
+  document.addEventListener(
+    "keydown",
+    function (event) {
+      if (commandTyped === null || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      if (event.key.length === 1) {
+        commandTyped += event.key;
+        event.preventDefault();
+      } else if (event.key === "Backspace") {
+        commandTyped = commandTyped.slice(0, -1);
+        event.preventDefault();
+      }
+    },
+    true
+  );
+
+  document.addEventListener("click", function (event) {
+    var opener = event.target.closest ? event.target.closest("[data-command-open]") : null;
+    if (!opener || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    if (openCommandBar(opener)) {
+      event.preventDefault();
+    }
+  });
+
+  document.querySelectorAll("a[data-command-open]").forEach(function (opener) {
+    opener.setAttribute("role", "button");
+    opener.setAttribute("aria-haspopup", "dialog");
+    // A link with a button's role answers Space as a button does.
+    opener.addEventListener("keydown", function (event) {
+      if (event.key === " ") {
+        event.preventDefault();
+        opener.click();
+      }
+    });
+  });
+
+  // Ctrl K, and Cmd K on an Apple keyboard: a key with a modifier, so it is outside what
+  // WCAG 2.1.4 asks to be switched off, and it types nothing into a field it is pressed in.
+  document.addEventListener("keydown", function (event) {
+    if (
+      event.isComposing ||
+      event.altKey ||
+      event.shiftKey ||
+      !(event.ctrlKey || event.metaKey) ||
+      (event.key || "").toLowerCase() !== "k"
+    ) {
+      return;
+    }
+    if (openCommandBar(document.activeElement)) {
+      event.preventDefault();
+    }
+  });
 
   /* ------------------------------------------------------ a map pin, asked about before it is on
    *

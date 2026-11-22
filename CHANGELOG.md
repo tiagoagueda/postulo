@@ -20,6 +20,7 @@ All notable changes to Postulo are recorded here. The format follows
 - Each application knows how many days it has been in its current stage, counted from the timeline in your own time zone, for the redesigned board and application page; moving between *Applied* and *Acknowledged* does not restart the count (#1200)
 - Each company knows how far your own applications there got, and how many stand at each stage, for the redesigned Companies pipeline; ended applications rank below live ones, and a shared company counts only yours (#1201)
 - Pages can list the live applications that need a document next, soonest first: an interview within your closing-soon notice (the CV you sent, or a follow-up note), an offer answer due with no letter, a draft with nothing attached (#1202)
+- *Jump to anything* (Ctrl K, Cmd K, or "/" where single keys are on) opens a command bar over any page: your records as you type, then pages and settings, then actions such as a new application, capturing a listing or switching the theme; with scripts off it is the search page (#1199)
 
 ### 🔧 Changed
 

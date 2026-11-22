@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)sটি খোলা বিজ্ঞাপন"
 msgstr[1] "%(counter)sটি খোলা বিজ্ঞাপন"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2753,6 +2754,10 @@ msgstr "41–52-এর মতো একটি পরিসর, অথবা এ�
 msgid "A record since deleted"
 msgstr "পরে মুছে ফেলা একটি রেকর্ড"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "এমন একজন রেফারেন্সদাতা, যিনি এখনও আপনার পরিচিতি নন। তাঁর নামই যথেষ্ট; তাঁকে কোনো কোম্পানি ছাড়াই আপনার পরিচিতিগুলোতে যোগ করা হয়, এবং উপরের নির্বাচনের বদলে তাঁকেই ব্যবহার করা হয়।"
@@ -3125,6 +3130,7 @@ msgstr "%(name)s গ্রুপ জুড়ে"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "পুরো ফাইলজুড়ে, কোম্পানি বা পদ না থাকলে সারি বাদ দেওয়া হয়। যে সারিগুলো আগেই রেকর্ড করা আছে, সেগুলো ইমপোর্টের সময় খুঁজে বের করে বাদ দেওয়া হয়।"
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3591,6 +3597,11 @@ msgstr "আপনার সব কাজ"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "সবই ঐচ্ছিক, এবং এর কিছুই অন্য কিছু থেকে অনুমান করা হয় না। সিভির “কোন তথ্য দেখাবে তা বেছে নিন”-এ একে একে দেখানোর জন্য সেট না করা পর্যন্ত এর কিছুই কোনো সিভিতে দেখানো হয় না।"
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5131,6 +5142,10 @@ msgstr "ক্যাপচার"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "ক্যাপচার"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8254,6 +8269,10 @@ msgstr "ভাসমান"
 msgid "Follow the latest"
 msgstr "সর্বশেষটি অনুসরণ করুন"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 msgid "Follow your details"
 msgstr "আপনার তথ্য অনুযায়ী"
@@ -10292,6 +10311,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 msgid "Keep"
 msgstr "রাখুন"
@@ -11963,14 +11987,27 @@ msgstr "নতুন অ্যাকাউন্ট"
 msgid "New answer"
 msgstr "নতুন উত্তর"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "নতুন অ্যাপয়েন্টমেন্ট"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "নতুন কোম্পানি"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12001,6 +12038,7 @@ msgstr "নতুন বিজ্ঞাপন"
 msgid "New message"
 msgstr "নতুন বার্তা"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13140,6 +13178,7 @@ msgstr "এই ফিল্টারগুলোর সঙ্গে কিছু
 msgid "Nothing matches those filters"
 msgstr "ওই ফিল্টারগুলোর সঙ্গে কিছুই মেলে না"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14357,6 +14396,10 @@ msgstr "পৃষ্ঠা %(page)s / %(count)s"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "পৃষ্ঠার উৎস কোড"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16841,6 +16884,7 @@ msgstr "Postulo সিল যাচাই করেনি"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17140,6 +17184,7 @@ msgstr "সিরিজ"
 msgid "Server"
 msgstr "সার্ভার"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17232,8 +17277,8 @@ msgstr "সেট আপ করুন"
 msgid "Set when the opening is no longer available."
 msgstr "শূন্য পদটি আর না থাকলে এটি সেট করা হয়।"
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17645,10 +17690,6 @@ msgstr "এক-কী শর্টকাট"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "সাইট"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "সাইট অনুসন্ধান"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18301,6 +18342,14 @@ msgstr "বন্ধ করুন"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "চালু করুন"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 msgid "Switchboard"
@@ -21019,6 +21068,7 @@ msgstr "এই ইনস্ট্যান্সে তাঁর ব্যবহ
 msgid "theme"
 msgstr "থিম"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22287,7 +22337,7 @@ msgstr "হালনাগাদ"
 msgid "Upload a CV photo"
 msgstr "সিভির ছবি আপলোড করুন"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24341,8 +24391,9 @@ msgstr "আপনার ব্রাউজার কেবল HTTPS-এ দে�
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "আপনার ক্যাপচারগুলো যে পৃষ্ঠা থেকে পড়া হয় তা রাখে না। এটি চালু করলে পরে তৈরি করা ক্যাপচারগুলোর ক্ষেত্রে প্রযোজ্য হয়।"
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24403,8 +24454,9 @@ msgstr "আপনার ডেটা ডাউনলোডের জন্য �
 msgid "Your deadline"
 msgstr "আপনার সময়সীমা"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24436,7 +24488,8 @@ msgstr "আপনার নামের প্রথম ও শেষ অংশ 
 msgid "Your Gravatar has been fetched again."
 msgstr "আপনার Gravatar আবার আনা হয়েছে।"
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "আপনার গ্রুপ"
 

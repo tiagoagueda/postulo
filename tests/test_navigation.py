@@ -525,20 +525,16 @@ def test_the_navigation_is_one_list_with_more_and_the_search(client, user):
 
 
 def test_the_masthead_reaches_the_search_at_every_width(client, user):
-    """A box from `lg` up, and below it a link to the search page, which has a box of its own
-    and works with scripts off (#299)."""
+    """*Jump to anything* (#1199): a link to the search page, which has a box of its own and
+    works with scripts off (#299), and which the script turns into the command bar's button."""
     client.force_login(user)
     html = client.get(reverse("core:home")).content.decode()
     header = html[html.index("<header") : html.index("</header>")]
-    link = re.search(r"<a[^>]*data-search-link[^>]*>", header).group(0)
-    assert f'href="{reverse("core:search")}"' in link and "lg:hidden" in link
-    assert 'aria-label="Search"' in link, "an icon standing alone carries the name"
-    assert re.search(r'<form[^>]*role="search"[^>]*class="hidden lg:block"', header)
-    # Scripts off: the link is a plain link (no role or state a link may not carry), and the
-    # field the script opens is a search field a phone's keyboard labels as one (#350).
-    assert "aria-expanded" not in link and "role=" not in link
-    assert re.search(r'<input[^>]*type="search"[^>]*enterkeyhint="search"', header)
-    assert "data-search-close" in header
+    link = re.search(r"<a[^>]*data-command-open[^>]*>", header).group(0)
+    assert f'href="{reverse("core:search")}"' in link
+    assert "Jump to anything" in header, "named by its words, drawn from `lg` up"
+    # Scripts off: the link is a plain link (no role or state a link may not carry).
+    assert "aria-expanded" not in link and "role=" not in link and "aria-haspopup" not in link
 
     search = client.get(reverse("core:search")).content.decode()
     assert re.search(r'<input[^>]*id="search-q"[^>]*data-search-shortcut', search)

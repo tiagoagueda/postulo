@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s բաց հայտարարություն"
 msgstr[1] "%(counter)s բաց հայտարարություն"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2755,6 +2756,10 @@ msgstr "Միջակայք, օրինակ՝ 41–52, կամ մեկ էջ։"
 msgid "A record since deleted"
 msgstr "Հետագայում ջնջված գրառում"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "Հանձնարարական տվող, որը դեռ ձեր կոնտակտը չէ։ Բավական է նրա անունը․ նա կավելացվի ձեր կոնտակտներին առանց ընկերության և կօգտագործվի վերևի ընտրության փոխարեն։"
@@ -3131,6 +3136,7 @@ msgstr "%(name)s ամբողջ խմբում"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "Ամբողջ ֆայլում բաց են թողնվում այն տողերը, որոնցում չկա ընկերություն կամ պաշտոն։ Արդեն գրանցված տողերը հայտնաբերվում և բաց են թողնվում ներմուծման ընթացքում։"
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3595,6 +3601,11 @@ msgstr "Ձեր բոլոր աշխատությունները"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Բոլորը պարտադիր չեն, և դրանցից ոչինչ չի բխեցվում որևէ այլ բանից։ Դրանցից ոչինչ չի տպվում, քանի դեռ CV-ն կարգավորված չէ տպելու դրանք՝ մեկ առ մեկ, CV-ի «Ընտրել, թե որ տվյալները» բաժնում։"
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5139,6 +5150,10 @@ msgstr "Որս"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "որս"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8275,6 +8290,10 @@ msgstr "Լողացող"
 msgid "Follow the latest"
 msgstr "Հետևել վերջինին"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 msgid "Follow your details"
 msgstr "Հետևել ձեր տվյալներին"
@@ -10317,6 +10336,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 msgid "Keep"
 msgstr "Պահել"
@@ -11992,14 +12016,27 @@ msgstr "Նոր հաշիվներ"
 msgid "New answer"
 msgstr "Նոր պատասխան"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "Նոր հանդիպում"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "Նոր ընկերություն"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12030,6 +12067,7 @@ msgstr "Նոր հայտարարություն"
 msgid "New message"
 msgstr "Նոր հաղորդագրություն"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13170,6 +13208,7 @@ msgstr "Ոչինչ չի համապատասխանում այս զտիչներին
 msgid "Nothing matches those filters"
 msgstr "Ոչինչ չի համապատասխանում այդ զտիչներին"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14391,6 +14430,10 @@ msgstr "Էջ %(page)s %(count)s-ից"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "Էջի աղբյուրային կոդ"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16886,6 +16929,7 @@ msgstr "Կնիքը Postulo-ն չի ստուգել"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17187,6 +17231,7 @@ msgstr "մատենաշար"
 msgid "Server"
 msgstr "Սերվեր"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17278,8 +17323,8 @@ msgstr "Կարգավորել"
 msgid "Set when the opening is no longer available."
 msgstr "Նշեք, երբ թափուր տեղն այլևս հասանելի չէ։"
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17692,10 +17737,6 @@ msgstr "մեկ ստեղնի դյուրանցումներ"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "կայք"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "Որոնում կայքում"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18355,6 +18396,14 @@ msgstr "Անջատել"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "Միացնել"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 #, fuzzy
@@ -21079,6 +21128,7 @@ msgstr "Նրա օգտանունը կամ էլ. փոստի հասցեն այս տ
 msgid "theme"
 msgstr "թեմա"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22355,7 +22405,7 @@ msgstr "Թարմացումներ"
 msgid "Upload a CV photo"
 msgstr "Վերբեռնել CV-ի լուսանկար"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24412,8 +24462,9 @@ msgstr "Ձեր դիտարկիչն անցաբանալի է ստեղծում մի�
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Ձեր որսերը չեն պահում այն էջը, որից կարդացվում են։ Դա միացնելը վերաբերում է դրանից հետո կատարված որսերին։"
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24474,8 +24525,9 @@ msgstr "Ձեր տվյալները պատրաստ են ներբեռնման։"
 msgid "Your deadline"
 msgstr "Ձեր վերջնաժամկետը"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24507,7 +24559,8 @@ msgstr "Ձեր անունն ու ազգանունն այն անունն են, ո
 msgid "Your Gravatar has been fetched again."
 msgstr "Ձեր Gravatar-ը կրկին բերվեց։"
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "Ձեր խմբերը"
 

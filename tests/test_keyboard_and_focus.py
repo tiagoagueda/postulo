@@ -165,20 +165,21 @@ def test_the_script_asks_the_body_before_acting_on_a_single_key(client, user):
 
 
 def test_the_search_box_stops_advertising_a_key_that_does_nothing(client, user):
+    """*Jump to anything* (#1199) names "/" only while single keys are on; Ctrl K has a
+    modifier and stays, with its cap."""
     client.force_login(user)
     html = client.get(reverse("core:home")).content.decode()
-    assert 'aria-keyshortcuts="/"' in html
-    assert '<kbd class="kbd">/</kbd>' in html
-    assert 'placeholder="Search"' in html, "the key is a cap beside the box, not placeholder text"
+    assert 'aria-keyshortcuts="Control+K Meta+K /"' in html
+    assert '<kbd class="kbd">K</kbd>' in html
 
     profile = Profile.objects.get(user=user)
     profile.keyboard_shortcuts = False
     profile.save(update_fields=["keyboard_shortcuts"])
     html = client.get(reverse("core:home")).content.decode()
 
+    assert 'aria-keyshortcuts="Control+K Meta+K"' in html
+    assert '<kbd class="kbd">K</kbd>' in html
     assert '<kbd class="kbd">/</kbd>' not in html
-    assert 'aria-keyshortcuts="/"' not in html
-    assert 'placeholder="Search"' in html
 
 
 def test_the_capture_review_says_which_keys_it_actually_has(client, user):
@@ -456,13 +457,13 @@ def test_hints_are_on_by_default_and_each_is_hidden_from_assistive_technology(cl
     html = _review(client, user)
 
     hints = _hints(html)
-    # Save and next, Discard and next, Skip to the next; the search box's "/".
+    # Save and next, Discard and next, Skip to the next; Jump to anything's Ctrl K (#1199).
     assert len(hints) >= 4
     assert all('aria-hidden="true"' in hint for hint in hints)
     assert 'aria-keyshortcuts="Control+Enter Meta+Enter"' in html
     assert 'aria-keyshortcuts="d"' in html
     assert 'aria-keyshortcuts="j"' in html
-    assert 'aria-keyshortcuts="/"' in html
+    assert 'aria-keyshortcuts="Control+K Meta+K /"' in html
     assert "data-key-ctrl" in html
 
 
@@ -471,7 +472,7 @@ def test_with_hints_off_there_is_no_badge_and_the_attribute_stays(client, user):
     html = _review(client, user)
 
     assert _hints(html) == []
-    for keys in ("Control+Enter Meta+Enter", "d", "j", "/"):
+    for keys in ("Control+Enter Meta+Enter", "d", "j", "Control+K Meta+K /"):
         assert f'aria-keyshortcuts="{keys}"' in html
 
 
@@ -480,7 +481,8 @@ def test_with_shortcuts_off_no_single_key_has_a_badge_but_ctrl_enter_does(client
     html = _review(client, user)
 
     hints = _hints(html)
-    assert len(hints) == 1 and all("data-key-ctrl" in hint for hint in hints)
+    # Ctrl+Enter, and Jump to anything's Ctrl K (#1199): both have a modifier.
+    assert len(hints) == 2 and all("data-key-ctrl" in hint for hint in hints)
     assert 'aria-keyshortcuts="d"' not in html and 'aria-keyshortcuts="j"' not in html
     assert 'aria-keyshortcuts="Control+Enter Meta+Enter"' in html
 
@@ -501,17 +503,3 @@ def test_the_hint_switch_is_on_the_accessibility_page_and_saves_apart_from_the_k
 
 def test_the_script_says_command_where_the_key_is_command():
     assert "data-key-ctrl" in APP_JS and "⌘" in APP_JS
-
-
-def test_the_boxs_wrapper_takes_the_room_the_input_took_when_the_field_opens_on_a_phone(
-    client, user
-):
-    """The "/" cap needs a wrapper round the input, and the stylesheet that stretches the
-    input in the masthead (#350) must stretch the wrapper too, and drop the cap (#658)."""
-    client.force_login(user)
-    html = client.get(reverse("core:home")).content.decode()
-    assert "data-search-box" in html
-
-    sheet = (Path(__file__).resolve().parents[1] / "assets" / "css" / "app.css").read_text("utf-8")
-    assert "[data-search-open] [data-search-box] {" in sheet
-    assert "[data-search-box] [data-key-hint]" in sheet

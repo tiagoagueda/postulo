@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s açık ilan"
 msgstr[1] "%(counter)s açık ilan"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2753,6 +2754,10 @@ msgstr "41–52 gibi bir aralık veya tek bir sayfa."
 msgid "A record since deleted"
 msgstr "Sonradan silinmiş bir kayıt"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "Henüz kişileriniz arasında olmayan bir referans. Adı yeterlidir; şirketsiz olarak kişilerinize eklenir ve yukarıdaki seçimin yerine kullanılır."
@@ -3128,6 +3133,7 @@ msgstr "%(name)s grubunun tamamında"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "Dosyanın tamamında, şirketi veya pozisyonu olmayan satırlar atlanır. Zaten kayıtlı satırlar içe aktarılırken bulunur ve atlanır."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3595,6 +3601,11 @@ msgstr "Tüm çalışmalarınız"
 #, fuzzy
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Hepsi isteğe bağlıdır ve hiçbiri başka bir şeyden çıkarılmaz. Bir CV, CV'deki “Hangi bilgilerin gösterileceğini seçin” altında tek tek yazdıracak şekilde ayarlanana kadar hiçbiri yazdırılmaz."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5140,6 +5151,10 @@ msgstr "Yakalama"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "yakalama"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8284,6 +8299,10 @@ msgstr "Yüzen"
 msgid "Follow the latest"
 msgstr "En sonu izle"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 #, fuzzy
 msgid "Follow your details"
@@ -10338,6 +10357,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 msgid "Keep"
 msgstr "Sakla"
@@ -12014,14 +12038,27 @@ msgstr "Yeni hesaplar"
 msgid "New answer"
 msgstr "Yeni yanıt"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "Yeni randevu"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "Yeni şirket"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12052,6 +12089,7 @@ msgstr "Yeni ilan"
 msgid "New message"
 msgstr "Yeni ileti"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13195,6 +13233,7 @@ msgstr "Bu filtrelere uyan bir şey yok"
 msgid "Nothing matches those filters"
 msgstr "Bu filtrelere uyan bir şey yok"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14417,6 +14456,10 @@ msgstr "Sayfa %(page)s / %(count)s"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "Sayfa kaynağı"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16913,6 +16956,7 @@ msgstr "Mühür Postulo tarafından kontrol edilmedi"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17217,6 +17261,7 @@ msgstr "seri"
 msgid "Server"
 msgstr "Sunucu"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17309,8 +17354,8 @@ msgstr "Ayarla"
 msgid "Set when the opening is no longer available."
 msgstr "Pozisyon artık açık olmadığında ayarlayın."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17727,10 +17772,6 @@ msgstr "tek tuşlu kısayollar"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "site"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "Site araması"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18396,6 +18437,14 @@ msgstr "Kapat"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "Aç"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 msgid "Switchboard"
@@ -21122,6 +21171,7 @@ msgstr "Bu kurulumdaki kullanıcı adı ya da e-posta adresi, tam olarak."
 msgid "theme"
 msgstr "tema"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22397,7 +22447,7 @@ msgstr "Güncellemeler"
 msgid "Upload a CV photo"
 msgstr "CV fotoğrafı yükle"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24463,8 +24513,9 @@ msgstr "Tarayıcınız yalnızca HTTPS üzerinden sunulan bir sayfada geçiş an
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Yakalamalarınız okundukları sayfayı saklamaz. Bunu açmak, sonrasında yapılan yakalamalara uygulanır."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24525,8 +24576,9 @@ msgstr "Verileriniz indirilmeye hazır."
 msgid "Your deadline"
 msgstr "Son tarihiniz"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24558,7 +24610,8 @@ msgstr "Adınız ve soyadınız, CV'lerinizin ve mektuplarınızın en üstüne 
 msgid "Your Gravatar has been fetched again."
 msgstr "Gravatar'ınız yeniden alındı."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "Gruplarınız"
 

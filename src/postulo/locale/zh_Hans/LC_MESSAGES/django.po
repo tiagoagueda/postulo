@@ -472,6 +472,7 @@ msgid "%(counter)s open listing"
 msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s个在招职位"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2647,6 +2648,10 @@ msgstr "页码范围，例如 41–52，或单独一页。"
 msgid "A record since deleted"
 msgstr "已删除的记录"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "尚未成为联系人的推荐人。填写姓名即可；此人会作为不属于任何公司的联系人添加到你的联系人中，并替代上方的选择。"
@@ -3023,6 +3028,7 @@ msgstr "整个%(name)s组中"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "在整个文件中，有些行因缺少公司或职务而被跳过。已记录过的行会在导入时被识别并跳过。"
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3490,6 +3496,11 @@ msgstr "你的全部作品"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "全部可选，且都不会从其他信息推断。在简历的“选择显示哪些资料”中逐项设置打印之前，都不会打印。"
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5035,6 +5046,10 @@ msgstr "抓取"
 #, fuzzy
 msgid "capture"
 msgstr "抓取项"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8181,6 +8196,10 @@ msgstr "浮动"
 msgid "Follow the latest"
 msgstr "跟随最新版本"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 #, fuzzy
 msgid "Follow your details"
@@ -10233,6 +10252,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 msgid "Keep"
 msgstr "保留"
@@ -11922,14 +11946,27 @@ msgstr "新账户"
 msgid "New answer"
 msgstr "新建答案"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "新建约见"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "新建公司"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -11960,6 +11997,7 @@ msgstr "新建职位"
 msgid "New message"
 msgstr "新建消息"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13101,6 +13139,7 @@ msgstr "没有符合这些筛选条件的内容"
 msgid "Nothing matches those filters"
 msgstr "没有符合这些筛选条件的内容"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14312,6 +14351,10 @@ msgstr "第 %(page)s 页，共 %(count)s 页"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "页面源代码"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16813,6 +16856,7 @@ msgstr "Postulo 未检查印章"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17114,6 +17158,7 @@ msgstr "系列"
 msgid "Server"
 msgstr "服务器"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17207,8 +17252,8 @@ msgstr "设置"
 msgid "Set when the opening is no longer available."
 msgstr "在该职位不再招聘时设置。"
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17624,10 +17669,6 @@ msgstr "单键快捷键"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "站点"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "站内搜索"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18296,6 +18337,14 @@ msgstr "关闭"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "开启"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 msgid "Switchboard"
@@ -21019,6 +21068,7 @@ msgstr "他们在此实例上的用户名或电子邮件地址，须完全一致
 msgid "theme"
 msgstr "主题"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22286,7 +22336,7 @@ msgstr "更新"
 msgid "Upload a CV photo"
 msgstr "上传简历照片"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24347,8 +24397,9 @@ msgstr "你的浏览器只会在通过 HTTPS 提供的页面上创建通行密�
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "你的抓取项不会保留读取它们的页面。开启后，仅对之后的抓取生效。"
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24409,8 +24460,9 @@ msgstr "你的数据已可下载。"
 msgid "Your deadline"
 msgstr "你的截止日期"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24442,7 +24494,8 @@ msgstr "你的名字和姓氏就是简历和信函顶部打印的姓名。<em>�
 msgid "Your Gravatar has been fetched again."
 msgstr "已重新获取你的 Gravatar。"
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "你的分组"
 

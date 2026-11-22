@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s open utlysing"
 msgstr[1] "%(counter)s opne utlysingar"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2752,6 +2753,10 @@ msgstr "Eit sideintervall som 41–52, eller éi side."
 msgid "A record since deleted"
 msgstr "Ei oppføring som sidan er sletta"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "Ein referanseperson som ikkje er kontakt enno. Namnet er nok; personen blir lagd til i kontaktane dine utan selskap og blir brukt i staden for valet over."
@@ -3125,6 +3130,7 @@ msgstr "I heile konsernet %(name)s"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "I heile fila blir rader hoppa over når dei manglar selskap eller stilling. Rader som allereie er registrerte, blir funne og hoppa over under importen."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3591,6 +3597,11 @@ msgstr "Alle verka dine"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Alt er valfritt, og ingenting av det blir rekna ut frå noko anna. Ingenting av det blir skrive ut før ein CV er sett opp til å skrive det ut, eitt for eitt, under «Vel kva for opplysningar» på CV-en."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5124,6 +5135,10 @@ msgstr "Fangst"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "fangst"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8246,6 +8261,10 @@ msgstr "Flytande"
 msgid "Follow the latest"
 msgstr "Følg den nyaste"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 msgid "Follow your details"
 msgstr "Følg opplysningane dine"
@@ -10291,6 +10310,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 #, fuzzy
 msgid "Keep"
@@ -11971,14 +11995,27 @@ msgstr "Nye kontoar"
 msgid "New answer"
 msgstr "Nytt svar"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "Ny avtale"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "Nytt selskap"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12009,6 +12046,7 @@ msgstr "Ny utlysing"
 msgid "New message"
 msgstr "Ny melding"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13147,6 +13185,7 @@ msgstr "Ingenting samsvarar med desse filtera"
 msgid "Nothing matches those filters"
 msgstr "Ingenting samsvarar med desse filtera"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14369,6 +14408,10 @@ msgstr "Side %(page)s av %(count)s"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "Kjelda til sida"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16857,6 +16900,7 @@ msgstr "Seglet er ikkje kontrollert av Postulo"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17156,6 +17200,7 @@ msgstr "serie"
 msgid "Server"
 msgstr "Tenar"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17247,8 +17292,8 @@ msgstr "Set opp"
 msgid "Set when the opening is no longer available."
 msgstr "Blir sett når den ledige stillinga ikkje lenger er tilgjengeleg."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17659,10 +17704,6 @@ msgstr "snarvegar med éin tast"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "nettstad"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "Søk på nettstaden"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18322,6 +18363,14 @@ msgstr "Slå av"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "Slå på"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 msgid "Switchboard"
@@ -21056,6 +21105,7 @@ msgstr "Brukarnamnet eller e-postadressa deira på denne installasjonen, nøyakt
 msgid "theme"
 msgstr "tema"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22323,7 +22373,7 @@ msgstr "Oppdateringar"
 msgid "Upload a CV photo"
 msgstr "Last opp eit CV-foto"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24381,8 +24431,9 @@ msgstr "Nettlesaren din lagar berre ein passnøkkel på ei side som blir levert 
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Fangstane dine tek ikkje vare på sida dei blir lesne frå. Slår du det på, gjeld det fangstar som blir gjorde etterpå."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24443,8 +24494,9 @@ msgstr "Dataa dine er klare til nedlasting."
 msgid "Your deadline"
 msgstr "Fristen din"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24476,7 +24528,8 @@ msgstr "Førenamnet og etternamnet ditt er namnet CV-ane og breva dine viser øv
 msgid "Your Gravatar has been fetched again."
 msgstr "Gravatar-en din er henta på nytt."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "Gruppene dine"
 

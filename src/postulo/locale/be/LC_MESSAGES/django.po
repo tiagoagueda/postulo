@@ -614,6 +614,7 @@ msgstr[0] "%(counter)s адкрытая аб'ява"
 msgstr[1] "%(counter)s адкрытыя аб'явы"
 msgstr[2] "%(counter)s адкрытых аб'яў"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2863,6 +2864,10 @@ msgstr "Дыяпазон, напрыклад 41–52, або адна старо
 msgid "A record since deleted"
 msgstr "Запіс, які пасля быў выдалены"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "Рэкамендацель, якога яшчэ няма ў вашых кантактах. Дастаткова імя: ён дадаецца ў кантакты без кампаніі і выкарыстоўваецца замест выбранага вышэй."
@@ -3238,6 +3243,7 @@ msgstr "Па ўсёй групе %(name)s"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "Ва ўсім файле радкі прапускаюцца, калі ў іх няма кампаніі або пасады. Радкі, якія ўжо запісаны, выяўляюцца і прапускаюцца падчас імпарту."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3712,6 +3718,11 @@ msgstr "Усе вашы працы"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Усё неабавязковае, і нічога з гэтага не выводзіцца з іншых даных. Нічога не друкуецца, пакуль рэзюмэ не наладжана друкаваць гэта, пункт за пунктам, у раздзеле «Выбраць, якія звесткі» рэзюмэ."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5257,6 +5268,10 @@ msgstr "Захоп"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "захоп"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8412,6 +8427,10 @@ msgstr "Над старонкай"
 msgid "Follow the latest"
 msgstr "Ісці за апошняй"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 msgid "Follow your details"
 msgstr "Паводле вашых звестак"
@@ -10481,6 +10500,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 #, fuzzy
 msgid "Keep"
@@ -12174,14 +12198,27 @@ msgstr "Новыя ўліковыя запісы"
 msgid "New answer"
 msgstr "Новы адказ"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "Новая сустрэча"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "Новая кампанія"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12212,6 +12249,7 @@ msgstr "Новая аб'ява"
 msgid "New message"
 msgstr "Новае паведамленне"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13362,6 +13400,7 @@ msgstr "Нічога не адпавядае гэтым фільтрам"
 msgid "Nothing matches those filters"
 msgstr "Нічога не адпавядае гэтым фільтрам"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14612,6 +14651,10 @@ msgstr "Старонка %(page)s з %(count)s"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "Зыходны код старонкі"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -17127,6 +17170,7 @@ msgstr "Пячатку Postulo не правяраў"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17430,6 +17474,7 @@ msgstr "серыя"
 msgid "Server"
 msgstr "Сервер"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17522,8 +17567,8 @@ msgstr "Наладзіць"
 msgid "Set when the opening is no longer available."
 msgstr "Задаецца, калі вакансія больш не даступная."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17939,10 +17984,6 @@ msgstr "аднаклавішныя скароты"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "сайт"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "Пошук па сайце"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18603,6 +18644,14 @@ msgstr "Выключыць"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "Уключыць"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 #, fuzzy
@@ -21350,6 +21399,7 @@ msgstr "Іх імя карыстальніка або адрас электро�
 msgid "theme"
 msgstr "тэма"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22633,7 +22683,7 @@ msgstr "Абнаўленні"
 msgid "Upload a CV photo"
 msgstr "Запампаваць фота для рэзюмэ"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24698,8 +24748,9 @@ msgstr "Ваш браўзер стварае ключ доступу тольк�
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Вашы захопы не захоўваюць старонку, з якой яны прачытаны. Калі гэта ўключыць, яно будзе дзейнічаць для захопаў, зробленых пасля."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24760,8 +24811,9 @@ msgstr "Вашы даныя гатовыя да спампоўвання."
 msgid "Your deadline"
 msgstr "Ваш тэрмін"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24793,7 +24845,8 @@ msgstr "Вашы імя і прозвішча — гэта імя, якое ва
 msgid "Your Gravatar has been fetched again."
 msgstr "Ваш Gravatar атрыманы зноў."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "Вашы групы"
 

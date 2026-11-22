@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s ღია ვაკანსია"
 msgstr[1] "%(counter)s ღია ვაკანსია"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2755,6 +2756,10 @@ msgstr "დიაპაზონი, მაგ. 41–52, ან ერთი გ
 msgid "A record since deleted"
 msgstr "შემდგომში წაშლილი ჩანაწერი"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "რეკომენდატორი, რომელიც ჯერ კონტაქტი არ არის. მისი სახელი საკმარისია; ის თქვენს კონტაქტებს კომპანიის გარეშე დაემატება და ზემოთ არჩეულის ნაცვლად გამოიყენება."
@@ -3131,6 +3136,7 @@ msgstr "მთელ %(name)s ჯგუფში"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "მთელ ფაილში სტრიქონები გამოტოვებულია კომპანიის ან პოზიციის არქონის გამო. უკვე აღრიცხული სტრიქონები იმპორტისას მოიძებნება და გამოიტოვება."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3597,6 +3603,11 @@ msgstr "თქვენი ყველა ნაშრომი"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "ყველაფერი არასავალდებულოა და არცერთი მათგანი სხვა მონაცემებიდან არ გამოიყვანება. არაფერი იბეჭდება, სანამ CV არ დაყენდება მის დასაბეჭდად, თითო-თითოდ, CV-ზე „მონაცემების არჩევის“ ქვეშ."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5136,6 +5147,10 @@ msgstr "აღება"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "აღება"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8276,6 +8291,10 @@ msgstr "მცურავი"
 msgid "Follow the latest"
 msgstr "უახლესის მიყოლა"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 msgid "Follow your details"
 msgstr "თქვენი მონაცემების მიხედვით"
@@ -10331,6 +10350,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 #, fuzzy
 msgid "Keep"
@@ -12020,14 +12044,27 @@ msgstr "ახალი ანგარიშები"
 msgid "New answer"
 msgstr "ახალი პასუხი"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "ახალი შეხვედრა"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "ახალი კომპანია"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12058,6 +12095,7 @@ msgstr "ახალი ვაკანსია"
 msgid "New message"
 msgstr "ახალი შეტყობინება"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13202,6 +13240,7 @@ msgstr "ამ ფილტრებს არაფერი ემთხვე
 msgid "Nothing matches those filters"
 msgstr "იმ ფილტრებს არაფერი ემთხვევა"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14429,6 +14468,10 @@ msgstr "გვერდი %(page)s %(count)s-დან"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "გვერდის საწყისი კოდი"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16933,6 +16976,7 @@ msgstr "ბეჭედი Postulo-ს არ შეუმოწმებია"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17233,6 +17277,7 @@ msgstr "სერია"
 msgid "Server"
 msgstr "სერვერი"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17324,8 +17369,8 @@ msgstr "კონფიგურირება"
 msgid "Set when the opening is no longer available."
 msgstr "მიუთითეთ, როცა ვაკანსია აღარ არის ხელმისაწვდომი."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17740,10 +17785,6 @@ msgstr "ერთღილაკიანი მალსახმობებ�
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "საიტი"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "ძებნა საიტზე"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18407,6 +18448,14 @@ msgstr "გამორთვა"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "ჩართვა"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 #, fuzzy
@@ -21134,6 +21183,7 @@ msgstr "მათი მომხმარებლის სახელი ა
 msgid "theme"
 msgstr "თემა"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22409,7 +22459,7 @@ msgstr "განახლებები"
 msgid "Upload a CV photo"
 msgstr "CV-ის ფოტოს ატვირთვა"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24468,8 +24518,9 @@ msgstr "თქვენი ბრაუზერი წვდომის გა
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "თქვენი აღებები არ ინახავს გვერდს, საიდანაც იკითხება. ჩართვა ეხება შემდგომ შექმნილ აღებებს."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24530,8 +24581,9 @@ msgstr "თქვენი მონაცემები მზადაა ჩ
 msgid "Your deadline"
 msgstr "თქვენი ვადა"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24563,7 +24615,8 @@ msgstr "თქვენი სახელი და გვარი ის ს�
 msgid "Your Gravatar has been fetched again."
 msgstr "თქვენი Gravatar ხელახლა ჩამოიტვირთა."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "თქვენი ჯგუფები"
 

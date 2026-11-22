@@ -303,6 +303,35 @@
   }
 }
 
+/* ---------------------------------------------------------- command bar */
+
+/*
+ * The dialog of *Jump to anything* (#1199), `<c-dialog tone="plain" data-command-bar>`: held
+ * near the top of the window rather than in its middle, so the box does not move as the list
+ * under it grows and shrinks. Its heading names the box and the list for a screen reader and
+ * is not drawn. What is inside it is painted in `app.css`, beside the button that opens it.
+ */
+@layer components {
+  .dialog[data-command-bar] > * {
+    @apply max-w-xl gap-3 p-3;
+    top: 10dvh;
+    --tw-translate-y: 0;
+    max-height: 80dvh;
+  }
+
+  .dialog[data-command-bar] > * > header {
+    @apply sr-only;
+  }
+
+  .dialog[data-command-bar] > * > section {
+    @apply flex min-h-0 flex-col;
+  }
+
+  .dialog[data-command-bar] form[data-command-form] {
+    @apply flex min-h-0 flex-col gap-2;
+  }
+}
+
 /* ------------------------------------------------------------------ drawer */
 
 /*

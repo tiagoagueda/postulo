@@ -35,16 +35,18 @@
    buttons do not post -- the gallery's.
 
    Any other attribute goes on the `<dialog>`, which is how a removal carries
-   `data-remove-row`. {% endcomment %}
+   `data-remove-row`. The `<header>` and `<footer>` are `role="none"`: inside a `<dialog>`
+   they would otherwise be a second banner and a second contentinfo landmark, beside the
+   page's own, which axe finds once the dialog is open (#1199). {% endcomment %}
 <dialog popover id="{{ id }}" class="{% if tone == 'alert' %}alert-dialog{% else %}dialog{% endif %}"{% if tone == "alert" %} role="alertdialog"{% endif %} aria-labelledby="{{ id }}-title"{% if description %} aria-describedby="{{ id }}-description"{% endif %} data-dialog{% if attrs.attrs_dict %} {{ attrs }}{% endif %}>
   {% if action %}<form method="post" action="{{ action }}"{% if live %} hx-post="{{ action }}" hx-swap="none" hx-sync="this:drop"{% endif %}>{% csrf_token %}{% else %}<div>{% endif %}
-    <header>
+    <header role="none">
       <h2 id="{{ id }}-title">{{ title }}</h2>
       {% if description %}<p id="{{ id }}-description">{{ description }}</p>{% endif %}
     </header>
     {% if slot.strip %}<section>{{ slot }}</section>{% endif %}
     {% if action and live %}<p role="alert" class="alert empty:hidden" data-variant="error" data-dialog-said></p>{% endif %}
-    <footer>
+    <footer role="none">
       <button type="button" class="btn" data-variant="outline" popovertarget="{{ id }}" popovertargetaction="hide" data-dialog-close autofocus>{% translate "Cancel" %}</button>
       {{ footer }}
     </footer>

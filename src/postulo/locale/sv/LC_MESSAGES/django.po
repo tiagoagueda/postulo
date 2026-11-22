@@ -543,6 +543,7 @@ msgid_plural "%(counter)s open listings"
 msgstr[0] "%(counter)s öppen annons"
 msgstr[1] "%(counter)s öppna annonser"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "%(counter)s result for “%(term)s”"
@@ -2760,6 +2761,10 @@ msgstr "Ett intervall som 41–52, eller en enskild sida."
 msgid "A record since deleted"
 msgstr "En post som sedan har raderats"
 
+#: src/postulo/templates/core/partials/command_bar.html
+msgid "A record, a page or something to do"
+msgstr ""
+
 #: src/postulo/documents/forms.py
 msgid "A referee who is not a contact yet. Their name is enough; it is added to your contacts without a company, and is used instead of the choice above."
 msgstr "En referensperson som inte är en kontakt än. Namnet räcker; personen läggs till bland dina kontakter utan företag och används i stället för valet ovan."
@@ -3134,6 +3139,7 @@ msgstr "I hela koncernen %(name)s"
 msgid "Across the whole file, rows are skipped for want of a company or a role. Rows already recorded are found and skipped as they are imported."
 msgstr "I hela filen hoppas rader över på grund av saknat företag eller saknad roll. Rader som redan är registrerade hittas och hoppas över när de importeras."
 
+#: src/postulo/core/templatetags/postulo.py
 #: src/postulo/templates/accounts/invite_list.html
 #: src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/documents/rendered_list.html
@@ -3602,6 +3608,11 @@ msgstr "Allt ditt arbete"
 #: src/postulo/core/help.py
 msgid "All optional, and none of it is worked out from anything else. None of it is printed until a CV is set to print it, one by one, under “Choose which details” on the CV."
 msgstr "Allt är valfritt, och ingenting härleds från något annat. Inget av det skrivs ut förrän ett CV är inställt på att skriva ut det, ett i taget, under ”Välj vilka uppgifter” på CV:t."
+
+#: src/postulo/templates/core/partials/jump_results.html
+#, python-format
+msgid "All results for “<bdi>%(term)s</bdi>”"
+msgstr ""
 
 #: src/postulo/jobs/whose.py
 msgid "All you can see"
@@ -5143,6 +5154,10 @@ msgstr "Fånga in"
 #: src/postulo/jobs/models.py
 msgid "capture"
 msgstr "infångning"
+
+#: src/postulo/core/command_bar.py
+msgid "Capture a listing"
+msgstr ""
 
 #: src/postulo/templates/core/dashboard.html
 #: src/postulo/templates/jobs/capture_form.html
@@ -8280,6 +8295,10 @@ msgstr "Flytande"
 msgid "Follow the latest"
 msgstr "Följ den senaste"
 
+#: src/postulo/core/command_bar.py
+msgid "Follow the operating system's theme"
+msgstr ""
+
 #: src/postulo/documents/models.py
 #, fuzzy
 msgid "Follow your details"
@@ -10328,6 +10347,11 @@ msgstr "JSON"
 msgid "JSON Resume"
 msgstr "JSON Resume"
 
+#: src/postulo/templates/core/partials/command_bar.html
+#: src/postulo/templates/cotton/site_search.html
+msgid "Jump to anything"
+msgstr ""
+
 #: src/postulo/templates/partials/table/views.html
 msgid "Keep"
 msgstr "Behåll"
@@ -12004,14 +12028,27 @@ msgstr "Nya konton"
 msgid "New answer"
 msgstr "Nytt svar"
 
+#: src/postulo/core/command_bar.py
+msgid "New application"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/appointment_form.html
 #: src/postulo/templates/applications/calendar.html
 msgid "New appointment"
 msgstr "Nytt möte"
 
-#: src/postulo/templates/jobs/company_form.html
+#: src/postulo/core/command_bar.py src/postulo/templates/jobs/company_form.html
 msgid "New company"
 msgstr "Nytt företag"
+
+#: src/postulo/core/command_bar.py
+msgid "New cover letter"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "New CV"
+msgstr ""
 
 #: src/postulo/templates/documents/cv_list.html
 msgid "New CV or portfolio"
@@ -12042,6 +12079,7 @@ msgstr "Ny annons"
 msgid "New message"
 msgstr "Nytt meddelande"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar.html
 #: src/postulo/templates/applications/reminder_form.html
 msgid "New reminder"
@@ -13184,6 +13222,7 @@ msgstr "Inget matchar de här filtren"
 msgid "Nothing matches those filters"
 msgstr "Inget matchar de här filtren"
 
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #, python-format
 msgid "Nothing matches “%(term)s”"
@@ -14410,6 +14449,10 @@ msgstr "Sida %(page)s av %(count)s"
 #: src/postulo/jobs/capture_views.py
 msgid "Page source"
 msgstr "Sidans källkod"
+
+#: src/postulo/core/templatetags/postulo.py
+msgid "Pages"
+msgstr ""
 
 #: src/postulo/resume/models.py
 msgid "pages"
@@ -16909,6 +16952,7 @@ msgstr "Stämpeln har inte kontrollerats av Postulo"
 
 #: src/postulo/core/tables.py src/postulo/templates/connections/pairing.html
 #: src/postulo/templates/connections/pairing_item.html
+#: src/postulo/templates/core/partials/jump_results.html
 #: src/postulo/templates/core/search.html
 #: src/postulo/templates/cotton/site_search.html
 #: src/postulo/templates/jobs/industry_list.html
@@ -17210,6 +17254,7 @@ msgstr "serie"
 msgid "Server"
 msgstr "Server"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/accounts/invite_created.html
 #: src/postulo/templates/accounts/invite_form.html
 #: src/postulo/templates/accounts/invite_list.html
@@ -17302,8 +17347,8 @@ msgstr "Ställ in"
 msgid "Set when the opening is no longer available."
 msgstr "Fylls i när tjänsten inte längre är tillgänglig."
 
-#: src/postulo/templates/api/token_list.html src/postulo/templates/base.html
-#: src/postulo/templates/core/export.html
+#: src/postulo/core/command_bar.py src/postulo/templates/api/token_list.html
+#: src/postulo/templates/base.html src/postulo/templates/core/export.html
 #: src/postulo/templates/core/kind_file.html
 #: src/postulo/templates/documents/cv_detail.html
 #: src/postulo/templates/server/email.html
@@ -17716,10 +17761,6 @@ msgstr "kortkommandon med en tangent"
 #: src/postulo/jobs/models.py
 msgid "site"
 msgstr "webbplats"
-
-#: src/postulo/templates/cotton/site_search.html
-msgid "Site search"
-msgstr "Webbplatssökning"
 
 #: src/postulo/core/models.py
 msgid "site settings"
@@ -18378,6 +18419,14 @@ msgstr "Stäng av"
 #: src/postulo/templates/server/plugins.html
 msgid "Switch on"
 msgstr "Slå på"
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the dark theme"
+msgstr ""
+
+#: src/postulo/core/command_bar.py
+msgid "Switch to the light theme"
+msgstr ""
 
 #: src/postulo/core/models.py
 msgid "Switchboard"
@@ -21107,6 +21156,7 @@ msgstr "Deras användarnamn eller e-postadress på den här instansen, exakt."
 msgid "theme"
 msgstr "tema"
 
+#: src/postulo/core/command_bar.py
 #: src/postulo/templates/applications/calendar_print.html
 #: src/postulo/templates/applications/interview_detail.html
 #: src/postulo/templates/applications/report.html
@@ -22376,7 +22426,7 @@ msgstr "Uppdateringar"
 msgid "Upload a CV photo"
 msgstr "Ladda upp ett CV-foto"
 
-#: src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
 msgid "Upload a file"
@@ -24433,8 +24483,9 @@ msgstr "Din webbläsare skapar bara en lösennyckel på en sida som serveras öv
 msgid "Your captures do not keep the page they are read from. Switching it on applies to the captures made afterwards."
 msgstr "Dina infångningar sparar inte sidan de läses från. Att slå på det gäller infångningar som görs efteråt."
 
-#: src/postulo/core/help.py src/postulo/core/search.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_list.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/core/search.py src/postulo/templates/base.html
+#: src/postulo/templates/documents/cv_list.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/resume/overview.html
 #: src/postulo/templates/settings/accessibility.html
@@ -24496,8 +24547,9 @@ msgstr "Dina data är klara att ladda ned."
 msgid "Your deadline"
 msgstr "Din tidsfrist"
 
-#: src/postulo/core/help.py src/postulo/resume/candidate.py
-#: src/postulo/templates/accounts/profile.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/core/help.py
+#: src/postulo/resume/candidate.py src/postulo/templates/accounts/profile.html
+#: src/postulo/templates/base.html
 #: src/postulo/templates/jobs/contact_vcards.html
 #: src/postulo/templates/resume/candidate_file.html
 #: src/postulo/templates/widgets/shortcuts.html
@@ -24530,7 +24582,8 @@ msgstr "Ditt förnamn och efternamn är namnet som dina CV:n och brev skriver ut
 msgid "Your Gravatar has been fetched again."
 msgstr "Din Gravatar har hämtats igen."
 
-#: src/postulo/templates/accounts/groups.html src/postulo/templates/base.html
+#: src/postulo/core/command_bar.py src/postulo/templates/accounts/groups.html
+#: src/postulo/templates/base.html
 msgid "Your groups"
 msgstr "Dina grupper"
 

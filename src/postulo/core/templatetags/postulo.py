@@ -133,6 +133,30 @@ def needs_document(context, limit: int | None = None) -> list:
 
 
 @register.simple_tag(takes_context=True)
+def command_entries(context) -> dict:
+    """The command bar's pages and actions for the person looking (#1199).
+
+    ``{% command_entries as bar %}``, then ``bar.groups``, each ``(kind, heading, entries)``
+    with the entries a list of `core.command_bar.Entry`, and ``bar.actions`` alone, for the
+    forms of the ones that post. Nothing for somebody who is not signed in.
+    """
+    from postulo.core import command_bar
+
+    request = context.get("request")
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated:
+        return {"groups": [], "actions": []}
+    actions = command_bar.actions(request)
+    return {
+        "groups": [
+            ("pages", _("Pages"), command_bar.pages(request)),
+            ("actions", _("Actions"), actions),
+        ],
+        "actions": actions,
+    }
+
+
+@register.simple_tag(takes_context=True)
 def module_on(context, name: str) -> bool:
     """Whether the module called ``name`` is on for the person looking.
 

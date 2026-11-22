@@ -30,6 +30,9 @@ urlpatterns = [
     path("logs", views_logs.collect, name="logs_endpoint"),
     path("metrics", views_metrics.scrape, name="metrics"),
     path("search/", views_search.search_page, name="search"),
+    # The command bar's records as the person types (#1199).
+    path("search/jump/", views_search.jump_results, name="jump"),
+    path("search/bar/", views_search.command_bar, name="command_bar"),
     # What a suggestion box offers as it is typed in (#1251).
     path("suggest/<str:kind>/", views_suggest.suggestions, name="suggest"),
     path("suggest/<str:kind>/fill/", views_suggest.fills, name="suggest_fill"),
