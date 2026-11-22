@@ -137,11 +137,11 @@ def test_it_is_in_the_sidebar_so_it_can_be_found(client, staff_user):
 
 def test_every_rounding_comes_from_the_one_radius(client, staff_user):
     """There was no radius token at all, so seven rounding decisions disagreed because
-    there was nothing to agree with (#292). The values are unchanged; the rule is new."""
+    there was nothing to agree with (#292). Bold's is 10 pixels, chips 6 (#1193)."""
     theme = CSS[CSS.index("@theme {") : CSS.index("@layer base")]
 
-    assert "--radius: 0.5rem;" in theme
-    for step in ("sm", "md", "lg", "xl"):
+    assert "--radius: 0.625rem;" in theme
+    for step in ("sm", "md", "lg", "xl", "chip"):
         assert f"--radius-{step}:" in theme
         derived = re.search(rf"--radius-{step}:\s*([^;]+);", theme).group(1)
         assert "var(--radius)" in derived, f"--radius-{step} is not derived from the base"

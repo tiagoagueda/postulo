@@ -184,30 +184,49 @@
     "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
 
-  /* Ink: a warm near-black rather than pure black, which is easier to read at length. */
-  --color-ink-50: oklch(0.985 0.002 250);
-  --color-ink-100: oklch(0.968 0.003 250);
-  --color-ink-200: oklch(0.922 0.005 250);
-  --color-ink-300: oklch(0.86 0.008 250);
-  --color-ink-400: oklch(0.54 0.012 250);
-  --color-ink-500: oklch(0.5 0.015 250);
-  --color-ink-600: oklch(0.44 0.016 250);
-  --color-ink-700: oklch(0.36 0.016 250);
-  --color-ink-800: oklch(0.26 0.014 250);
-  --color-ink-900: oklch(0.19 0.012 250);
-  --color-ink-950: oklch(0.13 0.01 250);
+  /*
+   * The palette is the redesign's, *Bold* (#1193, part of #1191): a cool grey ground with
+   * white surfaces, near-black ink, one strong blue, an amber for what needs attention, a
+   * dark rail and a colour per stage of an application. The names are the ones every
+   * template already uses -- `ink-*`, `brand-*` and Basecoat's semantic tokens -- and only
+   * their values changed, so every page takes the new colours on in its current layout.
+   * Hex, because that is how the design states them; `tests/test_contrast.py` reads hex
+   * and oklch alike, and holds each pair a page puts together to 4.5:1 for text and 3:1 for
+   * a control, in the light theme, the dark one and both under `prefers-contrast: more`.
+   */
 
-  /* Brand: a deep blue. Sober enough for something you use while job hunting. */
-  --color-brand-50: oklch(0.97 0.014 250);
-  --color-brand-100: oklch(0.94 0.03 250);
-  --color-brand-200: oklch(0.88 0.06 250);
-  --color-brand-300: oklch(0.8 0.1 250);
-  --color-brand-400: oklch(0.7 0.15 250);
-  --color-brand-500: oklch(0.62 0.185 250);
-  --color-brand-600: oklch(0.55 0.19 250);
-  --color-brand-700: oklch(0.47 0.17 250);
-  --color-brand-800: oklch(0.39 0.14 250);
-  --color-brand-900: oklch(0.32 0.11 250);
+  /* Ink: Bold's cool greys, from the ground (50) to the near-black text (900). The dark
+     theme lifts the two muted greys and makes 900 its surface, in the base layer below. */
+  --color-ink-50: #f3f4f6;
+  --color-ink-100: #eef0f3;
+  --color-ink-200: #e4e7ec;
+  --color-ink-300: #c9ced6;
+  --color-ink-400: #646c7a;
+  --color-ink-500: #5b6472;
+  --color-ink-600: #4a5260;
+  --color-ink-700: #3a404c;
+  --color-ink-800: #2a2f3a;
+  --color-ink-900: #111318;
+  --color-ink-950: #0b0d11;
+
+  /* Brand: Bold's blue. 600 is the primary, 700 its hover, 100 its tint; 500 is the focus
+     ring and the Applied stage's bar. */
+  --color-brand-50: #f3f6fe;
+  --color-brand-100: #e8edfd;
+  --color-brand-200: #cbd7fb;
+  --color-brand-300: #a3b8fa;
+  --color-brand-400: #7d9bff;
+  --color-brand-500: #5b82ff;
+  --color-brand-600: #2b54e8;
+  --color-brand-700: #1f3fb8;
+  --color-brand-800: #1a3390;
+  --color-brand-900: #172a6e;
+
+  /* Tailwind's red-600 is the colour of a destructive action's words (`destructive-ghost`,
+     a *Revoke* link) and was 4.6:1 on the old near-white ground; on Bold's grey ground it is
+     4.3:1, so it is taken a step darker -- the same hue -- to clear 4.5:1 on the ground and
+     on ink-100 (#1193). The filled destructive button, white on it, only gains. */
+  --color-red-600: oklch(54% 0.235 27.325);
 
   /*
    * Basecoat's names for the colours a component is painted with (#262). Semantic, so a
@@ -233,12 +252,11 @@
   --color-destructive: var(--color-red-600);
   --color-border: var(--color-ink-200);
   /* The boundary of a field, and the only thing that says "this is a field". SC 1.4.11
-     wants 3:1 against what is on either side of it; `ink-300` gave 1.5:1 on white, so a
-     shade of its own, at L 0.62, which clears 3:1 against the field and the page in the
-     light theme. The dark value is ink-500's dark value, which already does (#274).
-     `tests/test_contrast.py` computes both from these tokens. */
-  --color-input: oklch(0.62 0.012 250);
+     wants 3:1 against what is on either side of it; Bold's hairline is 1.2:1 on white, so
+     a grey of its own that clears 3:1 against the field and the ground (#274). */
+  --color-input: #79828f;
   --color-ring: var(--color-brand-500);
+
 
   /*
    * One radius, and every rounding in the interface derived from it (#292).
@@ -246,10 +264,14 @@
    * There was no radius token at all, so `.card` chose `rounded-xl`, `.btn` chose
    * `rounded-lg`, `.field-input` chose its own, and the templates chose four more between
    * them -- not because anybody decided the corners should disagree, but because there was
-   * nothing to agree with. These are Tailwind's own values to the pixel, so this commit
-   * changes no corner anywhere; what it changes is that there is now one number to change.
+   * nothing to agree with. These were Tailwind's own values to the pixel; what changed is
+   * that there is now one number to change.
+   *
+   * Bold's is 10 pixels (#1193), and every rounding moved with it. A chip -- a stage, a tag,
+   * a count -- is `rounded-chip`, 6 pixels.
    */
-  --radius: 0.5rem;
+  --radius: 0.625rem;
+  --radius-chip: calc(var(--radius) - 0.25rem);
   --radius-sm: calc(var(--radius) - 0.25rem);
   --radius-md: calc(var(--radius) - 0.125rem);
   --radius-lg: var(--radius);
@@ -301,6 +323,65 @@
 }
 
 /*
+ * What Bold adds to the palette (#1193). `static`, so every one of these is a custom property on
+ * the root from today, whether or not a utility names it yet: the components that use them
+ * arrive in later issues of #1191, and some read them as `var()` in their own rules.
+ */
+@theme static {
+  /* The primary's hover and its tint: a selected row, the current
+     filter, a chip that belongs to the primary. */
+  --color-primary-hover: var(--color-brand-700);
+  --color-primary-tint: var(--color-brand-100);
+  --color-primary-tint-foreground: var(--color-brand-700);
+
+  /* Attention: what is due or waiting on the person. `attention` is a fill, and text on it
+     is `attention-foreground`; on its own on a surface -- a mark with no fill behind it --
+     it is `attention-ink`, because the amber itself is 1.8:1 on white. */
+  --color-attention: #f5b83d;
+  --color-attention-foreground: var(--color-ink-900);
+  --color-attention-ink: #7a4d00;
+
+  /* The rail: the dark column of navigation. It stays dark in both themes. `rail-muted` is
+     a section heading or a count, `rail-active` the current item's ground, `rail-border`
+     the hairline between its parts. */
+  --color-rail: #111318;
+  --color-rail-foreground: #c9ced6;
+  --color-rail-muted: #9aa3b2;
+  --color-rail-active: #232834;
+  --color-rail-active-foreground: var(--color-white);
+  --color-rail-border: #2a2f3a;
+
+  /*
+   * The six stages of an application, each as a triple: the bar of the pipeline (`stage-*`),
+   * a chip's ground (`-tint`) and a chip's text (`-ink`). Applied covers Acknowledged.
+   *
+   * The ink is what says the stage: 4.5:1 on its tint and on any surface in every theme, so
+   * a mark that has to carry the stage on its own is drawn in the ink. The bar is Bold's
+   * colour and is never alone -- the stage's name and count are always beside it -- so in
+   * the light theme three of them (Screening, Interviewing, Offer) are under 3:1 on white
+   * by design; in the dark theme and under `prefers-contrast: more` every bar clears 3:1.
+   */
+  --color-stage-draft: #8a94a6;
+  --color-stage-draft-tint: #eef0f3;
+  --color-stage-draft-ink: #3a404c;
+  --color-stage-applied: #5b82ff;
+  --color-stage-applied-tint: #e8edfd;
+  --color-stage-applied-ink: #1f3fb8;
+  --color-stage-screening: #a78bfa;
+  --color-stage-screening-tint: #f1ecfe;
+  --color-stage-screening-ink: #5b34c7;
+  --color-stage-interviewing: #f5b83d;
+  --color-stage-interviewing-tint: #fdf3dc;
+  --color-stage-interviewing-ink: #7a4d00;
+  --color-stage-offer: #34d399;
+  --color-stage-offer-tint: #ddf7ec;
+  --color-stage-offer-ink: #05663f;
+  --color-stage-ended: #3a404c;
+  --color-stage-ended-tint: #f1f2f4;
+  --color-stage-ended-ink: #5b6472;
+}
+
+/*
  * The two faces (#1194). One variable file each, every weight from 100 to 900 in it, upright
  * only: the interface's few italics are slanted by the browser rather than costing a third
  * download. `swap` draws the text at once in the system stack and in Geist once it is there,
@@ -338,15 +419,19 @@
 
 @layer base {
   /*
-   * The two muted greys are the only shades that differ per theme. Small text in ink-400
-   * needs 4.5:1 against white (so it is fairly dark in the light theme) and against
-   * near-black (so it is fairly light in the dark one); one value cannot do both, and the
-   * utilities read the variable, so redefining it here is enough.
+   * The dark theme. Bold's artboards are light only, so these are designed here (#1193): a
+   * near-black ground, surfaces one step up, hairlines that are visible without shouting.
+   *
+   * The two muted greys differ per theme, as before: small text in ink-400 and ink-500
+   * needs 4.5:1 against white in the light theme and against the dark surfaces here, and
+   * one value cannot do both. ink-900, the light theme's text, is the dark theme's surface
+   * -- what `dark:bg-ink-900` has always meant -- one step above the ground in ink-950.
    */
   :root {
     @variant dark {
-      --color-ink-400: oklch(0.68 0.012 250);
-      --color-ink-500: oklch(0.6 0.015 250);
+      --color-ink-400: #a3acba;
+      --color-ink-500: #939dae;
+      --color-ink-900: #161a21;
 
       /* Basecoat's tokens, in the dark: the values the `dark:` utilities beside each
          component have always used, so a component painted through a token and one painted
@@ -366,17 +451,101 @@
       --color-destructive: var(--color-red-400);
       --color-border: var(--color-ink-800);
       --color-input: var(--color-ink-500);
+
+      /* Bold's blue is 2.9:1 on the dark surface, so the primary is lifted a step for the
+         dark theme, where white on it still clears 4.5:1; the hover is Bold's own. */
+      --color-primary: #3d63f2;
+      --color-primary-hover: var(--color-brand-600);
+      --color-primary-tint: #1a2550;
+      --color-primary-tint-foreground: #b3c4fd;
+
+      --color-attention-foreground: var(--color-ink-950);
+      --color-attention-ink: #f5b83d;
+
+      /* The rail stays dark, a step above the ground rather than below it -- there is no
+         darker than the ground -- with a hairline at its edge that the ground does not
+         have, so it still reads as a column of its own. */
+      --color-rail: #1c2028;
+      --color-rail-active: #2a3040;
+      --color-rail-border: #3a404c;
+
+      /* The stages in the dark: the bars bright enough for 3:1 on the surface and the
+         ground (Ended, Bold's dark grey, would vanish, so it is lifted), and each chip
+         inverted -- a dark tint of the stage's hue with light ink on it. */
+      --color-stage-ended: #7a8394;
+      --color-stage-draft-tint: #232834;
+      --color-stage-draft-ink: #c9ced6;
+      --color-stage-applied-tint: #1a2550;
+      --color-stage-applied-ink: #b3c4fd;
+      --color-stage-screening-tint: #2a1f4d;
+      --color-stage-screening-ink: #d2c4fd;
+      --color-stage-interviewing-tint: #3a2a0a;
+      --color-stage-interviewing-ink: #f8d38a;
+      --color-stage-offer-tint: #0b3324;
+      --color-stage-offer-ink: #8ee8c4;
+      --color-stage-ended-tint: #1c2028;
+      --color-stage-ended-ink: #a3acba;
     }
   }
 
-  /* Somebody who asked their system for more contrast gets a field boundary that is
-     darker again -- ink-700 on the light page, ink-300 on the dark one (#274). */
+  /*
+   * Somebody who asked their system for more contrast (#274, #1193). The field boundary
+   * and the hairlines darken on the light page and lighten on the dark one, the muted text
+   * moves towards the ink, every stage bar clears 3:1 on the ground and the surface, and
+   * every chip's text clears 7:1 on its tint.
+   *
+   * Every token set for the light theme here is set again for the dark: this rule comes
+   * after the dark one above with the same weight, so a token it leaves out of the dark
+   * block would carry its light value into the dark theme.
+   */
   @media (prefers-contrast: more) {
     :root {
       --color-input: var(--color-ink-700);
+      --color-border: var(--color-ink-400);
+      --color-muted-foreground: var(--color-ink-700);
+      --color-rail-foreground: var(--color-white);
+      --color-rail-muted: var(--color-ink-300);
+      --color-rail-border: var(--color-ink-500);
+      --color-attention-ink: #5c3a00;
+      --color-stage-draft: #5b6472;
+      --color-stage-draft-ink: #2a2f3a;
+      --color-stage-applied: #2b54e8;
+      --color-stage-applied-ink: #172a6e;
+      --color-stage-screening: #7c5ce0;
+      --color-stage-screening-ink: #45229e;
+      --color-stage-interviewing: #a86a00;
+      --color-stage-interviewing-ink: #5c3a00;
+      --color-stage-offer: #0e8a5a;
+      --color-stage-offer-ink: #044d30;
+      --color-stage-ended: #3a404c;
+      --color-stage-ended-ink: #3a404c;
 
       @variant dark {
         --color-input: var(--color-ink-300);
+        --color-border: var(--color-ink-500);
+        --color-muted-foreground: var(--color-ink-300);
+        --color-rail-foreground: var(--color-white);
+        --color-rail-muted: var(--color-ink-300);
+        --color-rail-border: var(--color-ink-500);
+        --color-attention-ink: #f5b83d;
+        --color-stage-draft: #a3acba;
+        --color-stage-draft-tint: #1c2028;
+        --color-stage-draft-ink: #e4e7ec;
+        --color-stage-applied: #7d9bff;
+        --color-stage-applied-tint: #152049;
+        --color-stage-applied-ink: #d3ddfc;
+        --color-stage-screening: #b9a2fb;
+        --color-stage-screening-tint: #241a44;
+        --color-stage-screening-ink: #e4dafe;
+        --color-stage-interviewing: #f5b83d;
+        --color-stage-interviewing-tint: #33250a;
+        --color-stage-interviewing-ink: #fbe3b0;
+        --color-stage-offer: #34d399;
+        --color-stage-offer-tint: #0a2e20;
+        --color-stage-offer-ink: #b5f0d8;
+        --color-stage-ended: #939dae;
+        --color-stage-ended-tint: #1c2028;
+        --color-stage-ended-ink: #c9ced6;
       }
     }
   }
@@ -3447,23 +3616,24 @@ html {
   }
 
   :root[data-theme="dark"] {
-    --color-ink-50: oklch(0.13 0.01 250);
-    --color-ink-100: oklch(0.19 0.012 250);
-    --color-ink-200: oklch(0.26 0.014 250);
-    --color-ink-300: oklch(0.36 0.016 250);
-    --color-ink-400: oklch(0.44 0.016 250);
-    --color-ink-600: oklch(0.54 0.012 250);
-    --color-ink-700: oklch(0.86 0.008 250);
-    --color-ink-800: oklch(0.922 0.005 250);
-    --color-ink-900: oklch(0.968 0.003 250);
-    --color-ink-950: oklch(0.985 0.002 250);
-    --color-card: oklch(0.985 0.002 250);
-    --color-popover: oklch(0.985 0.002 250);
+    --color-ink-50: #0b0d11;
+    --color-ink-100: #111318;
+    --color-ink-200: #2a2f3a;
+    --color-ink-300: #3a404c;
+    --color-ink-400: #4a5260;
+    --color-ink-500: #5b6472;
+    --color-ink-600: #646c7a;
+    --color-ink-700: #c9ced6;
+    --color-ink-800: #e4e7ec;
+    --color-ink-900: #eef0f3;
+    --color-ink-950: #f3f4f6;
+    --color-card: #f3f4f6;
+    --color-popover: #f3f4f6;
   }
 
   :root[data-theme="dark"] body {
     background: white;
-    color: oklch(0.19 0.012 250);
+    color: #111318;
   }
 
   .scroll-x {

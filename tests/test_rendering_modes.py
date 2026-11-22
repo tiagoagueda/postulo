@@ -39,8 +39,8 @@ def test_every_control_keeps_a_border_under_forced_colours():
 def test_print_turns_the_dark_scale_over_and_leaves_the_chrome_off():
     (printed,) = blocks(CSS, "print")
     assert ':root[data-theme="dark"]' in printed
-    assert "--color-ink-100: oklch(0.19" in printed, "100 becomes 900's shade"
-    assert "--color-ink-900: oklch(0.968" in printed, "and 900 becomes 100's"
+    assert "--color-ink-100: #111318" in printed, "100 becomes 900's shade"
+    assert "--color-ink-900: #eef0f3" in printed, "and 900 becomes 100's"
     assert "overflow: visible" in printed
     for chrome in ("[data-site-header]", ".skip-link", "footer", ".page-alert"):
         assert chrome in printed, chrome

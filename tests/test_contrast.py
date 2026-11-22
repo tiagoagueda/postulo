@@ -14,7 +14,12 @@ from pathlib import Path
 
 CSS = (Path(__file__).resolve().parents[1] / "assets" / "css" / "app.css").read_text("utf-8")
 
-TOKEN = re.compile(r"--color-([\w-]+):\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)")
+#: A colour token as the source states it: its name and whatever follows the colon.
+DECLARATION = re.compile(r"--color-([\w-]+):\s*([^;]+);")
+
+OKLCH = re.compile(r"oklch\(([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\)")
+HEX = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
+REFERENCE = re.compile(r"var\(--color-([\w-]+)\)")
 
 
 def luminance(lightness: float, chroma: float, hue: float) -> float:
@@ -31,47 +36,136 @@ def luminance(lightness: float, chroma: float, hue: float) -> float:
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
+def hex_luminance(digits: str) -> float:
+    """Relative luminance of an sRGB hex colour, as WCAG defines it."""
+    if len(digits) == 3:
+        digits = "".join(digit * 2 for digit in digits)
+    channels = []
+    for at in (0, 2, 4):
+        value = int(digits[at : at + 2], 16) / 255
+        channels.append(value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+def colour(value: str) -> float | None:
+    """The luminance of a literal colour, or None for anything else (a reference)."""
+    value = value.strip()
+    if match := HEX.fullmatch(value):
+        return hex_luminance(match.group(1))
+    if match := OKLCH.fullmatch(value):
+        lightness = float(match.group(1)) / (100 if match.group(2) else 1)
+        return luminance(lightness, float(match.group(3)), float(match.group(4)))
+    return None
+
+
 def contrast(first: float, second: float) -> float:
     lighter, darker = max(first, second), min(first, second)
     return (lighter + 0.05) / (darker + 0.05)
 
 
+def block(text: str, opener: str, start: int = 0) -> tuple[int, int]:
+    """Where the body of the first `opener {` at or after `start` begins and ends."""
+    at = text.index(opener, start)
+    depth = 0
+    opening = text.index("{", at)
+    for index in range(opening, len(text)):
+        if text[index] == "{":
+            depth += 1
+        elif text[index] == "}":
+            depth -= 1
+            if depth == 0:
+                break
+    return opening + 1, index
+
+
+def declared(text: str) -> dict[str, str]:
+    return {match.group(1): match.group(2) for match in DECLARATION.finditer(text)}
+
+
+def sources() -> dict[str, dict[str, str]]:
+    """The colour declarations of each block the themes are made of, as written.
+
+    `theme` is the light palette in `@theme` and Bold's additions in `@theme static`;
+    `dark` the overrides in the base layer; `more` and `more-dark` the overrides under
+    `prefers-contrast: more`, the second nested in the first.
+    """
+    theme = declared(CSS[slice(*block(CSS, "@theme {"))])
+    theme.update(declared(CSS[slice(*block(CSS, "@theme static {"))]))
+    base = CSS.index("@layer base {")
+    root = block(CSS, ":root {", base)
+    dark = declared(CSS[slice(*block(CSS, "@variant dark {", root[0]))])
+    media = block(CSS, "@media (prefers-contrast: more) {", base)
+    more_root = block(CSS, ":root {", media[0])
+    nested = block(CSS, "@variant dark {", more_root[0])
+    more = declared(CSS[more_root[0] : nested[0]] + CSS[nested[1] : more_root[1]])
+    more_dark = declared(CSS[slice(*nested)])
+    return {"theme": theme, "dark": dark, "more": more, "more-dark": more_dark}
+
+
+def themes() -> dict[str, dict[str, float]]:
+    """Luminance per token in each of the four themes, the cascade applied as a browser would.
+
+    Under `prefers-contrast: more` the light block comes after the dark one with the same
+    weight, so the dark theme there is the dark overrides, then the light ones for more
+    contrast, then the dark ones for more contrast. A reference resolves in the theme it is
+    read in, as `var()` does, and falls back on Tailwind's own palette (`white`, `red-600`).
+    """
+    blocks = sources()
+    tailwind = {
+        name: value
+        for name, value in declared(COMPILED).items()
+        if name not in blocks["theme"] and colour(value) is not None
+    }
+    layers = {
+        "light": ("theme",),
+        "dark": ("theme", "dark"),
+        "more": ("theme", "more"),
+        "more-dark": ("theme", "dark", "more", "more-dark"),
+    }
+    answer = {}
+    for name, order in layers.items():
+        written = dict(tailwind)
+        for layer in order:
+            written.update(blocks[layer])
+
+        def resolve(token: str, seen: tuple[str, ...] = (), written=written) -> float | None:
+            value = written.get(token)
+            if value is None or token in seen:
+                return None
+            if (literal := colour(value)) is not None:
+                return literal
+            if reference := REFERENCE.fullmatch(value.strip()):
+                return resolve(reference.group(1), (*seen, token))
+            return None
+
+        answer[name] = {token: value for token in written if (value := resolve(token)) is not None}
+    return answer
+
+
 def tokens() -> tuple[dict[str, float], dict[str, float]]:
-    """Luminance per token, for the light theme and then with the dark overrides on top."""
-    dark_block = CSS.index("@variant dark {")
-    dark_end = CSS.index("}", CSS.index("--color-input", dark_block))
-    light: dict[str, float] = {}
-    dark: dict[str, float] = {}
-    for match in TOKEN.finditer(CSS):
-        value = luminance(float(match.group(2)), float(match.group(3)), float(match.group(4)))
-        if dark_block <= match.start() < dark_end:
-            dark[match.group(1)] = value
-        elif match.group(1) not in light:
-            light[match.group(1)] = value
-    # Tokens defined as a reference to another token, in the dark block.
-    for match in re.finditer(
-        r"--color-([\w-]+):\s*var\(--color-([\w-]+)\)", CSS[dark_block:dark_end]
-    ):
-        known = {**light, **dark}
-        if match.group(2) in known:  # a Tailwind red is not one of ours, and not needed
-            dark[match.group(1)] = known[match.group(2)]
-    return light, {**light, **dark}
+    """Luminance per token, for the light theme and for the dark one."""
+    every = themes()
+    return every["light"], every["dark"]
 
 
-def test_the_field_boundary_clears_three_to_one_in_both_themes():
-    light, dark = tokens()
-    white = 1.0
-    assert contrast(light["input"], white) >= 3, "border against the field, light"
-    assert contrast(light["input"], light["ink-50"]) >= 3, "border against the page, light"
-    assert contrast(dark["input"], dark["ink-950"]) >= 3, "border against the field and page, dark"
+def test_the_field_boundary_clears_three_to_one_in_every_theme():
+    for name, theme in themes().items():
+        for ground in ("card", "background"):
+            ratio = contrast(theme["input"], theme[ground])
+            assert ratio >= 3, f"field boundary against the {ground}, {name}: {ratio:.2f}"
 
 
 def test_the_parser_reads_the_tokens_it_is_supposed_to():
     light, dark = tokens()
     assert "ink-300" in light and "input" in light and "brand-600" in light
     assert dark["ink-400"] != light["ink-400"], "the dark override was read"
+    assert dark["card"] == dark["ink-900"] != light["ink-900"], "a reference resolves per theme"
     assert math.isclose(luminance(1.0, 0, 0), 1.0, abs_tol=0.01)
     assert math.isclose(luminance(0.0, 0, 0), 0.0, abs_tol=0.001)
+    assert colour("#fff") == 1.0 and colour("#000000") == 0.0
+    assert math.isclose(contrast(colour("#767676"), 1.0), 4.54, abs_tol=0.01)
+    more = themes()["more-dark"]
+    assert more["input"] == dark["ink-300"], "the nested dark block for more contrast is read"
 
 
 def test_focus_on_a_field_is_an_opaque_ring():
@@ -239,3 +333,122 @@ def test_a_key_cap_holds_four_and_a_half_to_one_in_both_themes():
     light, dark = {**colours, **light}, {**colours, **dark}
     assert contrast(light["ink-700"], light["ink-100"]) >= 4.5, "light: the cap"
     assert contrast(dark["ink-200"], dark["ink-800"]) >= 4.5, "dark: the cap"
+
+
+# ------------------------------------------------------------------ Bold (#1193)
+
+STAGES = ("draft", "applied", "screening", "interviewing", "offer", "ended")
+
+#: The light theme's bars that are Bold's colour and under 3:1 on white, on purpose: a bar is
+#: never alone (the stage's name and count are beside it) and the stage's ink is what carries
+#: it where a colour has to. A bar that drops under 3:1 and is not named here fails.
+LIGHT_BARS_UNDER_THREE = {"screening", "interviewing", "offer"}
+
+
+def text_clears(theme: dict[str, float], name: str, ink: str, grounds, needed: float = 4.5):
+    for ground in grounds:
+        ratio = contrast(theme[ink], theme[ground])
+        assert ratio >= needed, f"{ink} on {ground}, {name}: {ratio:.2f} < {needed}"
+
+
+def test_the_page_text_clears_four_and_a_half_in_every_theme():
+    for name, theme in themes().items():
+        grounds = ("background", "card", "muted")
+        for ink in ("foreground", "muted-foreground", "ink-400", "ink-500"):
+            text_clears(theme, name, ink, grounds)
+        text_clears(theme, name, "primary-foreground", ("primary", "primary-hover"))
+        text_clears(theme, name, "primary-tint-foreground", ("primary-tint",))
+
+
+def test_the_primary_and_the_ring_clear_three_against_the_page_in_every_theme():
+    for name, theme in themes().items():
+        for token in ("primary", "ring"):
+            for ground in ("background", "card"):
+                ratio = contrast(theme[token], theme[ground])
+                assert ratio >= 3, f"{token} on {ground}, {name}: {ratio:.2f}"
+
+
+def test_every_stage_chip_says_its_stage_in_every_theme():
+    """The ink on its tint, and the ink alone on the surface and the ground: 4.5:1, and
+    7:1 on the tint where more contrast was asked for."""
+    for name, theme in themes().items():
+        on_tint = 7 if name.startswith("more") else 4.5
+        for stage in STAGES:
+            ink = f"stage-{stage}-ink"
+            text_clears(theme, name, ink, (f"stage-{stage}-tint",), on_tint)
+            text_clears(theme, name, ink, ("card", "background"))
+
+
+def test_every_stage_bar_clears_three_where_it_is_held_to():
+    for name, theme in themes().items():
+        for stage in STAGES:
+            for ground in ("card", "background"):
+                ratio = contrast(theme[f"stage-{stage}"], theme[ground])
+                if name == "light" and stage in LIGHT_BARS_UNDER_THREE:
+                    continue
+                if name == "light" and ground == "background" and stage == "draft":
+                    continue  # 2.8:1 on the grey ground; on a card, where bars sit, 3.06:1
+                assert ratio >= 3, f"the {stage} bar on the {ground}, {name}: {ratio:.2f}"
+
+
+def test_the_stage_bars_differ_from_one_another():
+    """Six stages, six colours: no two bars are the same in any theme."""
+    for name, theme in themes().items():
+        bars = [theme[f"stage-{stage}"] for stage in STAGES]
+        assert len(set(bars)) == len(STAGES), name
+
+
+def test_the_rail_reads_in_every_theme():
+    for name, theme in themes().items():
+        text_clears(theme, name, "rail-foreground", ("rail", "rail-active"))
+        text_clears(theme, name, "rail-muted", ("rail", "rail-active"))
+        text_clears(theme, name, "rail-active-foreground", ("rail-active",))
+        text_clears(theme, name, "attention-foreground", ("attention",))
+        ratio = contrast(theme["attention"], theme["rail"])
+        assert ratio >= 3, f"an attention mark on the rail, {name}: {ratio:.2f}"
+
+
+def test_the_rail_stays_dark_and_distinct_from_the_page():
+    """Dark in both themes. In the light one it is the darkest thing on the page; in the
+    dark one there is nothing darker than the ground, so it is a step above it with an edge
+    the ground does not have."""
+    every = themes()
+    for name, theme in every.items():
+        assert theme["rail"] < 0.02, f"the rail is dark, {name}"
+    for name in ("light", "more"):
+        ratio = contrast(every[name]["rail"], every[name]["background"])
+        assert ratio >= 3, f"rail against the page, {name}: {ratio:.2f}"
+    for name in ("dark", "more-dark"):
+        theme = every[name]
+        assert theme["rail"] > theme["background"], f"the rail is above the ground, {name}"
+        ratio = contrast(theme["rail-border"], theme["background"])
+        assert ratio >= 1.5, f"the rail's edge against the ground, {name}: {ratio:.2f}"
+
+
+def test_attention_on_its_own_clears_four_and_a_half_in_every_theme():
+    for name, theme in themes().items():
+        text_clears(theme, name, "attention-ink", ("card", "background"))
+
+
+def test_more_contrast_sets_again_for_the_dark_whatever_it_sets_for_the_light():
+    """The light block for more contrast comes after the dark theme's overrides with the same
+    weight, so a token it sets and the dark block for more contrast does not would carry its
+    light value into the dark theme."""
+    blocks = sources()
+    missing = set(blocks["more"]) - set(blocks["more-dark"])
+    assert not missing, f"set for more contrast in the light theme only: {sorted(missing)}"
+
+
+def test_the_radius_is_bolds():
+    theme = CSS[slice(*block(CSS, "@theme {"))]
+    assert "--radius: 0.625rem;" in theme
+    assert "--radius-chip: calc(var(--radius) - 0.25rem);" in theme
+
+
+def test_a_destructive_actions_words_clear_four_and_a_half_on_bolds_ground():
+    """Tailwind's red-600 was 4.3:1 on the grey ground, which axe caught on every page with
+    a *Delete* (#1193); app.css darkens it, and the light grounds are where it is read."""
+    light, _dark = tokens()
+    for ground in ("background", "card", "ink-100"):
+        ratio = contrast(light["red-600"], light[ground])
+        assert ratio >= 4.6, f"red-600 on {ground}: {ratio:.2f}"
