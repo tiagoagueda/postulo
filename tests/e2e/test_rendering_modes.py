@@ -120,7 +120,8 @@ def test_a_dark_profile_prints_as_ink_on_white(page: Page, live_server, furnishe
 
 def decoration_of_the_current_link(page: Page) -> str:
     return page.evaluate(
-        "() => getComputedStyle(document.querySelector('.nav-link-active')).textDecorationLine"
+        "() => getComputedStyle(document.querySelector('[data-nav-main] [aria-current=page]'))"
+        ".textDecorationLine"
     )
 
 
@@ -143,7 +144,8 @@ def test_the_navigation_underline_follows_the_preference_but_not_under_forced_co
     page.goto(f"{live_server.url}/")
     assert decoration_of_the_current_link(page) == "none", "switched off"
     weight = page.evaluate(
-        "() => getComputedStyle(document.querySelector('.nav-link-active')).fontWeight"
+        "() => getComputedStyle(document.querySelector('[data-nav-main] [aria-current=page]'))"
+        ".fontWeight"
     )
     assert int(weight) >= 600, "the weight is what keeps this from being colour alone"
 

@@ -265,14 +265,18 @@ def test_the_filter_works_in_a_template(user, company):
 
 
 def board_queries(client, django_assert_num_queries, expected: int):
+    # The rail's figures are counted once and then kept (#1197): what is pinned is a page
+    # that finds them kept, which costs the one cached read counted in `expected`.
+    client.get(f"{reverse(LIST)}?view=board")
     with django_assert_num_queries(expected):
         response = client.get(f"{reverse(LIST)}?view=board")
     assert response.status_code == 200
     return response
 
 
-#: What drawing the board asks, whatever the number of cards (#1200).
-BOARD_QUERIES = 11
+#: What drawing the board asks, whatever the number of cards (#1200), the rail's figures read
+#: from the cache among them (#1197).
+BOARD_QUERIES = 12
 
 
 def test_the_board_reads_days_in_stage_without_a_query_per_card(

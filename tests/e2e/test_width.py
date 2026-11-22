@@ -26,6 +26,16 @@ pytestmark = pytest.mark.e2e
 #: A monitor rather than a laptop: 1440p, the first width at which the old cap showed.
 WIDE = 2560
 
+#: The rail at the side of every page (#1197): 240 pixels with its words from `xl`, folded to
+#: 72 below that. The page is what is left beside it.
+RAIL = 240
+FOLDED = 72
+
+
+def page_width(window: int) -> int:
+    """What the page has of a window of ``window`` pixels, beside the rail."""
+    return window - (RAIL if window >= 1280 else FOLDED)
+
 
 def width_of(page: Page, selector: str) -> float:
     box = page.locator(selector).first.bounding_box()
@@ -38,31 +48,36 @@ def test_a_table_takes_the_screen_and_a_form_does_not(live_server, page: Page, f
     sign_in(page, live_server.url)
 
     page.goto(f"{live_server.url}/applications/")
-    assert width_of(page, "main") > 2400, "the applications table is still in a 1280px column"
+    assert width_of(page, "main") > 2400 - RAIL, (
+        "the applications table is still in a 1280px column"
+    )
     assert width_of(page, "main .scroll-x") > 2000, "the table's scroll box did not follow"
-    assert width_of(page, "header") == WIDE, "the masthead sits narrower than the table"
+    # The rail is the window's height at its side, and the page is the rest of the width.
+    assert width_of(page, "header") == RAIL
+    assert width_of(page, "main") == page_width(WIDE)
 
     page.goto(f"{live_server.url}/applications/new/")
     assert width_of(page, "main") == 1280, "a form is a wide paragraph now"
 
 
 def test_a_laptop_sees_no_difference(live_server, page: Page, furnished):  # noqa: F811
-    """Below the old cap nothing changes: the cap was never reached there."""
+    """Below the old cap nothing changes: the cap is never reached there, and the page is
+    everything beside the rail."""
     page.set_viewport_size({"width": 1280, "height": 900})
     sign_in(page, live_server.url)
 
     for path in ("/applications/", "/applications/new/"):
         page.goto(f"{live_server.url}{path}")
-        assert width_of(page, "main") == 1280, path
+        assert width_of(page, "main") == page_width(1280), path
 
 
 #: Today's single column, `max-w-2xl`: neither column may be narrower than this (#210).
 MEASURE = 672
 
-#: The first breakpoint at which two columns of that width fit beside each other: `2xl`.
-#: 672 + 24 + 672 inside two 16-pixel gutters needs a window of 1400; at `xl`, 1280, each
-#: column would be 612.
-TWO_COLUMNS = 1536
+#: The first width at which two columns of that width fit beside each other: `split`.
+#: 672 + 24 + 672 inside two 16-pixel gutters needs a page of 1400, which beside the rail is
+#: a window of 1640 (#1197); it was `2xl`, 1536, before the rail.
+TWO_COLUMNS = 1640
 
 
 def company_form_parts(page: Page) -> tuple[dict, dict, dict]:
@@ -87,7 +102,7 @@ def test_the_company_form_is_two_columns_on_a_wide_screen(live_server, page: Pag
         for path in ("/jobs/companies/new/", f"/jobs/companies/{company.pk}/edit/"):
             page.goto(f"{live_server.url}{path}")
             where = f"{path} at {width}"
-            assert width_of(page, "main") == width, f"{where}: the page is capped"
+            assert width_of(page, "main") == page_width(width), f"{where}: the page is capped"
             details, identifiers, save = company_form_parts(page)
             assert details["y"] == identifiers["y"], f"{where}: not side by side"
             assert identifiers["x"] > details["x"] + details["width"], f"{where}: order"
@@ -102,7 +117,7 @@ def test_the_company_form_is_two_columns_on_a_wide_screen(live_server, page: Pag
 
 
 def test_below_the_breakpoint_the_company_form_is_one_column(live_server, page: Page, furnished):  # noqa: F811
-    """One pixel short of `2xl`, and a laptop: the identifiers under the details, as always."""
+    """One pixel short of `split`, and a laptop: the identifiers under the details, as always."""
     sign_in(page, live_server.url)
     for width in (TWO_COLUMNS - 1, 1280):
         page.set_viewport_size({"width": width, "height": 900})
@@ -128,7 +143,7 @@ def test_the_two_columns_mirror_right_to_left(live_server, page: Page, furnished
     details, identifiers, _save = company_form_parts(page)
     assert details["y"] == identifiers["y"]
     assert details["x"] > identifiers["x"] + identifiers["width"], "the details lead"
-    assert round(details["x"] + details["width"]) == WIDE - 16, "from the reading edge"
+    assert round(details["x"] + details["width"]) == WIDE - RAIL - 16, "from the reading edge"
 
 
 # ------------------------------------------------ Your details and Settings (#320)
@@ -192,14 +207,14 @@ def test_your_details_and_settings_keep_the_measure_on_a_wide_screen(
     sign_in(page, live_server.url)
     for path in (*FRAMED, f"/settings/connections/{furnished['connection'].pk}/"):
         page.goto(f"{live_server.url}{path}")
-        assert width_of(page, "main") == WIDE, f"{path}: the frame is capped"
+        assert width_of(page, "main") == page_width(WIDE), f"{path}: the frame is capped"
         parts = page.evaluate(PARTS)
         assert parts["cards"], f"{path} draws no card"
         for card in parts["cards"]:
             assert card["width"] <= MEASURE, f"{path}: a card {card['width']} wide"
             assert card["x"] > parts["sidebar"]["right"], f"{path}: a card under the sidebar"
         starts = {round(card["x"]) for card in parts["cards"]}
-        # Your details has two columns from `2xl` (#871), each at the measure.
+        # Your details has two columns from `split` (#871, #1197), each at the measure.
         allowed = 2 if path == "/accounts/profile/" else 1
         assert len(starts) == allowed, f"{path}: the cards do not share the start edge: {starts}"
         for box in parts["boxes"]:
@@ -230,7 +245,7 @@ def test_the_measure_beside_the_sidebar_mirrors_right_to_left(
         assert page.locator("html").get_attribute("dir") == "rtl"
         parts = page.evaluate(PARTS)
         ends = {round(card["right"]) for card in parts["cards"]}
-        # Your details has two columns from `2xl` (#871); the first ends at the start edge.
+        # Your details has two columns from `split` (#871, #1197); the first ends at the start edge.
         assert len(ends) == (2 if path == "/accounts/profile/" else 1), f"{path}: {ends}"
         end = max(ends)
         assert end < parts["sidebar"]["x"], f"{path}: a card under the sidebar"
@@ -286,7 +301,7 @@ def test_the_server_settings_forms_keep_the_measure_on_a_wide_screen(
     for path in SERVER_FORMS:
         path = path.format(pk=somebody_else.pk)
         page.goto(f"{live_server.url}{path}")
-        assert width_of(page, "main") == WIDE, f"{path}: the frame is capped"
+        assert width_of(page, "main") == page_width(WIDE), f"{path}: the frame is capped"
         parts = page.evaluate(PARTS)
         column = page.evaluate(COLUMN)
         assert column["width"] == MEASURE, f"{path}: the column is {column['width']} wide"
@@ -362,7 +377,7 @@ def test_a_contact_is_two_columns_on_a_wide_screen(live_server, page: Page, furn
         for path in ("/jobs/contacts/new/", f"/jobs/contacts/{contact.pk}/edit/"):
             page.goto(f"{live_server.url}{path}")
             where = f"{path} at {width}"
-            assert width_of(page, "main") == width, f"{where}: the page is capped"
+            assert width_of(page, "main") == page_width(width), f"{where}: the page is capped"
             details, rows, save = contact_form_parts(page)
             assert rows, f"{where}: no rows"
             assert details["y"] == rows["y"], f"{where}: not side by side"
@@ -416,7 +431,7 @@ def test_a_contact_with_every_switchable_row_off_keeps_its_addresses_beside_it(
     assert rows is not None and rows["y"] == details["y"]
     assert page.locator("main form [data-contact-rows] [data-postal-addresses]").count() == 1
     assert page.locator("main form [data-phone-numbers]").count() == 0
-    assert details["width"] == MEASURE and round(details["x"]) == 16
+    assert details["width"] == MEASURE and round(details["x"]) == RAIL + 16
     assert save["y"] >= max(details["y"] + details["height"], rows["y"] + rows["height"])
     merge = merge_button(page)
     assert round(merge["x"] + merge["width"]) == round(details["x"] + details["width"])
@@ -434,7 +449,7 @@ def test_a_contact_s_two_columns_mirror_right_to_left(live_server, page: Page, f
     details, rows, _save = contact_form_parts(page)
     assert details["y"] == rows["y"]
     assert details["x"] > rows["x"] + rows["width"], "the details lead"
-    assert round(details["x"] + details["width"]) == WIDE - 16, "from the reading edge"
+    assert round(details["x"] + details["width"]) == WIDE - RAIL - 16, "from the reading edge"
 
 
 # --------------------------------------------------------- the capture form (#320)
@@ -459,7 +474,7 @@ def test_the_capture_form_sits_beside_its_help_on_a_wide_screen(
     for width in (TWO_COLUMNS, WIDE):
         page.set_viewport_size({"width": width, "height": 1200})
         page.goto(f"{live_server.url}/jobs/captures/new/")
-        assert width_of(page, "main") == width, f"the page is capped at {width}"
+        assert width_of(page, "main") == page_width(width), f"the page is capped at {width}"
         form, help_, button = capture_form_parts(page)
         assert form["y"] == help_["y"], f"not side by side at {width}"
         assert help_["x"] > form["x"] + form["width"], f"order at {width}"
@@ -495,7 +510,7 @@ def test_the_capture_form_mirrors_right_to_left(live_server, page: Page, furnish
     form, help_, _button = capture_form_parts(page)
     assert form["y"] == help_["y"]
     assert form["x"] > help_["x"] + help_["width"], "the form leads"
-    assert round(form["x"] + form["width"]) == WIDE - 16, "from the reading edge"
+    assert round(form["x"] + form["width"]) == WIDE - RAIL - 16, "from the reading edge"
 
 
 def test_the_listing_form_keeps_its_one_column(live_server, page: Page, furnished):  # noqa: F811
@@ -585,6 +600,6 @@ def test_your_career_takes_the_screen_and_keeps_a_measure_for_its_prose(
     sign_in(page, live_server.url)
     page.goto(f"{live_server.url}/career/")
 
-    assert width_of(page, "main") > 2400, "Your career is still in a 1280px column"
+    assert width_of(page, "main") > 2400 - RAIL, "Your career is still in a 1280px column"
     assert width_of(page, "#section-experience") <= 896 + 1, "a paragraph keeps its measure"
     assert not page.evaluate(SCROLLS_SIDEWAYS)["reached"]

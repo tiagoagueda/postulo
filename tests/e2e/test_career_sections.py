@@ -92,7 +92,15 @@ def test_the_label_names_the_page_once_its_heading_is_behind_the_masthead(
     bottom = page.evaluate(
         "(el) => el.getBoundingClientRect().bottom + window.scrollY", heading.element_handle()
     )
-    header = page.locator("header").first.bounding_box()["height"]
+    # What is at the top of the window: beside the rail, nothing (#1197).
+    header = float(
+        page.evaluate(
+            "() => getComputedStyle(document.documentElement).getPropertyValue('--header-height')"
+        )
+        .strip()
+        .removesuffix("px")
+        or 0
+    )
     page.evaluate(f"window.scrollTo(0, {bottom - header + 4})")
     expect(label).to_have_text(name)
     large = page.evaluate(
@@ -142,7 +150,17 @@ def test_a_search_hit_lands_on_its_section_below_the_masthead(live_server, page:
 
     page.wait_for_url(f"**/career/#{fragment}")
     box = page.locator(f"#{fragment}").bounding_box()
-    header = page.locator("header").first.bounding_box()
+    header = {
+        "height": float(
+            page.evaluate(
+                "() => getComputedStyle(document.documentElement)"
+                ".getPropertyValue('--header-height')"
+            )
+            .strip()
+            .removesuffix("px")
+            or 0
+        )
+    }
     assert box and 0 <= box["y"] < 700, "the section was not brought onto the screen"
     assert box["y"] >= header["height"] - 1, "the section is hidden behind the masthead"
 

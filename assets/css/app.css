@@ -162,6 +162,14 @@
 
 @theme {
   /*
+   * `split:`, where a form sets its two halves side by side (#210, #320): two columns of
+   * `max-w-2xl` and the gap between them, 1400 pixels, beside the rail's 240 (#1197). It was
+   * `2xl`, 1536, when the page had the whole window; with the rail at the side that left each
+   * half 620 pixels, under the measure the two columns promise.
+   */
+  --breakpoint-split: 102.5rem;
+
+  /*
    * The interface is set in Geist, and figures, dates and times in Geist Mono (#1194). This
    * reverses #74, which drew the interface in the reader's own system stack so that the
    * policy needed no `font-src`. The redesign (#1191, decided on #1192) is built on one
@@ -1293,24 +1301,6 @@
   /* The two rules themselves are in `basecoat.css`, beside the card and the table they
      tighten, since both are Basecoat's classes now (#291). */
 
-  /*
-   * The masthead, once the page has scrolled under it (#292). Flat against the page while
-   * the page is at the top, and raised the moment something has gone behind it -- which is
-   * the one thing a sticky header has to say and the border alone was saying quietly.
-   *
-   * `data-scrolled` is set by `app.js` on the header it already marks, so a page with no
-   * script keeps the border it always had. The transition is behind
-   * `prefers-reduced-motion`, like the only other one in this stylesheet.
-   */
-  [data-site-header][data-scrolled] {
-    box-shadow: var(--shadow-raised);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    [data-site-header] {
-      transition: box-shadow 150ms ease-out;
-    }
-  }
 
   /*
    * The heading at the top of a section, and the sentence under it (#292): what
@@ -1523,109 +1513,6 @@
   .menu-item[aria-current="page"] {
     @apply bg-ink-100 font-semibold text-ink-900 underline decoration-2 underline-offset-4
       dark:bg-ink-800 dark:text-ink-50;
-  }
-
-  /*
-   * The main navigation (#299): one `<nav>`, the person's items in their order, and two
-   * shapes for it. This is the row, from `md` up; the bar it becomes below `md` is further
-   * down, unlayered, because it has to beat `nav-link`, which is a utility.
-   *
-   * **The row never wraps.** It holds the first items in the person's order and puts the
-   * rest under *More*, and how many it holds is decided by width, because without a script
-   * nothing can measure what fits:
-   *
-   *   below md (the bar)   all   it scrolls sideways instead (#912)
-   *   md, 768              2     the search is a link here, not a box
-   *   lg, 1024             3
-   *   xl, 1280             5
-   *   2xl, 1536            7     more than the six there are today, so More goes
-   *
-   * The numbers are what fits in the widest of the languages the reflow walk is taken in
-   * -- Greek, whose *Dashboard* is two words and whose *More* is eleven letters, and
-   * German -- in DejaVu Sans, the widest of the fonts the suite and the Linux desktop
-   * draw in, with the search box open, and with the text-spacing override in English at
-   * 1280. Measured, not guessed, and deliberately short of full: a row that is one label
-   * over the edge does not scroll, it wraps the whole masthead onto a second line.
-   *
-   * Counted with `nth-of-type` rather than marked item by item, so the order is simply the
-   * order the page wrote them in. The line's own items are the `<a>` children of the nav;
-   * *More* holds a copy of every item, and shows the ones the line does not, so exactly one
-   * copy of each is in the layout at any width.
-   */
-  .nav-main {
-    @apply flex flex-nowrap items-center gap-1;
-  }
-
-  .nav-main > a,
-  .nav-main > [data-nav-more] > button {
-    @apply flex items-center gap-1.5 whitespace-nowrap;
-  }
-
-  .nav-main > [data-nav-more] > button {
-    @apply cursor-pointer;
-  }
-
-  /* *More* goes wherever the line holds everything (#339). The search is not under it: it
-     is the masthead's icon, at every width. The bar below `md` holds every item and
-     scrolls sideways where they do not fit (#912), so *More* is never drawn there, and
-     nothing here counts its items. */
-  @media (width < 48rem) {
-    .nav-main > [data-nav-more] {
-      display: none;
-    }
-  }
-
-  @media (48rem <= width < 64rem) {
-    .nav-main > a:nth-of-type(n + 3),
-    .nav-main [data-popover] > a[data-nav]:nth-of-type(-n + 2),
-    .nav-main:not(:has(> a:nth-of-type(3))) > [data-nav-more] {
-      display: none;
-    }
-  }
-
-  @media (64rem <= width < 80rem) {
-    .nav-main > a:nth-of-type(n + 4),
-    .nav-main [data-popover] > a[data-nav]:nth-of-type(-n + 3),
-    .nav-main:not(:has(> a:nth-of-type(4))) > [data-nav-more] {
-      display: none;
-    }
-  }
-
-  @media (80rem <= width < 96rem) {
-    .nav-main > a:nth-of-type(n + 6),
-    .nav-main [data-popover] > a[data-nav]:nth-of-type(-n + 5),
-    .nav-main:not(:has(> a:nth-of-type(6))) > [data-nav-more] {
-      display: none;
-    }
-  }
-
-  @media (width >= 96rem) {
-    .nav-main > a:nth-of-type(n + 8),
-    .nav-main [data-popover] > a[data-nav]:nth-of-type(-n + 7),
-    .nav-main:not(:has(> a:nth-of-type(8))) > [data-nav-more] {
-      display: none;
-    }
-  }
-
-  /* Where a script has measured the row, its answer stands instead of the count: the
-     items marked `data-in-more` are under *More* and the rest are in the line. Only from
-     `md` up -- the bar holds them all and scrolls (#912) -- and only while the mark is
-     there, so a script that never ran leaves the count above as the whole answer. */
-  @media (width >= 48rem) {
-    .nav-main[data-fitted] > a:not([data-in-more]),
-    .nav-main[data-fitted] [data-popover] > a[data-nav][data-in-more] {
-      display: flex;
-    }
-
-    .nav-main[data-fitted] > a[data-in-more],
-    .nav-main[data-fitted] [data-popover] > a[data-nav]:not([data-in-more]),
-    .nav-main[data-fitted]:not(:has(> a[data-in-more])) > [data-nav-more] {
-      display: none;
-    }
-
-    .nav-main[data-fitted]:has(> a[data-in-more]) > [data-nav-more] {
-      display: inline-flex;
-    }
   }
 
   /*
@@ -2242,10 +2129,11 @@
     }
   }
 
-  /* The breadcrumb's bar, in the masthead (#831). Here and not as utilities on the element, so
+  /* The breadcrumb's bar, stuck to the top of the page beside the rail (#831, #1197). Here and not as utilities on the element, so
      the collapsed form below can replace them. */
   [data-breadcrumb] {
-    @apply border-t border-ink-100 px-4 py-1.5 dark:border-ink-800;
+    @apply sticky top-0 z-20 border-b border-ink-100 bg-white px-4 py-1.5 dark:border-ink-800
+      dark:bg-ink-900;
   }
 
   /* The breadcrumb as a thin line that opens (#832). Only for a fine pointer: a touch screen
@@ -2257,7 +2145,7 @@
      which is how a keyboard reaches it; Escape (`app.js`) closes it. */
   @media (hover: hover) and (pointer: fine) {
     body[data-breadcrumb-hover] [data-breadcrumb] {
-      @apply relative h-1.5 border-t-0 border-b-4 border-ink-300 p-0 dark:border-ink-600;
+      @apply h-1.5 border-b-4 border-ink-300 p-0 dark:border-ink-600;
     }
 
     body[data-breadcrumb-hover] [data-breadcrumb] > nav {
@@ -2745,6 +2633,8 @@ select[data-select-ready] {
     border-b border-ink-200 bg-white px-4 py-3 text-inherit shadow-floating dark:border-ink-800
     dark:bg-ink-900;
   top: var(--header-height, 4.25rem);
+  /* Beside the folded rail, not over it (#1197). */
+  inset-inline-start: var(--rail-width, 0px);
 }
 
 /*
@@ -2795,13 +2685,6 @@ select[data-select-ready] {
     @apply static block border-0 bg-transparent p-0 shadow-none;
   }
 
-  /* The box grows by half on focus, as the one over everything does -- but only where the
-     script that fits the row to its room has run, because it counts the growth before it
-     happens. With scripts off the row is counted by breakpoint, for the box and its two
-     buttons at rest, and a box that grew would push the masthead onto a second line. */
-  .nav-main[data-fitted] + div .site-search [data-table-search]:focus {
-    @apply w-48;
-  }
 }
 
 /*
@@ -2964,10 +2847,337 @@ html:has(.page-alert > [role="alert"]:not(:empty)) {
   scroll-padding-bottom: 6rem;
 }
 
+/* ------------------------------------------------------------------ the shell */
+
+/*
+ * The shell (#1197): the rail down the inline-start side for somebody signed in, and a bar
+ * along the top for a visitor and on a phone. One element, `.shell` (`data-site-header`), in
+ * three shapes by width; `base.html` says what each holds.
+ *
+ *   below md (768)    a bar along the top, sticky; the navigation a bar along the foot
+ *   md to xl (1280)   the rail folded to its icons, 4.5rem; each name a tooltip
+ *   xl and up         the rail, 15rem, with words, the figures beside them
+ *
+ * Folded until `xl` rather than `lg`: at 1024 the 15rem rail left a page of 784 pixels, in
+ * which the calendar's month and the people table scrolled sideways. Folded, it costs 72.
+ *
+ * **The page clears the rail by `--rail-width`.** The rail is fixed to the window and takes
+ * no room in the flow, so the body is padded at its inline start by the rail's width, which
+ * is said once on the root for anything else that has to clear it -- a panel fixed across the
+ * page, the search's bar. Nought where there is no rail: a visitor's page, a phone, paper.
+ * Logical properties throughout, so on a right-to-left page the rail is on the right and the
+ * padding with it.
+ *
+ * **Nothing at the top to clear from `md` up** but the breadcrumb, which `app.js` measures
+ * into `--header-height` when it is there; nought here, which is the answer with scripts off.
+ *
+ * Unlayered: the rail's links, its *New* and the account's trigger are painted here over the
+ * utilities and Basecoat's button, which a rule in a layer cannot beat.
+ */
+html:has([data-rail]) {
+  --rail-width: 0px;
+}
+
+@media (width >= 48rem) {
+  html:has([data-rail]) {
+    --rail-width: 4.5rem;
+    --header-height: 0px;
+  }
+
+  body:has([data-rail]) {
+    padding-inline-start: var(--rail-width);
+  }
+}
+
+@media (width >= 80rem) {
+  html:has([data-rail]) {
+    --rail-width: 15rem;
+  }
+}
+
+/* The bar: a visitor's at every width, and the phone's. The wordmark, then whatever the shell
+   holds at its inline end. `z-30`: above the page and its sticky sidebars, below the skip link. */
+.shell {
+  @apply sticky top-0 z-30 flex items-center gap-x-3 border-b border-ink-200 bg-white px-4 py-2
+    dark:border-ink-800 dark:bg-ink-900;
+  min-block-size: 3.5rem;
+}
+
+.shell-wordmark {
+  @apply flex min-w-0 items-center gap-2 rounded-lg text-lg font-semibold tracking-tight
+    text-ink-900 dark:text-ink-50;
+}
+
+.shell-name {
+  @apply truncate;
+}
+
+.shell-tools {
+  @apply ms-auto flex items-center gap-1;
+}
+
+/* Settings and Help are the rail's; on a phone Settings is a row of the account menu and Help
+   is in the footer, and the account's trigger is all the foot keeps, at the end of the bar. */
+.rail-foot {
+  display: contents;
+}
+
+.rail-foot > .rail-link,
+.rail-new-label,
+.rail-heading,
+.rail-count,
+.rail-account > .rail-label {
+  display: none;
+}
+
+/* The trigger of the account menu: the avatar, and the name beside it where the rail has
+   words. 44 pixels high, the target a thumb wants. */
+.rail-account {
+  @apply flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-lg p-2 text-sm
+    font-medium;
+}
+
+/* *New* on the phone's bar (#1198) and in the folded rail: the + alone, a square of 44. */
+.rail-new {
+  @apply size-11 p-0;
+}
+
+/* Below `md` *New* is a plain + in the bar along the top, and the rail's nav is
+   the bar along the foot of the window (#912). */
+@media (width < 48rem) {
+  [data-rail] [data-new-menu] .rail-new {
+    @apply bg-transparent text-ink-700 hover:bg-ink-100 dark:text-ink-200 dark:hover:bg-ink-800;
+  }
+
+  .rail-group {
+    display: contents;
+  }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell {
+    transition: box-shadow 150ms ease-out;
+  }
+}
+
+/* The bar, once the page has scrolled under it (#292): raised the moment something has gone
+   behind it. `data-scrolled` is `app.js`'s; a page with no script keeps the border. Never the
+   rail, which nothing scrolls under. */
+.shell[data-scrolled]:not([data-rail]) {
+  box-shadow: var(--shadow-raised);
+}
+
+@media (width < 48rem) {
+  .shell[data-rail][data-scrolled] {
+    box-shadow: var(--shadow-raised);
+  }
+}
+
+/* ------------------------------------------------------------ the rail, md and up */
+
+@media (width >= 48rem) {
+  .shell[data-rail] {
+    @apply fixed inset-y-0 start-0 flex-col items-stretch gap-4 overflow-y-auto border-0
+      border-e border-rail-border bg-rail px-3 py-5 text-rail-foreground;
+    inline-size: var(--rail-width);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  [data-rail] .shell-wordmark {
+    @apply self-center text-lg text-white;
+  }
+
+  [data-rail] .shell-name {
+    @apply sr-only;
+  }
+
+  [data-rail] .shell-tools {
+    @apply ms-0 justify-center;
+  }
+
+  /* The search's icon and its buttons, light on the dark ground. */
+  [data-rail] .shell-tools [data-variant="ghost"] {
+    @apply text-rail-foreground hover:bg-rail-active hover:text-white;
+  }
+
+  [data-rail] [data-new-menu] {
+    @apply flex justify-center;
+  }
+
+  [data-rail] .rail-new {
+    @apply bg-primary text-primary-foreground hover:bg-primary-hover;
+  }
+
+  .rail-nav {
+    @apply flex flex-col gap-4;
+  }
+
+  .rail-group {
+    @apply flex flex-col gap-0.5;
+  }
+
+  /* The group's name, quiet and small. Not in capitals: an uppercase heading is a letter case
+     the translation chose or did not, never one the stylesheet imposes. */
+  .rail-heading {
+    @apply px-2.5 pb-1 text-xs font-semibold text-rail-muted;
+  }
+
+  .rail-link {
+    @apply flex min-h-11 items-center justify-center gap-2.5 rounded-lg px-2.5 text-sm
+      text-rail-foreground hover:bg-rail-active hover:text-white;
+  }
+
+  .rail-link > svg {
+    @apply size-5 shrink-0;
+  }
+
+  .rail-link:is([aria-current="page"], [aria-current="true"]) {
+    @apply bg-rail-active font-semibold text-rail-active-foreground underline decoration-2
+      underline-offset-4;
+  }
+
+  body[data-nav-underline="off"] .rail-link:is([aria-current="page"], [aria-current="true"]) {
+    text-decoration-line: none;
+  }
+
+  .rail-label {
+    @apply sr-only;
+  }
+
+  .rail-foot {
+    @apply mt-auto flex flex-col gap-0.5 border-t border-rail-border pt-3;
+  }
+
+  .rail-foot > .rail-link {
+    display: flex;
+  }
+
+  .rail-account {
+    @apply mt-1.5 w-full bg-transparent text-white no-underline hover:bg-rail-active;
+  }
+
+  /* On a page of the account menu's rows the trigger is current (#676): the rail's own ground
+     and weight, never the light tint the old masthead used. */
+  .rail-account.nav-link-active {
+    @apply bg-rail-active font-semibold text-white;
+  }
+
+  /* The wordmark where it stands for Today, and on Today (#299). */
+  [data-rail] .shell-wordmark[aria-current="page"] {
+    @apply bg-rail-active underline decoration-2 underline-offset-4;
+  }
+
+  /* Focus, said in a colour that reads on the rail's ground. */
+  [data-rail] :is(a, button):focus-visible {
+    @apply outline-2 outline-offset-2 outline-white;
+    outline-style: solid;
+  }
+}
+
+/* The search between `lg` and `xl`, in the folded rail: the icon, as below `lg`, rather than
+   the box the masthead's row drew from `lg` (#299, #313). The search over everything is the
+   link to the search page; the box that narrows a table is the popover bar again, beside the
+   rail across the top of the page, which the browser opens and closes. */
+@media (64rem <= width < 80rem) {
+  [data-rail] [data-search-link] {
+    display: inline-flex;
+  }
+
+  [data-rail] form[data-site-search-form]:not(.site-search form) {
+    display: none;
+  }
+
+  [data-rail] .site-search[popover] {
+    @apply fixed bottom-auto border-b border-ink-200 bg-white px-4 py-3 shadow-floating
+      dark:border-ink-800 dark:bg-ink-900;
+    inset-inline: var(--rail-width) 0;
+    top: var(--header-height, 0px);
+  }
+
+  [data-rail] .site-search[popover]:not(:popover-open) {
+    display: none;
+  }
+}
+
+/* From `xl`, the words: the rail at its full width, the names beside the icons, the figures at
+   the inline end, *New* the width of the rail, and the name beside the avatar. */
+@media (width >= 80rem) {
+  [data-rail] .shell-wordmark {
+    @apply self-start;
+  }
+
+  [data-rail] .shell-name {
+    @apply not-sr-only;
+  }
+
+  [data-rail] .shell-tools {
+    @apply justify-stretch;
+  }
+
+  [data-rail] [data-new-menu] {
+    @apply block;
+  }
+
+  .rail-heading {
+    display: block;
+  }
+
+  .rail-link {
+    @apply justify-start;
+    min-block-size: 2.25rem;
+  }
+
+  .rail-label {
+    @apply not-sr-only truncate;
+  }
+
+  .rail-count {
+    @apply ms-auto block text-xs text-rail-muted;
+  }
+
+  .rail-link[aria-current="page"] > .rail-count {
+    @apply text-rail-active-foreground;
+  }
+
+  [data-rail] .rail-new {
+    @apply h-10 w-full gap-2 px-3 font-semibold;
+  }
+
+  .rail-new-label {
+    display: inline;
+  }
+
+  .rail-account {
+    @apply justify-start ps-2 text-start;
+  }
+
+  .rail-account > .rail-label {
+    display: block;
+  }
+
+  /* The search over everything takes the width of the rail, at rest and with the focus. */
+  [data-rail] [data-site-search-form],
+  [data-rail] [data-search-box],
+  [data-rail] [data-site-search-form] input,
+  [data-rail] .site-search,
+  [data-rail] [data-search-group] {
+    inline-size: 100%;
+  }
+
+  [data-rail] .site-search [data-table-search] {
+    inline-size: auto;
+    flex: 1 1 0%;
+    min-inline-size: 0;
+  }
+}
+
+
 /*
  * The main navigation below `md`: a bar fixed to the foot of the window (#299).
  *
- * The same `<nav>` as the row above, drawn another way: every item, in the person's order,
+ * The rail's `<nav>`, drawn another way (#1197): every item, in the person's order,
  * each an icon over its label (#912). *More* is not drawn here: on a phone it cost a tap in
  * front of every item past the fourth, and hid where they were. The slots share the width
  * equally where they fit -- except that no slot is narrower than the longest word in it, so
@@ -2993,7 +3203,7 @@ html:has(.page-alert > [role="alert"]:not(:empty)) {
  * them: a link reached by Tab, which the browser and `app.js` bring into view (SC 2.4.11),
  * and the page you are on, which `app.js` brings into view as the page opens.
  *
- * Unlayered, because each item is still a `nav-link` -- the tint, the weight and the
+ * Unlayered, because each item is painted as a `nav-link` -- the tint, the weight and the
  * underline that mark the current page come with it, and so does the preference that
  * takes the underline off (#289) -- and `nav-link` is a utility, which a rule in a layer
  * cannot beat.
@@ -3006,13 +3216,13 @@ html:has(.page-alert > [role="alert"]:not(:empty)) {
  * bar rather than over it. 4.5rem is the answer where no script measures: a bar of
  * two-line labels, so the fallback errs towards room to spare.
  *
- * The bar lives inside the sticky header, so the header's `z-30` is its layer too: over
+ * The bar lives inside the shell's sticky bar, so its `z-30` is the bar's layer too: over
  * the page and under the skip link and the alert. `env(safe-area-inset-bottom)` keeps it
  * clear of a phone's home indicator, in an installed app only (#338).
  */
 @media (width < 48rem) {
-  .nav-main {
-    @apply fixed inset-x-0 bottom-0 flex-nowrap items-stretch gap-0 overflow-x-auto
+  .rail-nav {
+    @apply fixed inset-x-0 bottom-0 flex flex-nowrap items-stretch gap-0 overflow-x-auto
       overflow-y-hidden overscroll-x-contain border-t border-ink-200 bg-white px-1 pt-1 pb-1
       dark:border-ink-800 dark:bg-ink-900;
     scroll-padding-inline: 1.5rem;
@@ -3024,7 +3234,7 @@ html:has(.page-alert > [role="alert"]:not(:empty)) {
      inset while its toolbar still stands between the bar and the gesture area, so the bar
      opened taller than it ends up once the toolbar hides on scrolling (#338). */
   @media (display-mode: standalone), (display-mode: fullscreen) {
-    .nav-main {
+    .rail-nav {
       padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
     }
   }
@@ -3033,8 +3243,8 @@ html:has(.page-alert > [role="alert"]:not(:empty)) {
      a flex item has -- which is why nothing here sets a `min-width` on the slot itself.
      That minimum is also what makes the row wider than the bar where the words do not fit,
      and so what makes the bar scroll. */
-  .nav-main > a {
-    @apply min-h-12 flex-[1_1_0] flex-col justify-center gap-0.5 px-px py-1 text-center
+  .rail-nav a[data-nav] {
+    @apply nav-link flex min-h-12 flex-[1_1_0] flex-col justify-center gap-0.5 px-px py-1 text-center
       text-xs whitespace-normal;
   }
 
@@ -3042,117 +3252,77 @@ html:has(.page-alert > [role="alert"]:not(:empty)) {
      slot's own minimum rather than in place of it. A pixel of padding beside it and no
      more -- enough that two labels each held at their longest word do not read as one
      word, and every other pixel of a slot is a letter. */
-  .nav-main > a > span {
+  .rail-nav a[data-nav] > span {
     min-inline-size: 2.75rem;
   }
 
-  .nav-main > a > svg {
+  .rail-nav a[data-nav] > svg {
     @apply size-5;
+  }
+
+  .rail-nav a[data-nav][aria-current="page"] {
+    @apply bg-ink-100 font-semibold text-ink-900 underline decoration-2 underline-offset-4
+      dark:bg-ink-800 dark:text-ink-50;
+  }
+
+  body[data-nav-underline="off"] .rail-nav a[data-nav][aria-current="page"] {
+    text-decoration-line: none;
   }
 
   /* The fades at the edges (#912): each as wide as the scroll padding, stuck to its end of
      the bar, and giving back with a negative margin the room it would take, so the slots
      share the width as though it were not there. Over the items, and never in the way of
      a tap on them. */
-  .nav-main::before,
-  .nav-main::after {
+  .rail-nav::before,
+  .rail-nav::after {
     @apply pointer-events-none sticky z-10 w-6 flex-none from-white to-transparent opacity-0
       transition-opacity dark:from-ink-900;
     content: "";
   }
 
-  .nav-main::before {
+  .rail-nav::before {
     @apply start-0 -me-6 bg-linear-to-r;
   }
 
-  .nav-main::after {
+  .rail-nav::after {
     @apply end-0 -ms-6 bg-linear-to-l;
   }
 
   /* Written out on the nav, since a pseudo-class after a pseudo-element -- which is what
      the `rtl:` variant would write here -- is no selector at all. */
-  .nav-main:dir(rtl)::before {
+  .rail-nav:dir(rtl)::before {
     @apply bg-linear-to-l;
   }
 
-  .nav-main:dir(rtl)::after {
+  .rail-nav:dir(rtl)::after {
     @apply bg-linear-to-r;
   }
 
-  .nav-main[data-overflow-start]::before,
-  .nav-main[data-overflow-end]::after {
+  .rail-nav[data-overflow-start]::before,
+  .rail-nav[data-overflow-end]::after {
     @apply opacity-100;
   }
 
-  body:has(.nav-main) {
+  body:has(.rail-nav) {
     padding-bottom: var(--bottom-bar-height, 4.5rem);
   }
 
-  html:has(.nav-main) {
+  html:has(.rail-nav) {
     scroll-padding-bottom: calc(var(--bottom-bar-height, 4.5rem) + 1rem);
   }
 
-  html:has(.nav-main):has(.page-alert > [role="alert"]:not(:empty)) {
+  html:has(.rail-nav):has(.page-alert > [role="alert"]:not(:empty)) {
     scroll-padding-bottom: calc(var(--bottom-bar-height, 4.5rem) + 6rem);
   }
 
-  body:has(.nav-main) .page-alert {
+  body:has(.rail-nav) .page-alert {
     bottom: calc(var(--bottom-bar-height, 4.5rem) + 1rem);
   }
 }
 
 @media (width < 22.5rem) {
-  .nav-main > a {
+  .rail-nav a[data-nav] {
     font-size: 0.6875rem;
-  }
-}
-
-/*
- * *More*, when the page you are on is one of the items under it (#299): shaded and in
- * bolder type, so the line never leaves somebody with nothing saying where they are. Not
- * underlined and not `aria-current` -- *More* is not the page; the item inside it is, and
- * it carries both. Which items are under *More* depends on the width and, where a script
- * has measured, on its answer, so this asks the same questions the counts above ask. From
- * `md` up only: below it there is no *More* (#912). Unlayered for the bar's reason: *More*
- * is a `nav-link`.
- */
-@media (48rem <= width < 64rem) {
-  .nav-main:not([data-fitted])
-    > [data-nav-more]:has(> [data-popover] > a[aria-current="page"]:nth-of-type(n + 3))
-    > button {
-    @apply bg-ink-100 font-semibold text-ink-900 dark:bg-ink-800 dark:text-ink-50;
-  }
-}
-
-@media (64rem <= width < 80rem) {
-  .nav-main:not([data-fitted])
-    > [data-nav-more]:has(> [data-popover] > a[aria-current="page"]:nth-of-type(n + 4))
-    > button {
-    @apply bg-ink-100 font-semibold text-ink-900 dark:bg-ink-800 dark:text-ink-50;
-  }
-}
-
-@media (80rem <= width < 96rem) {
-  .nav-main:not([data-fitted])
-    > [data-nav-more]:has(> [data-popover] > a[aria-current="page"]:nth-of-type(n + 6))
-    > button {
-    @apply bg-ink-100 font-semibold text-ink-900 dark:bg-ink-800 dark:text-ink-50;
-  }
-}
-
-@media (width >= 96rem) {
-  .nav-main:not([data-fitted])
-    > [data-nav-more]:has(> [data-popover] > a[aria-current="page"]:nth-of-type(n + 8))
-    > button {
-    @apply bg-ink-100 font-semibold text-ink-900 dark:bg-ink-800 dark:text-ink-50;
-  }
-}
-
-@media (width >= 48rem) {
-  .nav-main[data-fitted]
-    > [data-nav-more]:has(> [data-popover] > a[aria-current="page"][data-in-more])
-    > button {
-    @apply bg-ink-100 font-semibold text-ink-900 dark:bg-ink-800 dark:text-ink-50;
   }
 }
 
@@ -3173,8 +3343,11 @@ html:has(.page-alert > [role="alert"]:not(:empty)) {
 /* Accessibility: the skip link is visible only when it has focus, and nothing moves for
    someone who asked their system for less motion. */
 @layer components {
+  /* Out of sight in the window's corner until focused -- over the rail's padding, beside
+     nothing anybody aims at -- rather than at the top of a page that starts beside the rail,
+     where its pixel sat against a page's first control (#1197). */
   .skip-link {
-    @apply sr-only;
+    @apply sr-only fixed start-0 top-0;
   }
   .skip-link:focus {
     @apply not-sr-only fixed start-4 z-50 rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white;
@@ -3247,15 +3420,24 @@ html {
 @media (forced-colors: active) {
   .menu-item,
   .nav-link,
-  .nav-link-active {
+  .nav-link-active,
+  .rail-link,
+  .rail-account {
     border: 1px solid ButtonText;
+  }
+
+  /* The rail's ground is discarded with every other: a line at its edge says where it ends. */
+  .shell[data-rail] {
+    border-inline-end: 1px solid CanvasText;
   }
 
   /* The preference does not reach this far. A high-contrast theme discards the tint and
      flattens the weight, so the underline is the only one of the three cues left; turning
      it off here would leave the current page marked by nothing at all (#289). */
   body[data-nav-underline="off"] .nav-link-active,
-  body[data-nav-underline="off"] .menu-item[aria-current="page"] {
+  body[data-nav-underline="off"] .menu-item[aria-current="page"],
+  body[data-nav-underline="off"] .rail-link:is([aria-current="page"], [aria-current="true"]),
+  body[data-nav-underline="off"] .rail-nav a[data-nav][aria-current="page"] {
     text-decoration-line: underline;
   }
 
@@ -3638,6 +3820,14 @@ html {
 
   .scroll-x {
     overflow: visible;
+  }
+
+  html:has([data-rail]) {
+    --rail-width: 0px;
+  }
+
+  body:has([data-rail]) {
+    padding-inline-start: 0;
   }
 
   [data-site-header],

@@ -166,11 +166,15 @@ def test_a_company_not_shared_is_not_in_the_readers_list(client, user, other_use
 # ------------------------------------------------------------------- the companies list
 
 
-#: What drawing the companies list asks, whatever the number of rows (#1201).
-LIST_QUERIES = 23
+#: What drawing the companies list asks, whatever the number of rows (#1201), the rail's
+#: figures read from the cache among them (#1197).
+LIST_QUERIES = 24
 
 
 def list_queries(client, django_assert_num_queries) -> list[Company]:
+    # The rail's figures are counted once and then kept (#1197): pinned is a page that finds
+    # them kept, one cached read, which LIST_QUERIES counts.
+    client.get(reverse(LIST))
     with django_assert_num_queries(LIST_QUERIES):
         response = client.get(reverse(LIST))
     assert response.status_code == 200

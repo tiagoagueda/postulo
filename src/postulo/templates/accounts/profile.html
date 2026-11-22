@@ -38,9 +38,9 @@
     {% comment %} The column beside the sidebar stops at `max-w-2xl`, at its start edge, as
        every card inside Settings does (#320): the frame takes the screen (#198) and the
        measure is on the parts, so a text box is 622 pixels on any monitor rather than the
-       2,214 it was at 2560. From `2xl` the column takes what the sidebar leaves and the
+       2,214 it was at 2560. From `split` (#1197) the column takes what the sidebar leaves and the
        cards lie in two of equal width (#871), so a text box is still about 600. {% endcomment %}
-    <div class="min-w-0 max-w-2xl flex-1 2xl:max-w-[85.5rem]">
+    <div class="min-w-0 max-w-2xl flex-1 split:max-w-[85.5rem]">
     {% comment %} You, paired with a card on a sync connection (#327). {% endcomment %}
     <c-pairing-line :record="request.user" class="mb-4" />
     <form method="post" enctype="multipart/form-data" novalidate>
@@ -68,13 +68,13 @@
          drawn with what was typed, so a field is what it was loaded with and only the server
          can say it is not what is saved. {% endcomment %}
       <template data-card-unsaved-parts data-changed-fields="{{ unsaved_fields|join:' ' }}"><span class="badge ms-2 align-middle" data-tone="amber" data-card-unsaved-badge>{% translate "Not saved" %}</span><span data-card-unsaved-dot><span class="sr-only">{% translate "Not saved" %}</span></span></template>
-      {% comment %} From `2xl` the cards are the cells of a grid, filled row by row, so the
+      {% comment %} From `split` (#1197) the cards are the cells of a grid, filled row by row, so the
          source order -- which a keyboard and a screen reader follow -- is also the order
          across and then down (#871). The margins the cards carry are the single column's;
          the grid's gap replaces them. The postal addresses stay in one column: their
          rows are drawn for the measure of one, and spanning both would give a street
          box a width nobody reads. {% endcomment %}
-      <div class="2xl:mb-6 2xl:grid 2xl:grid-cols-2 2xl:items-start 2xl:gap-6 2xl:*:mb-0" data-cards>
+      <div class="split:mb-6 split:grid split:grid-cols-2 split:items-start split:gap-6 split:*:mb-0" data-cards>
       <div class="card mb-4" data-picture id="section-picture">
         <c-section-title help="your-picture" anchor="section-picture" :in_sight="refused">{% translate "Your picture" %}</c-section-title>
         <div class="flex flex-wrap items-start gap-6">

@@ -103,7 +103,7 @@ def choose_and_save(page: Page, base: str, cv) -> None:
     expect(preview).to_contain_text(MOBILE_PRINTED)
     expect(preview).to_contain_text(LINKEDIN)
 
-    page.get_by_role("link", name="Settings", exact=True).click()
+    page.locator("main").get_by_role("link", name="Settings", exact=True).click()
     card = page.locator("[data-cv-prints]")
     expect(card.get_by_role("heading", name="What this CV prints about you")).to_be_visible()
 
@@ -153,7 +153,7 @@ def choose_and_save(page: Page, base: str, cv) -> None:
     assert "Lisboa, Portugal" in text and "alex.morgan@example.org" in text
 
     # Opened again, the choosers are open on what was chosen.
-    page.get_by_role("link", name="Settings", exact=True).click()
+    page.locator("main").get_by_role("link", name="Settings", exact=True).click()
     expect(page.locator("[data-cv-choices]")).to_have_attribute("open", "")
     expect(page.locator("select[name=prints_phone]").locator("option:checked")).to_have_text(
         f"{DESK} (Work)"

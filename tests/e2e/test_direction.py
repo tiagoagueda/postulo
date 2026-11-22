@@ -164,10 +164,10 @@ def test_a_handle_keeps_its_own_direction_in_a_right_to_left_page(
 def test_a_menu_opens_from_its_triggers_reading_end(
     live_server, page: Page, right_to_left, placed_by
 ):
-    """A menu's panel is lined up with the inline end of its trigger (#310), which under
-    `rtl` is the trigger's left edge, and it runs on towards the reading start -- rightwards
-    -- rather than off the window's left edge. The stylesheet says it in logical terms and
-    the script, where there is no anchor positioning, reads the direction."""
+    """A menu's panel is lined up with an inline edge of its trigger (#310) -- the account
+    menu's, in the rail, with its inline start (#1197) -- read in the direction of the page:
+    under `rtl` the trigger's right edge. The stylesheet says it in logical terms and the
+    script, where there is no anchor positioning, reads the direction."""
     from .test_people_menu import NO_ANCHORS
 
     if placed_by == "script":
@@ -186,9 +186,15 @@ def test_a_menu_opens_from_its_triggers_reading_end(
     box = panel.bounding_box()
     from_ = trigger.bounding_box()
 
-    assert abs(box["x"] - from_["x"]) <= 1, "its inline end, which is its left, on the trigger's"
-    assert box["x"] + box["width"] <= page.viewport_size["width"], "and it stays in the window"
-    assert 0 <= box["y"] - (from_["y"] + from_["height"]) <= 8, "below the trigger"
+    # At the foot of the rail (#1197), which is on the right: the panel turns over to open
+    # above its trigger, and runs on leftwards into the page from the trigger's right edge --
+    # its inline start, since the rail's menus open towards the page -- rather than off the
+    # window's edge.
+    assert abs(box["x"] + box["width"] - (from_["x"] + from_["width"])) <= 1, (
+        "its inline start, which is its right, on the trigger's"
+    )
+    assert box["x"] >= 0, "and it stays in the window"
+    assert 0 <= from_["y"] - (box["y"] + box["height"]) <= 8, "above the trigger"
 
 
 KNOB = """async (input) => {

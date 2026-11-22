@@ -179,7 +179,9 @@ def test_the_masthead_is_raised_only_once_something_is_behind_it(client, staff_u
     """With no script it keeps the border it always had, which is the whole fallback."""
     script = (Path(__file__).resolve().parents[1] / "assets/js/app.js").read_text("utf-8")
 
-    assert "[data-site-header][data-scrolled]" in CSS
+    # The bar along the top, a visitor's and a phone's; never the rail, which nothing scrolls
+    # under (#1197).
+    assert ".shell[data-scrolled]:not([data-rail])" in CSS
     assert 'setAttribute("data-scrolled"' in script
     assert 'removeAttribute("data-scrolled")' in script
     assert "style.boxShadow" not in script, "the shadow is in the stylesheet, not written in"

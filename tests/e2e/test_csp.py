@@ -129,6 +129,8 @@ def test_a_table_with_a_stored_column_width_keeps_it(
     )
     base = live_server.url
     breaches = watch(page)
+    # Room for the stored width beside the rail (#1197).
+    page.set_viewport_size({"width": 1440, "height": 800})
 
     page.goto(f"{base}/accounts/login/")
     page.locator("input[name=login]").fill(EMAIL)

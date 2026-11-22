@@ -25,6 +25,7 @@ All notable changes to Postulo are recorded here. The format follows
 
 - Every page takes on the redesign's colours (cool grey ground, white surfaces, a stronger blue) and rounder 10-pixel corners, in light, dark and high contrast; nothing moves (#1193)
 - The interface is set in Geist, with dates, times and figures in Geist Mono; both are served by the instance itself, so no page fetches a font from elsewhere. Scripts Geist lacks keep the system fonts (#1194)
+- The navigation is a dark rail down the side of the page instead of the bar across the top: *Work* and *Library* in your own order, counts beside them, *New*, Settings, Help and your account; icons alone on a tablet. *Dashboard* is now *Today* (#1197)
 - The wiki compares calendar providers (CalDAV, Apple, Google, Microsoft, Proton, ICS addresses): what works today, what each needs and what it risks (#1254)
 - The page behind *Your career → Import* is *Import a CV* and names no format: it lists what each importer that is switched on reads, and each bundled importer has its own entry in the menu. A Europass file is read as before (#1260)
 - The *JSON Resume* switch under *Extend file formats* is called *JSON Resume export*, beside *JSON Resume import* (#1260)

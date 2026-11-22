@@ -265,5 +265,6 @@ def test_the_listing_page_with_the_panel_costs_what_it_did_and_two_queries(
 
 #: The listing page, its panel holding three skills the person has and the CV printing them.
 #: Two of them are the plugin policy -- the rows and the access rules, read once a request --
-#: which the page now asks because ESCO is a plugin that can be switched off (#1252).
-PAGE_QUERIES = 29
+#: which the page now asks because ESCO is a plugin that can be switched off (#1252). One is
+#: the rail's figures, read from the cache (#1197).
+PAGE_QUERIES = 30

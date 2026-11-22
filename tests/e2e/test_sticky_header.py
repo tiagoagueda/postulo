@@ -19,6 +19,15 @@ from .test_accessibility import furnished, sign_in  # noqa: F401
 pytestmark = pytest.mark.e2e
 
 
+def cleared(page: Page) -> float:
+    """What has to be cleared at the top of the window: the phone's bar, or beside the rail
+    nothing but the breadcrumb (#1197) -- the height `app.js` measured."""
+    value = page.evaluate(
+        "() => getComputedStyle(document.documentElement).getPropertyValue('--header-height')"
+    )
+    return float(value.strip().removesuffix("px") or 0)
+
+
 def top_of(page: Page, selector: str) -> float:
     box = page.locator(selector).first.bounding_box()
     assert box, f"{selector} is not drawn"
@@ -37,8 +46,8 @@ def test_the_header_is_there_after_scrolling_and_an_anchor_clears_it(
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     # The page has seen the scroll: its handler marks the masthead once scrollY > 0.
     expect(page.locator("[data-site-header]")).to_have_attribute("data-scrolled", "")
-    assert top_of(page, "header") == 0, "the header scrolled away"
-    header_height = page.locator("header").first.bounding_box()["height"]
+    assert top_of(page, "header") == 0, "the rail scrolled away"
+    header_height = cleared(page)
 
     page.evaluate("window.scrollTo(0, 0)")
     page.locator("[data-section-link=section-language]").first.click()
@@ -60,7 +69,7 @@ def test_the_server_settings_list_stays_in_view_and_fits_the_window(
     # The page has seen the scroll: its handler marks the masthead once scrollY > 0.
     expect(page.locator("[data-site-header]")).to_have_attribute("data-scrolled", "")
 
-    header_height = page.locator("header").first.bounding_box()["height"]
+    header_height = cleared(page)
     aside = page.locator("aside[data-sidebar-frame]")
     assert aside.bounding_box()["y"] >= header_height - 1, "under the masthead, not behind it"
     assert aside.bounding_box()["y"] < 200, "and still in view after the scroll"
@@ -70,7 +79,7 @@ def test_the_server_settings_list_stays_in_view_and_fits_the_window(
     page.set_viewport_size({"width": 1024, "height": 480})
     page.goto(f"{live_server.url}/server/design/")
     box = aside.bounding_box()
-    header_height = page.locator("header").first.bounding_box()["height"]
+    header_height = cleared(page)
     assert box["height"] <= 480 - header_height, "never taller than the space under the masthead"
     # The last section is reached by Tab: focus scrolls the capped list, not the page.
     links = aside.get_by_role("link")

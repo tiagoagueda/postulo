@@ -97,22 +97,19 @@ def test_the_wordmark_says_where_it_goes_once_dashboard_is_hidden(client, user):
 
     html = client.get(reverse("core:home")).content.decode()
     assert 'aria-label="Postulo — dashboard"' in html
-    assert "nav-link-active" in html, "and it carries the active style on the dashboard"
+    wordmark = re.search(r"<a[^>]*data-wordmark[^>]*>", html).group(0)
+    assert 'aria-current="page"' in wordmark, "and it is the current page's mark on Today"
 
-    # Somewhere else, it is a link like any other. Each item is in the page twice -- in the
-    # line, and under *More* for the widths at which the line has no room for it, only ever
-    # one of the two in the layout (#299) -- so counting the marker across the document
-    # counts renderings rather than items. What has to hold is that one item is marked,
-    # whatever it is rendered into.
+    # Somewhere else, it is a link like any other, and the page you are on is the one item
+    # marked -- for a screen reader as well as by the ground (#274). The rail draws each item
+    # once (#1197), so the mark is in the page once.
     html = client.get(reverse("applications:list")).content.decode()
     assert 'aria-label="Postulo — dashboard"' in html
-    marked = set(re.findall(r'nav-link-active[^>]*data-nav="([^"]+)"', html))
-    assert marked == {"applications"}, f"only the page you are on is marked, got {marked}"
-    # And marked for a screen reader as well as by the tint (#274), in both of its copies.
-    assert re.search(r'nav-link-active[^>]*aria-current="page"', html)
+    wordmark = re.search(r"<a[^>]*data-wordmark[^>]*>", html).group(0)
+    assert "aria-current" not in wordmark
     current = re.findall(r'data-nav="([^"]+)"[^>]*aria-current="page"', html)
-    assert current == ["applications", "applications"], current
-    assert html.count('aria-current="page"') == 2
+    assert current == ["applications"], current
+    assert html.count('aria-current="page"') == 1
 
 
 def test_a_visitor_who_is_not_signed_in_sees_the_plain_wordmark(client):
@@ -263,7 +260,7 @@ def test_the_pages_draw_and_save_an_order_stored_with_reminders_in_it(client, us
     assert home.status_code == 200
     html = home.content.decode()
     assert 'data-nav="reminders"' not in html
-    assert line_order(html) == [key for key in BEFORE_316 if key != "reminders"]
+    assert line_order(html) == rail_order([key for key in BEFORE_316 if key != "reminders"])
 
     page = client.get(reverse("settings:appearance")).content.decode()
     assert "reminders" not in re.findall(r'name="nav_order" value="([^"]+)"', page)
@@ -316,11 +313,15 @@ def arrange(client, move="", *, order=None, shown=None, **extra):
 
 
 def line_order(html: str) -> list[str]:
-    """The keys the masthead's line draws, in order: the `<a>` children of the nav, not the
-    copies under *More*."""
-    nav = html[html.index('<nav class="nav-main"') :]
-    line = nav[: nav.index("data-nav-more")]
-    return re.findall(r'data-nav="([^"]+)"', line)
+    """The keys the rail draws, in order (#1197)."""
+    nav = html[html.index("data-nav-main") :]
+    return re.findall(r'data-nav="([^"]+)"', nav[: nav.index("</nav>")])
+
+
+def rail_order(order) -> list[str]:
+    """``order`` as the rail draws it: under its two headings, the order kept within each."""
+    items = [navigation.BY_KEY[key] for key in order]
+    return [item.key for group in navigation.grouped(items) for item in group.items]
 
 
 def test_an_arrow_moves_one_item_saves_the_order_and_says_where_it_went(client, user):
@@ -335,10 +336,10 @@ def test_an_arrow_moves_one_item_saves_the_order_and_says_where_it_went(client, 
 
     page = client.get(response.url).content.decode()
     assert "Calendar is now number 5 in the navigation." in page
-    assert line_order(client.get(reverse("core:home")).content.decode())[-2:] == [
-        "calendar",
-        "companies",
-    ]
+    # In the rail, the order within its group: Calendar is still the last of *Work* (#1197).
+    assert line_order(client.get(reverse("core:home")).content.decode()) == rail_order(
+        user.profile.nav_order
+    )
 
 
 def test_an_item_that_reaches_the_end_hands_focus_to_its_row(client, user):
@@ -496,35 +497,79 @@ def test_an_archive_that_lies_about_the_navigation_breaks_no_page(client, user, 
     assert client.get(reverse("settings:appearance")).status_code == 200
 
 
-# ------------------------------------------------------- the masthead's shape (#299)
+# ------------------------------------------------------------- the rail's shape (#1197)
 
 
-def test_the_navigation_is_one_list_with_more_and_the_search(client, user):
-    """One `<nav>`, drawn once: the row on a wide screen and the bar on a phone are the same
-    element, so it has one name and one place in the reading order at every width."""
+def test_the_navigation_is_one_list_under_two_headings(client, user):
+    """One `<nav>`, named *Main*, the items under *Work* and *Library*, each drawn once: no
+    copies under a *More* any more, so the page has one link to each place (#1197)."""
     client.force_login(user)
     html = client.get(reverse("core:home")).content.decode()
-    assert html.count('<nav class="nav-main"') == 1
+    assert html.count("data-nav-main") == 1
     assert html.count('aria-label="Main"') == 1
+    assert "data-nav-more" not in html
 
-    nav = html[html.index('<nav class="nav-main"') : html.index("</nav>")]
-    more = nav[nav.rindex("<div", 0, nav.index("data-nav-more")) :]
-    # More is navigation, so a disclosure of rows and not a menu of actions (#262) -- the
-    # menus' popover, of the navigation kind (#310).
-    assert more.startswith('<div class="dropdown-menu" data-menu data-nav-more>')
-    assert "popovertarget=" in more and "<div popover " in more
-    assert 'role="menu"' not in more and "aria-haspopup" not in more
-    # Every item has a copy under More, and nothing else: the search is the masthead's icon
-    # (#339), not a row here.
-    assert re.findall(r'data-nav="([^"]+)"', more) == list(navigation.DEFAULT_ORDER)
-    assert f'href="{reverse("core:search")}"' not in more
-    assert "data-nav-search" not in more
-    # Nothing the account menu already holds.
+    nav = html[html.index("data-nav-main") : html.index("</nav>")]
+    groups = re.findall(r'role="group" aria-labelledby="rail-group-(\w+)"', nav)
+    assert groups == ["work", "library"]
+    assert 'id="rail-group-work">Work<' in nav and 'id="rail-group-library">Library<' in nav
+    work = nav[nav.index("rail-group-work") : nav.index("rail-group-library")]
+    assert re.findall(r'data-nav="([^"]+)"', work) == [
+        "dashboard",
+        "listings",
+        "applications",
+        "calendar",
+    ]
+    assert line_order(html)[-2:] == ["documents", "companies"]
+    for key in navigation.DEFAULT_ORDER:
+        assert html.count(f'data-nav="{key}"') == 1, key
+    # Nothing the account menu already holds; Settings is at the rail's foot, outside the nav.
     for elsewhere in ("accounts:profile", "settings:index", "account_logout"):
         assert f'href="{reverse(elsewhere)}"' not in nav
 
 
-def test_the_masthead_reaches_the_search_at_every_width(client, user):
+def test_a_person_s_order_is_kept_within_each_group(client, user):
+    order = list(reversed(navigation.DEFAULT_ORDER))
+    Profile.objects.filter(user=user).update(nav_order=order)
+    client.force_login(user)
+    html = client.get(reverse("core:home")).content.decode()
+    assert line_order(html) == [
+        "calendar",
+        "applications",
+        "listings",
+        "dashboard",
+        "companies",
+        "documents",
+    ]
+
+
+def test_a_group_with_nothing_in_it_is_not_drawn(client, user):
+    Profile.objects.filter(user=user).update(hidden_nav_items=["documents", "companies"])
+    client.force_login(user)
+    html = client.get(reverse("core:home")).content.decode()
+    assert "rail-group-work" in html and "rail-group-library" not in html
+
+
+def test_each_item_is_named_by_its_tooltip_and_the_rail_s_foot_holds_settings_and_help(
+    client, user
+):
+    """Folded to its icons the rail shows each name as a tooltip, and the link takes its name
+    from it, so the sentence is never read twice (#1197)."""
+    client.force_login(user)
+    html = client.get(reverse("settings:appearance")).content.decode()
+    link = re.search(r'<a [^>]*data-nav="listings"[^>]*>', html).group(0)
+    assert 'aria-labelledby="rail-tip-listings"' in link
+    tip = re.search(r'<span id="rail-tip-listings"[^>]*>', html).group(0)
+    assert "data-tooltip" in tip and "hidden" in tip
+    assert 'data-tooltip-when="(48rem <= width < 80rem)"' in tip, "only while the rail is folded"
+    settings = re.search(r"<a [^>]*data-rail-settings[^>]*>", html).group(0)
+    assert f'href="{reverse("settings:index")}"' in settings
+    assert 'aria-current="true"' in settings, "lit on every page of Settings"
+    help_link = re.search(r"<a [^>]*data-rail-help[^>]*>", html).group(0)
+    assert 'target="_blank"' in help_link and "external" in help_link
+
+
+def test_the_rail_reaches_the_search_at_every_width(client, user):
     """A box from `lg` up, and below it a link to the search page, which has a box of its own
     and works with scripts off (#299)."""
     client.force_login(user)
@@ -539,6 +584,9 @@ def test_the_masthead_reaches_the_search_at_every_width(client, user):
     assert "aria-expanded" not in link and "role=" not in link
     assert re.search(r'<input[^>]*type="search"[^>]*enterkeyhint="search"', header)
     assert "data-search-close" in header
+    # Where the command bar will stand (#1199): before *New* and the navigation.
+    assert header.index("data-site-search-form") < header.index("data-new-menu")
+    assert header.index("data-new-menu") < header.index("data-nav-main")
 
     search = client.get(reverse("core:search")).content.decode()
     assert re.search(r'<input[^>]*id="search-q"[^>]*data-search-shortcut', search)
@@ -564,20 +612,18 @@ def phone_rules() -> str:
 
 def test_every_item_is_a_link_of_the_bar_in_the_persons_order(client, user):
     """Below `md` the bar holds every item rather than four and *More* (#912): each item is a
-    link that is a child of the `<nav>` itself, in the person's order, so Tab reaches the
-    ones scrolled out of sight. *More* is still in the page, for the row from `md` up."""
+    link of the `<nav>`, in the rail's order, so Tab reaches the ones scrolled out of
+    sight."""
     order = list(reversed(navigation.DEFAULT_ORDER))
     Profile.objects.filter(user=user).update(nav_order=order)
     client.force_login(user)
     html = client.get(reverse("applications:list")).content.decode()
 
-    assert line_order(html) == order
-    nav = html[html.index('<nav class="nav-main"') : html.index("</nav>")]
-    line = nav[: nav.index("data-nav-more")]
-    assert re.search(r'<a [^>]*data-nav="applications" aria-current="page"', line)
-    assert line.count('aria-current="page"') == 1
-    assert 'aria-label="Main"' in nav and "tabindex" not in line
-    assert "data-nav-more" in nav, "More stays, for the masthead's row"
+    assert line_order(html) == rail_order(order)
+    nav = html[html.index("data-nav-main") : html.index("</nav>")]
+    assert re.search(r'<a [^>]*data-nav="applications"[^>]*aria-current="page"', nav)
+    assert nav.count('aria-current="page"') == 1
+    assert "tabindex" not in nav
 
 
 def test_below_md_the_bar_scrolls_on_one_row_and_more_is_not_drawn():
@@ -585,32 +631,31 @@ def test_below_md_the_bar_scrolls_on_one_row_and_more_is_not_drawn():
     row (which #299 chose, and #912 reverses), *More* hidden, and no count of four left
     to hide the rest."""
     rules = phone_rules()
-    bar = re.search(r"\n  \.nav-main \{(.*?)\n  \}", rules, re.S).group(1)
+    bar = re.search(r"\n  \.rail-nav \{(.*?)\n  \}", rules, re.S).group(1)
     assert "position: fixed" in bar
     assert "flex-wrap: nowrap" in bar and "flex-wrap: wrap" not in rules
     assert "overflow-x: auto" in bar and "overflow-y: hidden" in bar
     assert "scroll-padding-inline:" in bar, "what is scrolled to stops clear of the fades"
-    assert re.search(r"\.nav-main > \[data-nav-more\] \{\s*display: none;", rules)
     assert "nth-of-type" not in rules, "nothing below md counts the items any more"
     # The 44 pixels a thumb wants are still the label's floor.
-    assert re.search(r"\.nav-main > a > span \{\s*min-inline-size: 2\.75rem;", rules)
+    assert re.search(r"\.rail-nav a\[data-nav\] > span \{\s*min-inline-size: 2\.75rem;", rules)
 
 
 def test_the_bar_says_it_scrolls_with_a_fade_and_not_by_colour_alone():
     """A fade at each end with more past it, over the items so that the last one in view is
     cut part way through -- shown by the marks `app.js` sets, and never in a tap's way."""
     rules = phone_rules()
-    fades = re.search(r"\.nav-main::before, \.nav-main::after \{(.*?)\n  \}", rules, re.S)
+    fades = re.search(r"\.rail-nav::before, \.rail-nav::after \{(.*?)\n  \}", rules, re.S)
     assert fades, "the fades are the bar's own pseudo-elements"
     fade = fades.group(1)
     assert "position: sticky" in fade and "pointer-events: none" in fade
     assert "opacity: 0%" in fade
     assert re.search(
-        r"\.nav-main\[data-overflow-start\]::before, \.nav-main\[data-overflow-end\]::after"
+        r"\.rail-nav\[data-overflow-start\]::before, \.rail-nav\[data-overflow-end\]::after"
         r" \{\s*opacity: 100%;",
         rules,
     )
-    assert ".nav-main:dir(rtl)::before" in rules, "a right-to-left page fades the other way"
+    assert ".rail-nav:dir(rtl)::before" in rules, "a right-to-left page fades the other way"
 
 
 def test_the_script_marks_the_edges_and_keeps_the_current_and_focused_links_in_view():
@@ -618,7 +663,7 @@ def test_the_script_marks_the_edges_and_keeps_the_current_and_focused_links_in_v
     assert '"data-overflow-start"' in script and '"data-overflow-end"' in script
     assert 'mainNav.addEventListener("scroll", markBarEdges' in script
     assert 'mainNav.addEventListener("focusin"' in script
-    assert ':scope > a[aria-current="page"]' in script
+    assert 'a[data-nav][aria-current="page"]' in script
     # And the bar is still measured for everything that has to clear it.
     assert '"--bottom-bar-height"' in script
 
@@ -627,8 +672,8 @@ def test_the_script_marks_the_edges_and_keeps_the_current_and_focused_links_in_v
 
 
 def current_link(html: str) -> str:
-    """The masthead's link for the page being shown."""
-    found = re.search(r"<a[^>]*nav-link-active[^>]*>", html)
+    """The rail's link for the page being shown."""
+    found = re.search(r'<a[^>]*data-nav="[^"]+"[^>]*aria-current="page"[^>]*>', html)
     assert found, "no current navigation link on the page"
     return found.group(0)
 
@@ -655,7 +700,7 @@ def test_turning_it_off_is_written_onto_the_body(client, user):
     # The row is unchanged: only the stylesheet reads the attribute, and the link keeps
     # every other cue it had.
     link = current_link(html)
-    assert "nav-link-active" in link and 'aria-current="page"' in link
+    assert "rail-link" in link and 'aria-current="page"' in link
 
 
 def test_a_stranger_gets_the_default(client, db):

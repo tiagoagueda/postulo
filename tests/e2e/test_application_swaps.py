@@ -109,6 +109,8 @@ def test_a_page_load_would_have_moved_it(page: Page, live_server, application):
     sign_in(page, live_server.url)
     page.goto(f"{live_server.url}{application.get_absolute_url()}")
     page.locator("#status-card select[name=status]").select_option("interviewing")
+    # Over the page, not the rail at its side, which scrolls on its own (#1197).
+    page.mouse.move(page.viewport_size["width"] / 2, page.viewport_size["height"] / 2)
     page.mouse.wheel(0, 400)
     # `mouse.wheel` does not wait for the scroll; the masthead is marked `data-scrolled` by
     # app.js once `scrollY` is past zero, so that is the page saying it has moved.

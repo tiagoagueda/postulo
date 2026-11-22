@@ -2888,18 +2888,20 @@
     }
   });
 
-  // The header floats (#195), and its height is not a constant: the row wraps on a
-  // narrow screen and in a language with longer labels. So it is measured, once and on
-  // every resize, into a custom property on the root that the stylesheet reads wherever
-  // something has to clear it -- the sticky sidebars, the skip link, scroll-padding for
-  // anchors -- and that the section observer below reads for its line. Set through the
+  // What is at the top of the window, and its height, is not a constant (#195, #1197). On a
+  // phone, and for a visitor, it is the shell's bar, which wraps in a language with longer
+  // words; from `md` up, for somebody signed in, the shell is the rail down the side, and the
+  // top holds nothing but the breadcrumb, when somebody has it. So that height is measured,
+  // once and on every resize, into a custom property on the root that the stylesheet reads
+  // wherever something has to clear it -- the sticky sidebars, the skip link, scroll-padding
+  // for anchors -- and that the section observer below reads for its line. Set through the
   // CSSOM rather than a style attribute, which the content-security policy would drop.
   //
-  // The main navigation is the same kind of problem at the other edge (#299): below `md` it
-  // is a bar fixed to the foot of the window, a line taller wherever a label wraps, and the
-  // page's bottom padding, `scroll-padding-bottom` and the failure alert all have to clear
-  // it. So its height goes into `--bottom-bar-height` the same way, and comes out again
-  // once the window is wide enough for the navigation to be a row in the masthead.
+  // The phone's navigation is the same kind of problem at the other edge (#299): a bar
+  // fixed to the foot of the window, a line taller wherever a label wraps, and the page's
+  // bottom padding, `scroll-padding-bottom` and the failure alert all have to clear it. So
+  // its height goes into `--bottom-bar-height` the same way, and comes out again once the
+  // window is wide enough for the rail.
   //
   // A ResizeObserver as well as the window's resize: a label that wraps, a font that
   // arrives late and a reader's own text-spacing stylesheet all change a height without the
@@ -2907,10 +2909,24 @@
   // so the observer cannot feed itself.
   var siteHeader = document.querySelector("[data-site-header]");
   var mainNav = document.querySelector("[data-nav-main]");
+  var crumbBar = document.querySelector("[data-breadcrumb]");
+
+  // The shell is the bar along the top -- sticky -- rather than the rail, which is fixed.
+  function headerIsBar() {
+    return !!siteHeader && window.getComputedStyle(siteHeader).position !== "fixed";
+  }
+
+  function topElement() {
+    if (headerIsBar()) {
+      return siteHeader;
+    }
+    return crumbBar && drawn(crumbBar) ? crumbBar : null;
+  }
+
   function measureHeader() {
     var root = document.documentElement;
     if (siteHeader) {
-      root.style.setProperty("--header-height", siteHeader.offsetHeight + "px");
+      root.style.setProperty("--header-height", headerHeight() + "px");
     }
     if (mainNav && window.getComputedStyle(mainNav).position === "fixed") {
       root.style.setProperty("--bottom-bar-height", mainNav.offsetHeight + "px");
@@ -2919,138 +2935,8 @@
     }
   }
   function headerHeight() {
-    return siteHeader ? siteHeader.offsetHeight : 0;
-  }
-
-  /* ------------------------------------------------ the row, fitted to its room
-   *
-   * How many items the masthead's row holds is decided in the stylesheet by breakpoint,
-   * for the widest language the reflow walk is taken in, because without a script nothing
-   * can measure what fits (#299). Where this runs it measures instead: the first items in
-   * the person's order that fit beside the wordmark and the tools, and the rest under
-   * *More* -- so English at 1440 gets all six where the count, written for Greek, gave
-   * five, and a language wider than any the count was written for gets fewer rather than
-   * a masthead on two lines.
-   *
-   * It refines and never replaces. Every item is already in the line or under *More*
-   * before this runs, `data-fitted` is what lets its answer stand in for the count, and a
-   * script that fails half way leaves the count as the whole answer. Below `md` it takes
-   * its marks off again: the bar holds every item and scrolls sideways where they do not
-   * fit (#912), so nothing there goes under *More*.
-   *
-   * Three measurements, because *More* has no width while it is hidden, and two widths
-   * while it is not: everything in the line first, then *More* with an item under it so
-   * that it is drawn -- once holding some other item, and once holding the page you are
-   * on, because that is when it is drawn in bolder type (the stylesheet's rule for *More*
-   * over the current page), and bolder is wider: ten pixels in Greek under the text-spacing
-   * override. Measured only the first way, the row was short by those ten pixels wherever
-   * the current page went under *More*, and focusing the search box put the masthead on
-   * two lines (#313). Each count of items is tried against *More* in the weight it would
-   * have at that count. The search box counts at the width it opens to (`focus:w-48`, half
-   * as wide again as it rests), so that clicking into it never pushes the masthead onto a
-   * second line.
-   */
-  function lineItems() {
-    return Array.prototype.filter.call(mainNav.children, function (child) {
-      return child.tagName === "A";
-    });
-  }
-
-  function putUnderMore(key, under) {
-    Array.prototype.forEach.call(
-      mainNav.querySelectorAll('[data-nav="' + key + '"]'),
-      function (copy) {
-        copy.toggleAttribute("data-in-more", under);
-      }
-    );
-  }
-
-  function fitNavigation() {
-    if (!mainNav || !siteHeader) {
-      return;
-    }
-    var items = lineItems();
-    var more = mainNav.querySelector("[data-nav-more]");
-    var row = mainNav.parentElement;
-    var wordmark = row.firstElementChild;
-    var tools = mainNav.nextElementSibling;
-    if (window.getComputedStyle(mainNav).position === "fixed" || !more || !tools) {
-      mainNav.removeAttribute("data-fitted");
-      items.forEach(function (item) {
-        putUnderMore(item.dataset.nav, false);
-      });
-      return;
-    }
-    mainNav.setAttribute("data-fitted", "");
-    items.forEach(function (item) {
-      putUnderMore(item.dataset.nav, false);
-    });
-    var widths = items.map(function (item) {
-      return item.getBoundingClientRect().width;
-    });
-    var current = -1;
-    items.forEach(function (item, index) {
-      if (item.getAttribute("aria-current") === "page") {
-        current = index;
-      }
-    });
-    function moreHolding(index) {
-      putUnderMore(items[index].dataset.nav, true);
-      var width = more.getBoundingClientRect().width;
-      putUnderMore(items[index].dataset.nav, false);
-      return width;
-    }
-    var last = items.length - 1;
-    var other = current === last ? last - 1 : last;
-    var moreBold = current >= 0 ? moreHolding(current) : 0;
-    var morePlain = other >= 0 ? moreHolding(other) : moreBold;
-    // With `count` items in the line, the page you are on is under *More* if it comes
-    // after them.
-    function moreWidth(count) {
-      return current >= count ? moreBold : morePlain;
-    }
-
-    var rowStyle = window.getComputedStyle(row);
-    var navGap = parseFloat(window.getComputedStyle(mainNav).columnGap) || 0;
-    var rowGap = parseFloat(rowStyle.columnGap) || 0;
-    var box = tools.querySelector("[data-search-shortcut]");
-    var opens = box && drawn(box) && document.activeElement !== box ? box.offsetWidth / 2 : 0;
-    var room =
-      row.clientWidth -
-      (parseFloat(rowStyle.paddingInlineStart) || 0) -
-      (parseFloat(rowStyle.paddingInlineEnd) || 0) -
-      wordmark.getBoundingClientRect().width -
-      tools.getBoundingClientRect().width -
-      opens -
-      2 * rowGap;
-
-    function lineWidth(count) {
-      var total = 0;
-      for (var i = 0; i < count; i++) {
-        total += widths[i] + (i ? navGap : 0);
-      }
-      return total;
-    }
-    var fits = items.length;
-    if (lineWidth(fits) > room) {
-      while (fits > 0 && lineWidth(fits) + (fits ? navGap : 0) + moreWidth(fits) > room) {
-        fits -= 1;
-      }
-    }
-    items.forEach(function (item, index) {
-      putUnderMore(item.dataset.nav, index >= fits);
-    });
-  }
-
-  var fitScheduled = false;
-  function scheduleFit() {
-    if (!fitScheduled) {
-      fitScheduled = true;
-      window.requestAnimationFrame(function () {
-        fitScheduled = false;
-        fitNavigation();
-      });
-    }
+    var top = topElement();
+    return top ? top.offsetHeight : 0;
   }
 
   /* ------------------------------------------------ the bar, scrolled
@@ -3069,7 +2955,7 @@
    *   the fades; this scrolls the bar itself, by the least that clears them, and never
    *   the page, because the bar is fixed and scrolling the page would not move it.
    *
-   * Nothing here when the navigation is the masthead's row, which never scrolls.
+   * Nothing here when the navigation is the rail, which never scrolls sideways.
    */
   function barScrolls() {
     return !!mainNav && window.getComputedStyle(mainNav).position === "fixed";
@@ -3087,7 +2973,7 @@
   }
 
   function revealInBar(link) {
-    if (!barScrolls() || !link || link.parentElement !== mainNav) {
+    if (!barScrolls() || !link || !link.matches || !link.matches("a[data-nav]") || !mainNav.contains(link)) {
       return;
     }
     var style = window.getComputedStyle(mainNav);
@@ -3110,7 +2996,7 @@
 
   function revealCurrentInBar() {
     if (mainNav) {
-      revealInBar(mainNav.querySelector(':scope > a[aria-current="page"]'));
+      revealInBar(mainNav.querySelector('a[data-nav][aria-current="page"]'));
     }
   }
 
@@ -3123,11 +3009,9 @@
 
   function measureChrome() {
     measureHeader();
-    scheduleFit();
     markBarEdges();
   }
 
-  fitNavigation();
   measureHeader();
   revealCurrentInBar();
   markBarEdges();
@@ -3140,7 +3024,7 @@
   }
   if (window.ResizeObserver) {
     var chromeWatcher = new window.ResizeObserver(measureChrome);
-    [siteHeader, mainNav].forEach(function (element) {
+    [siteHeader, mainNav, crumbBar].forEach(function (element) {
       if (element) {
         chromeWatcher.observe(element);
       }
@@ -3254,10 +3138,10 @@
       if (searchWide && searchWide.matches) {
         return;
       }
-      // Between `md` and `lg` the masthead still holds the navigation row, and there is no
-      // room to open a table's box in it: the popover bar under the masthead is left to the
-      // browser there, as before (#833).
-      if (searchIcon.tagName !== "A" && searchTablet && searchTablet.matches) {
+      // Between `md` and `lg` the search is an icon in the folded rail (#1197), with no row
+      // to open a box in: the link goes to the search page, and the popover bar of a table's
+      // box is left to the browser, as it was beside the masthead's row (#833).
+      if (searchTablet && searchTablet.matches) {
         return;
       }
       event.preventDefault();
@@ -5642,8 +5526,9 @@
       seen.right = Math.min(seen.right, viewport.offsetLeft + viewport.width);
       seen.bottom = Math.min(seen.bottom, viewport.offsetTop + viewport.height);
     }
-    if (siteHeader) {
-      seen.top = Math.max(seen.top, siteHeader.getBoundingClientRect().bottom);
+    var top = topElement();
+    if (top) {
+      seen.top = Math.max(seen.top, top.getBoundingClientRect().bottom);
     }
     var bar = document.querySelector(".site-search:popover-open");
     if (bar && window.getComputedStyle(bar).position === "fixed") {
@@ -5822,6 +5707,15 @@
       }
       return;
     }
+    // A tooltip shown only while a media query holds (#1197): the rail's names, which are
+    // tooltips only while the rail is folded to its icons, between `md` and `lg`.
+    var when = tip.getAttribute("data-tooltip-when");
+    if (when && !window.matchMedia(when).matches) {
+      if (tipIsOpen(tip)) {
+        tip.hidePopover();
+      }
+      return;
+    }
     if (tip.hasAttribute("data-tooltip-narrow") && window.matchMedia("(min-width: 40rem)").matches) {
       // A tooltip for a control that has lost its words on a phone (#916): from `sm` the
       // words are drawn and the tooltip would only repeat them.
@@ -5936,7 +5830,7 @@
         if (document.querySelector('[aria-describedby~="' + id + '"], [aria-labelledby~="' + id + '"]')) {
           tip.setAttribute("popover", "manual");
           tip.setAttribute("role", "tooltip");
-          if (tip.hasAttribute("data-tooltip-narrow")) {
+          if (tip.hasAttribute("data-tooltip-narrow") || tip.hasAttribute("data-tooltip-when")) {
             // Hidden by the server so that, with scripts off, it is not words in the page.
             tip.removeAttribute("hidden");
           }

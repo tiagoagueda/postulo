@@ -549,6 +549,14 @@ msgstr[0] "%(counter)s skriven identifikator"
 msgstr[1] "%(counter)s skrivena identifikatora"
 msgstr[2] "%(counter)s skrivenih identifikatora"
 
+#: src/postulo/templates/partials/rail_count_words.html
+#, python-format
+msgid "%(counter)s in all"
+msgid_plural "%(counter)s in all"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
 #: src/postulo/templates/widgets/upcoming_interviews.html
 #, python-format
 msgid "%(counter)s interview has passed without an outcome. How did it go?"
@@ -629,6 +637,22 @@ msgid_plural "%(counter)s suggestions available. Use the up and down arrows, the
 msgstr[0] "%(counter)s prijedlog je dostupan. Koristite strelice gore i dolje, zatim Enter za odabir."
 msgstr[1] "%(counter)s prijedloga su dostupna. Koristite strelice gore i dolje, zatim Enter za odabir."
 msgstr[2] "%(counter)s prijedloga je dostupno. Koristite strelice gore i dolje, zatim Enter za odabir."
+
+#: src/postulo/templates/partials/rail_count_words.html
+#, python-format
+msgid "%(counter)s this week"
+msgid_plural "%(counter)s this week"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/postulo/templates/partials/rail_count_words.html
+#, python-format
+msgid "%(counter)s to decide"
+msgid_plural "%(counter)s to decide"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #: src/postulo/templates/server/overview.html
 #, python-format
@@ -4161,10 +4185,10 @@ msgstr "Izgled"
 #: src/postulo/applications/forms.py src/postulo/applications/ical_import.py
 #: src/postulo/plugins/pairing.py
 #: src/postulo/templates/applications/suggestion_list.html
-#: src/postulo/templates/base.html
 #: src/postulo/templates/documents/letter_detail.html
 #: src/postulo/templates/jobs/capture_list.html
 #: src/postulo/templates/jobs/partials/listing_row.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Application"
 msgstr "Prijava"
 
@@ -6047,10 +6071,10 @@ msgstr "Kompanije, oglasi, prijave, hvatanja i dokumenti također nisu u njoj. O
 #: src/postulo/jobs/models.py src/postulo/jobs/tables.py
 #: src/postulo/plugins/pairing.py
 #: src/postulo/templates/applications/report.html
-#: src/postulo/templates/base.html
 #: src/postulo/templates/core/import_csv_map.html
 #: src/postulo/templates/documents/themes/base_report.html
 #: src/postulo/templates/jobs/company_form.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Company"
 msgstr "Kompanija"
 
@@ -6383,8 +6407,8 @@ msgid "Courses it gave"
 msgstr "Kursevi koje je održala"
 
 #: src/postulo/documents/kinds.py src/postulo/documents/models.py
-#: src/postulo/templates/base.html
 #: src/postulo/templates/documents/letter_form.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Cover letter"
 msgstr "Propratno pismo"
 
@@ -6442,7 +6466,8 @@ msgstr "Prilagođeno"
 
 #: src/postulo/documents/forms.py src/postulo/documents/kinds.py
 #: src/postulo/documents/models.py src/postulo/documents/themes.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_form.html
+#: src/postulo/templates/documents/cv_form.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "CV"
 msgstr "CV"
 
@@ -6478,7 +6503,7 @@ msgstr "oštećenje"
 msgid "Dark"
 msgstr "Tamno"
 
-#: src/postulo/core/navigation.py src/postulo/templates/core/dashboard.html
+#: src/postulo/templates/core/dashboard.html
 msgid "Dashboard"
 msgstr "Pregled"
 
@@ -7127,10 +7152,10 @@ msgstr "teme dokumenata"
 #: src/postulo/core/help.py src/postulo/core/navigation.py
 #: src/postulo/documents/apps.py src/postulo/plugins/categories.py
 #: src/postulo/templates/applications/application_detail.html
-#: src/postulo/templates/base.html
 #: src/postulo/templates/cotton/documents_nav.html
 #: src/postulo/templates/documents/application_documents.html
 #: src/postulo/templates/documents/rendered_list.html
+#: src/postulo/templates/partials/new_menu.html
 #: src/postulo/templates/server/defaults.html
 msgid "Documents"
 msgstr "Dokumenti"
@@ -9103,7 +9128,8 @@ msgstr "Zadržano na instaliranoj verziji"
 msgid "Held plugins are left alone. If any one fails, nothing is changed."
 msgstr "Zadržani dodaci ostaju netaknuti. Ako bilo koji ne uspije, ništa se ne mijenja."
 
-#: src/postulo/core/design.py src/postulo/templates/partials/footer_links.html
+#: src/postulo/core/design.py src/postulo/templates/base.html
+#: src/postulo/templates/partials/footer_links.html
 #: src/postulo/templates/server/design.html
 msgid "Help"
 msgstr "Pomoć"
@@ -11090,6 +11116,10 @@ msgstr "Nivo 7"
 msgid "Level 8"
 msgstr "Nivo 8"
 
+#: src/postulo/core/navigation.py
+msgid "Library"
+msgstr ""
+
 #: src/postulo/templates/server/plugins.html
 msgid "Licence"
 msgstr "Licenca"
@@ -11187,7 +11217,8 @@ msgstr "sluša"
 msgid "listing"
 msgstr "oglas"
 
-#: src/postulo/templates/base.html src/postulo/templates/jobs/capture_list.html
+#: src/postulo/templates/jobs/capture_list.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Listing"
 msgstr "Oglas"
 
@@ -11808,7 +11839,6 @@ msgstr "Mjesec, sedmica, dan i raspored četiri su prikaza istih dana. Intervjui
 msgid "mopeds and light quadricycles"
 msgstr "mopedi i laki četverocikli"
 
-#: src/postulo/templates/partials/nav_links.html
 #: src/postulo/templates/server/logs.html
 msgid "More"
 msgstr "Više"
@@ -12112,7 +12142,7 @@ msgstr "Nikada"
 msgid "Never used"
 msgstr "Nikad korišteno"
 
-#: src/postulo/jobs/models.py src/postulo/templates/base.html
+#: src/postulo/jobs/models.py src/postulo/templates/partials/new_menu.html
 msgid "New"
 msgstr "Novo"
 
@@ -16405,7 +16435,7 @@ msgstr "podsjetnik"
 
 #: src/postulo/plugins/pairing.py
 #: src/postulo/templates/applications/reminder_form.html
-#: src/postulo/templates/base.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Reminder"
 msgstr "Podsjetnik"
 
@@ -22139,7 +22169,7 @@ msgstr "u status"
 msgid "Tobacco"
 msgstr "Duhan"
 
-#: src/postulo/applications/agenda.py
+#: src/postulo/applications/agenda.py src/postulo/core/navigation.py
 msgid "Today"
 msgstr "Danas"
 
@@ -22546,9 +22576,9 @@ msgstr "Ažuriranja"
 msgid "Upload a CV photo"
 msgstr "Otpremi fotografiju za CV"
 
-#: src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Upload a file"
 msgstr "Otpremi datoteku"
 
@@ -24148,7 +24178,8 @@ msgstr "Riječi i strelice"
 msgid "words on the calendar's buttons"
 msgstr "riječi na dugmadima kalendara"
 
-#: src/postulo/core/models.py src/postulo/templates/server/design.html
+#: src/postulo/core/models.py src/postulo/core/navigation.py
+#: src/postulo/templates/server/design.html
 #, fuzzy
 msgid "Work"
 msgstr "Posao"

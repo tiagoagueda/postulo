@@ -360,9 +360,7 @@ def test_the_navigation_becomes_a_bar_and_still_works(
     the property did not. At 320 pixels, in every language the walk is taken in, the page
     does not scroll sideways -- the bar may, as a wide table does, which is what the
     criterion allows -- and every destination is reachable, in the bar, by Tab and by a
-    tap. *More* is not drawn. Each item has two copies in the page -- the bar's and the
-    row's *More*'s -- and exactly one of them is ever drawn, so no destination reaches the
-    accessibility tree twice.
+    tap. Each item is drawn once, in the rail's order: under its group (#1197).
     """
     from postulo.accounts.models import Profile
     from postulo.core import navigation
@@ -373,12 +371,11 @@ def test_the_navigation_becomes_a_bar_and_still_works(
     page.goto(f"{base}/")
 
     nav = page.locator("header [data-nav-main]")
-    more = nav.locator("[data-nav-more]")
     position = "el => getComputedStyle(el).position"
 
     page.set_viewport_size({"width": 1280, "height": 900})
     expect(nav.locator('a[data-nav="dashboard"]').first).to_be_visible()
-    assert nav.evaluate(position) != "fixed", "on a wide screen it is the masthead's row"
+    assert nav.evaluate(position) != "fixed", "on a wide screen it is the rail's list"
 
     page.set_viewport_size({"width": NARROW, "height": 800})
     expect(nav).to_be_visible()
@@ -389,23 +386,21 @@ def test_the_navigation_becomes_a_bar_and_still_works(
     result = page.evaluate(SCROLLS_SIDEWAYS)
     assert not result["reached"], f"the page scrolls {result['reached']}px sideways at 320"
 
-    keys = list(navigation.DEFAULT_ORDER)
-    in_bar = [key for key in keys if nav.locator(f':scope > a[data-nav="{key}"]').is_visible()]
+    items = [navigation.BY_KEY[key] for key in navigation.DEFAULT_ORDER]
+    keys = [item.key for group in navigation.grouped(items) for item in group.items]
+    in_bar = [key for key in keys if nav.locator(f'a[data-nav="{key}"]').is_visible()]
     assert in_bar == keys, in_bar
-    expect(more).to_be_hidden()
     for key in keys:
-        copies = nav.locator(f'[data-nav="{key}"]')
-        drawn = [copies.nth(i).is_visible() for i in range(copies.count())]
-        assert drawn.count(True) == 1, f"{key}: {drawn.count(True)} copies drawn"
+        expect(page.locator(f'[data-nav="{key}"]')).to_have_count(1)
 
     # By Tab, every one of them, however far along the bar it is.
-    nav.locator(f':scope > a[data-nav="{keys[0]}"]').focus()
+    nav.locator(f'a[data-nav="{keys[0]}"]').focus()
     for key in keys[1:]:
         page.keyboard.press("Tab")
-        expect(nav.locator(f':scope > a[data-nav="{key}"]')).to_be_focused()
+        expect(nav.locator(f'a[data-nav="{key}"]')).to_be_focused()
     assert not page.evaluate(SCROLLS_SIDEWAYS)["reached"], "the bar scrolled, the page did not"
 
-    nav.locator(':scope > a[data-nav="companies"]').click()
+    nav.locator('a[data-nav="companies"]').click()
     expect(page).to_have_url(f"{base}/jobs/companies/")
 
     page.locator("header [data-search-link]").click()

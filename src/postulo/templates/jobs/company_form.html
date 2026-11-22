@@ -81,14 +81,14 @@
        out and the cap stops each card at 672 pixels, so on a wide screen the pair is two
        columns of today's width, with what is left over at the end.
 
-       `2xl` because it is the first breakpoint at which two columns of 672 pixels fit:
+       `split` because it is the first width at which two columns of 672 pixels fit beside the rail (#1197):
        they need 672 + 24 + 672 inside the page's two 16-pixel gutters, which is a window of
        1400 pixels, and a little more where a scrollbar takes room beside the page. At `xl`,
        1280, each would be 612. Source order is the reading order in both layouts, and a
        flex row follows the direction of the text, so the details sit at the reading edge
        in Arabic too; *Save* comes after both. {% endcomment %}
-    <div class="2xl:flex 2xl:items-start 2xl:gap-6">
-      <div class="card mb-6 max-w-2xl 2xl:flex-1">
+    <div class="split:flex split:items-start split:gap-6">
+      <div class="card mb-6 max-w-2xl split:flex-1">
         <c-field :field="form.name" />
         {% comment %} Employer, or the public employment service this person is registered
            with; and the services Postulo knows by country, so that one is picked rather
@@ -151,7 +151,7 @@
         {% if form.from_career %}<c-field :field="form.from_career" />{% endif %}
       </div>
 
-      <div class="max-w-2xl 2xl:flex-1" data-company-rows>
+      <div class="max-w-2xl split:flex-1" data-company-rows>
       {% comment %} What the company is (#941): a fact about it, shared with everybody who can
          see it. Its hiring is dated entries and is kept below the form. {% endcomment %}
       <fieldset class="card mb-6" data-company-state id="section-status">

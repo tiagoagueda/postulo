@@ -512,7 +512,7 @@ def test_the_navigation_has_one_entry_for_both(client, user):
     for name in ("reminder_create", "reminder_update", "reminder_delete"):
         args = [] if name == "reminder_create" else [reminder.pk]
         page = client.get(reverse(f"applications:{name}", args=args)).content.decode()
-        marked = set(re.findall(r'nav-link-active[^>]*data-nav="([^"]+)"', page))
+        marked = set(re.findall(r'data-nav="([^"]+)"[^>]*aria-current="page"', page))
         assert marked == {"calendar"}, (name, marked)
 
 

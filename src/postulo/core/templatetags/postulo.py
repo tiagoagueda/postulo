@@ -747,6 +747,28 @@ def account_row_current(context, row: str) -> str:
     return ""
 
 
+@register.simple_tag(takes_context=True)
+def rail_count(context, key: str):
+    """The figure the rail draws beside the item ``key`` (#1197), or ``None`` for an item that
+    has none. Read from the context's ``rail_counts``, which asks the cache once a page."""
+    counts = context.get("rail_counts") or {}
+    try:
+        return counts[key]
+    except (KeyError, TypeError):
+        return None
+
+
+@register.simple_tag(takes_context=True)
+def section_current(context, namespace: str) -> str:
+    """`aria-current="true"` on a link to an area, on every page of that area: the rail's
+    *Settings*, which is lit on every section of Settings (#1197). Not ``page``: the page is
+    the section the area's own sidebar marks, and one page is marked once."""
+    match = getattr(context.get("request"), "resolver_match", None)
+    if match is not None and match.namespace == namespace:
+        return mark_safe(' aria-current="true"')
+    return ""
+
+
 @register.filter
 def highlight(text, query: str) -> str:
     """Wrap every occurrence of ``query`` in ``text`` in a <mark>, escaping everything else.

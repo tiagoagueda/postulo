@@ -21,6 +21,8 @@ def open_the_table(page: Page, live_server, applicant):
     from postulo.jobs.models import Company
 
     Company.objects.create(owner=applicant, name="Aperture Science")
+    # Room for a column to grow into: the page a laptop had before the rail took its side.
+    page.set_viewport_size({"width": 1440, "height": 800})
     sign_in(page, live_server.url)
     page.goto(f"{live_server.url}/jobs/companies/")
 

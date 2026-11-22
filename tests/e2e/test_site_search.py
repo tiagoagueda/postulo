@@ -30,7 +30,7 @@ import pytest
 from playwright.sync_api import Browser, Page, expect
 
 from .test_accessibility import axe_source, describe, sign_in, violations_on  # noqa: F401
-from .test_navigation_bar import row_is_one_line, set_language
+from .test_navigation_bar import set_language
 from .test_reflow import SCROLLS_SIDEWAYS
 from .test_text_spacing import ADOPT, TEXT_SPACING
 
@@ -453,36 +453,35 @@ def test_with_scripts_off_a_search_keeps_the_filter_and_the_sort(
 
 
 @pytest.mark.parametrize("path", PAGES)
-def test_the_masthead_is_one_line_under_the_text_spacing_override_with_scripts_off(
+def test_the_box_fits_the_rail_under_the_text_spacing_override_with_scripts_off(
     browser: Browser, live_server, tables, path
 ):
-    """The row's counts are written to hold, with no script to fit it, under the
-    text-spacing override in English at 1280 (`app.css`, the main navigation). The box and
-    its two buttons take no more of the row than the box over everything does when it is
-    open, 192 pixels, which is what those counts allow for -- they took 194, by the margin
-    Basecoat gives an addon, and in the font CI draws in that was the masthead on two
-    lines. With no script the box does not grow on focus either, so focused is the same."""
+    """The box and its two buttons sit at the top of the rail (#1197), as wide as the rail and
+    no wider, at rest and focused, under the text-spacing override in English at 1440, where
+    the rail has its words, with
+    no script; and the margin Basecoat gives an addon stays off, as it did in the masthead."""
     base = live_server.url
     context = browser.new_context(
-        java_script_enabled=False, viewport={"width": 1280, "height": 800}
+        java_script_enabled=False, viewport={"width": 1440, "height": 800}
     )
     page = context.new_page()
     try:
         sign_in(page, base)
         page.goto(f"{base}{path}")
-        group = page.locator(".site-search .input-group").bounding_box()
-        assert group["width"] <= 192, group
         margins = page.locator(".site-search .input-group > button").evaluate_all(
             "all => all.map((b) => getComputedStyle(b).marginInlineEnd)"
         )
         assert margins == ["0px", "0px"], margins
-
+        fits = """() => {
+            const rail = document.querySelector('[data-site-header]').getBoundingClientRect();
+            const group = document.querySelector('.site-search .input-group')
+                .getBoundingClientRect();
+            return group.left >= rail.left - 1 && group.right <= rail.right + 1;
+        }"""
         page.evaluate(ADOPT, TEXT_SPACING)
-        line = row_is_one_line(page)
-        assert line["spread"] <= 2, f"the masthead wraps at rest on {path}: {line}"
+        assert page.evaluate(fits), f"the box spills out of the rail at rest on {path}"
         page.locator("#site-search").focus()
-        line = row_is_one_line(page)
-        assert line["spread"] <= 2, f"the masthead wraps with the box focused on {path}: {line}"
+        assert page.evaluate(fits), f"the box spills out of the rail focused on {path}"
         assert not page.evaluate(SCROLLS_SIDEWAYS)["reached"]
     finally:
         context.close()
@@ -495,7 +494,7 @@ def test_a_placeholder_that_does_not_fit_ends_in_an_ellipsis(page: Page, live_se
     accessible name, whatever is drawn."""
     base = live_server.url
     sign_in(page, base)
-    page.set_viewport_size({"width": 1280, "height": 800})
+    page.set_viewport_size({"width": 1440, "height": 800})
     for path, (_table, label, _before, _after) in PAGES.items():
         page.goto(f"{base}{path}")
         box = page.get_by_role("searchbox", name=label, exact=True)
@@ -571,8 +570,8 @@ def test_on_a_phone_with_scripts_off_the_box_opens_and_narrows(
         context.close()
 
 
-#: Where the focus is, and whether the open panel is over it. The panel is a bar across the
-#: window, so "over it" is any overlap between the two boxes from top to bottom.
+#: Where the focus is, and whether the open panel is over it: any overlap between the two
+#: boxes. The panel is a bar across the page, beside the folded rail from `md` (#1197).
 FOCUS_AND_PANEL = """() => {
   const el = document.activeElement;
   const panel = document.querySelector('[data-site-search]');
@@ -586,7 +585,8 @@ FOCUS_AND_PANEL = """() => {
     top: Math.round(box.top), bottom: Math.round(box.bottom),
     bar: [Math.round(bar.top), Math.round(bar.bottom)],
     open, inside,
-    under: open && !inside && box.bottom > bar.top + 1 && box.top < bar.bottom - 1,
+    under: open && !inside && box.bottom > bar.top + 1 && box.top < bar.bottom - 1
+      && box.right > bar.left + 1 && box.left < bar.right - 1,
   };
 }"""
 
@@ -738,7 +738,7 @@ def test_the_box_passes_axe(live_server, page: Page, axe_source, tables, scheme)
     sign_in(page, base)
     failures = []
     for path in PAGES:
-        page.set_viewport_size({"width": 1280, "height": 800})
+        page.set_viewport_size({"width": 1440, "height": 800})
         page.goto(f"{base}{path}?q=aperture")
         page.locator("#site-search").focus()
         found = violations_on(page, axe_source)

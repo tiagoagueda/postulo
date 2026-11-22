@@ -95,7 +95,7 @@ def test_everything_else_keeps_its_measure(client, user, path):
 
 #: The company form's two parts, each a card with the measure on it (#210).
 #: The details card, and the column beside it of numbers, addresses and identifiers (#329).
-COMPANY_CARDS = re.compile(r'<(?:div|fieldset) class="(?:card mb-6 )?max-w-2xl 2xl:flex-1"')
+COMPANY_CARDS = re.compile(r'<(?:div|fieldset) class="(?:card mb-6 )?max-w-2xl split:flex-1"')
 
 
 def test_the_company_form_takes_the_screen_and_its_cards_keep_the_measure(client, user):
@@ -411,9 +411,9 @@ def test_a_contact_s_details_and_rows_are_two_columns_each_with_the_measure(clie
         inside = a_contact_page(client, contact)
         where = "edit" if contact else "new"
         assert "mx-auto" not in inside, f"{where}: a capped column is centred again"
-        assert '<div class="2xl:flex 2xl:items-start 2xl:gap-6">' in inside, where
-        details = inside.index('<div class="card mb-6 max-w-2xl 2xl:flex-1">')
-        rows = inside.index('<div class="max-w-2xl 2xl:flex-1" data-contact-rows>')
+        assert '<div class="split:flex split:items-start split:gap-6">' in inside, where
+        details = inside.index('<div class="card mb-6 max-w-2xl split:flex-1">')
+        rows = inside.index('<div class="max-w-2xl split:flex-1" data-contact-rows>')
         assert details < inside.index('name="name"') < rows, where
         assert rows < inside.index("data-phone-numbers") < inside.index("data-web-links"), where
         buttons = inside.index('<div class="flex max-w-2xl flex-wrap items-center gap-3">')
@@ -448,7 +448,7 @@ def test_with_every_row_switched_off_a_contact_keeps_its_addresses_beside_it(
     assert "data-phone-numbers" not in inside and "data-web-links" not in inside
     rows = inside[inside.index("data-contact-rows") :]
     assert "data-postal-addresses" in rows
-    assert '<div class="card mb-6 max-w-2xl 2xl:flex-1">' in inside
+    assert '<div class="card mb-6 max-w-2xl split:flex-1">' in inside
 
 
 def test_the_capture_form_sits_beside_what_it_does(client, user):
@@ -459,14 +459,14 @@ def test_the_capture_form_sits_beside_what_it_does(client, user):
     main = MAIN.search(html)
     inside = html[main.end() : html.index("</main>", main.end())]
     assert "mx-auto" not in inside, "a capped column is centred again"
-    row = inside.index('<div class="2xl:flex 2xl:items-start 2xl:gap-6">')
-    form = inside.index('class="max-w-2xl 2xl:flex-1">', row)
+    row = inside.index('<div class="split:flex split:items-start split:gap-6">')
+    form = inside.index('class="max-w-2xl split:flex-1">', row)
     assert inside.index('name="url"') > form
     button = inside.index('type="submit"', form)
     help_ = inside.index("data-capture-help")
     assert button < help_, "the help comes after the form and its button"
     help_tag = inside[inside.rindex("<div", 0, help_) : help_]
-    assert "max-w-2xl" in help_tag and "2xl:flex-1" in help_tag, help_tag
+    assert "max-w-2xl" in help_tag and "split:flex-1" in help_tag, help_tag
     assert not re.search(r"\border-", inside), "something is reordered visually"
 
 

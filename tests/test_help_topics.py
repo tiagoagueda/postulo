@@ -536,7 +536,9 @@ def test_a_page_with_anything_refused_has_no_tooltip_at_all(client, user, refuse
     ).content.decode()
 
     assert said in html, f"{refused} was not refused"
-    assert "data-tooltip" not in html
+    # The page's own; the rail's names are tooltips of the shell's, beside it (#1197).
+    main = html[html.index("<main") : html.index("</main>")]
+    assert "data-tooltip" not in main
     for summary in re.findall(r"<p[^>]*data-help-summary[^>]*>", html):
         assert "data-tooltip" not in summary
     assert "data-tooltip" not in paragraph(html, "name-addressing-help")

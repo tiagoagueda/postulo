@@ -56,6 +56,8 @@ def test_the_mark_takes_the_room_the_png_did_and_no_more(page: Page, live_server
     row as empty items: each took a gap of its own, so the mark sat 8 pixels in, the link
     grew by as much, and under the text-spacing override the masthead went to two lines
     with no script to fit it (#1238)."""
+    # Wide enough for the rail to draw the name beside the mark (#1197).
+    page.set_viewport_size({"width": 1440, "height": 800})
     sign_in(page, live_server.url, "/")
     shown(page)
 
@@ -64,7 +66,8 @@ def test_the_mark_takes_the_room_the_png_did_and_no_more(page: Page, live_server
     name = page.evaluate(
         "() => { const r = document.createRange();"
         " const a = document.querySelector('header [data-wordmark]');"
-        " r.selectNodeContents(a.lastChild); return r.getBoundingClientRect().width; }"
+        " r.selectNodeContents(a.querySelector('.shell-name'));"
+        " return r.getBoundingClientRect().width; }"
     )
     assert round(mark["x"]) == round(link["x"]), "the mark starts the link"
     assert round(link["width"]) == round(28 + 8 + name), (link["width"], name)

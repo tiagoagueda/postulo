@@ -641,7 +641,7 @@ def test_the_three_rules_that_follow_a_select_still_follow_it(page: Page, live_s
 
     cv = CV.objects.get(owner=applicant)
     page.goto(f"{live_server.url}/documents/cvs/{cv.pk}/")
-    page.get_by_role("link", name="Settings", exact=True).click()
+    page.locator("main").get_by_role("link", name="Settings", exact=True).click()
     page.locator("[data-cv-prints] summary").click()
     which = page.locator("select[name=prints_identifiers]")
     ticks = page.locator("[data-shown-if-chosen]")

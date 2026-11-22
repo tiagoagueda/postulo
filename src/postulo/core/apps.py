@@ -58,6 +58,11 @@ class CoreConfig(AppConfig):
         # to, said once so a plugin can add a format (#862).
         transfers.register_the_ones_postulo_has()
 
+        # The rail's figures are kept per person and dropped when what they count changes (#1197).
+        from . import rail
+
+        rail.connect()
+
         # The module the file-format sub-modules belong to: PDF, Word, OpenDocument, iCalendar
         # and vCard, with Europass beside them (#877); and a CV as Europass or JSON Resume (#1100).
         for format_module in (

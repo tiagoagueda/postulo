@@ -25,11 +25,10 @@ profile, and an item in neither is drawn anyway:
   its own place for everybody else. An order that is the default one is stored as nothing
   at all, so a later release that changes the default reaches everybody who never chose.
 
-The order decides more than the sequence. The row holds only so many items (the
-stylesheet says how many at each width), and it holds the *first* ones. The phone's bar
-holds them all and scrolls sideways where they do not fit (#912), so the first ones are
-the ones in view without scrolling: the person who puts *Applications* first is also
-choosing what stays in reach on a phone.
+**Two groups, the order within each** (#1197). The rail down the side of the page draws
+the items under two headings, *Work* and *Library*, and the person's order and hidden items
+are kept inside each: an item never moves to the other group, whatever its place in the
+order, because the group is what it is and the order is how somebody reads it.
 """
 
 from __future__ import annotations
@@ -48,9 +47,11 @@ class NavItem:
     url_name: str
     #: Every URL name that should light this item up, the first being its own.
     match: tuple[str, ...] = ()
-    #: The Lucide icon beside the label in the row, and above it in the phone's bar. The
+    #: The Lucide icon beside the label in the rail, and above it in the phone's bar. The
     #: same one the + menu draws for the same thing, where there is one (#282).
     icon: str = ""
+    #: The rail's group the item is drawn under (#1197): ``work`` or ``library``.
+    group: str = "work"
 
     @property
     def active_names(self) -> tuple[str, ...]:
@@ -61,7 +62,9 @@ class NavItem:
 #: Adding an item here adds a switch and a place to Settings → Appearance without anything
 #: else changing.
 ITEMS: tuple[NavItem, ...] = (
-    NavItem("dashboard", _("Dashboard"), "core:home", icon="layout-dashboard"),
+    # *Today* in the rail (#1197), where it had been *Dashboard*: the page is what needs the
+    # person today, and the key stays, so a stored order and a hidden item read as before.
+    NavItem("dashboard", _("Today"), "core:home", icon="layout-dashboard"),
     NavItem(
         "listings",
         _("Listings"),
@@ -103,6 +106,7 @@ ITEMS: tuple[NavItem, ...] = (
             "documents:rendered_compare",
         ),
         icon="file-text",
+        group="library",
     ),
     NavItem(
         "companies",
@@ -110,6 +114,7 @@ ITEMS: tuple[NavItem, ...] = (
         "jobs:company_list",
         ("jobs:company_detail",),
         icon="building-2",
+        group="library",
     ),
     # *Reminders* was an item of its own until #316. A reminder is seen, made, changed and
     # put off on the calendar now, so its form is the calendar's too; a person's stored
@@ -131,6 +136,10 @@ ITEMS: tuple[NavItem, ...] = (
 )
 
 BY_KEY = {item.key: item for item in ITEMS}
+
+#: The rail's two groups, in the order it draws them (#1197): the work of a search, and what
+#: it draws on.
+GROUPS: tuple[tuple[str, str], ...] = (("work", _("Work")), ("library", _("Library")))
 
 #: The pages of the career record, every one a page of the account menu's *Your career*
 #: row rather than of Documents (#676). `tests/test_navigation.py` walks `resume/urls.py`,
@@ -226,6 +235,25 @@ def visible_items(profile) -> list[NavItem]:
     """What the navigation draws for this person, in their order."""
     hidden = hidden_keys(profile)
     return [BY_KEY[key] for key in order_of(profile) if key not in hidden]
+
+
+@dataclass(frozen=True)
+class Group:
+    """One of the rail's headings and the person's items under it, in their order."""
+
+    key: str
+    label: str
+    items: tuple[NavItem, ...]
+
+
+def grouped(items) -> list[Group]:
+    """``items`` under the rail's headings (#1197), each in the order it came in; a group
+    with nothing left in it is not drawn at all, rather than drawn as a heading over nothing."""
+    groups = [
+        Group(key, label, tuple(item for item in items if item.group == key))
+        for key, label in GROUPS
+    ]
+    return [group for group in groups if group.items]
 
 
 def dashboard_hidden(profile) -> bool:

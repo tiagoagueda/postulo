@@ -22,7 +22,9 @@ def company(user):
 
 
 def header(html: str) -> str:
-    return html[html.index("data-site-header") : html.index("</header>")]
+    """The breadcrumb's bar: after the shell and before the page (#1197)."""
+    start = html.index("</header>")
+    return html[start : html.index("<main", start)]
 
 
 def test_it_is_off_by_default_and_draws_nothing(client, user, company):
@@ -33,7 +35,7 @@ def test_it_is_off_by_default_and_draws_nothing(client, user, company):
     assert "data-breadcrumb" not in html
 
 
-def test_switched_on_it_is_inside_the_header_so_it_sticks_with_it(client, user, company):
+def test_switched_on_it_is_a_bar_stuck_to_the_top_beside_the_rail(client, user, company):
     user.profile.show_breadcrumb = True
     user.profile.save()
     client.force_login(user)
@@ -47,7 +49,7 @@ def test_switched_on_it_is_inside_the_header_so_it_sticks_with_it(client, user, 
     assert 'aria-current="page"' in items[-1] and "Aperture" in items[-1]
     assert 'aria-hidden="true"' in bar, "separators are for the eye, not for a screen reader"
     assert "hidden" in re.search(r'<div class="([^"]*)" data-breadcrumb', bar)[1].split()
-    assert "md:block" in bar, "not drawn below md, so the sticky header does not grow"
+    assert "md:block" in bar, "not drawn below md, so the phone's bar does not grow"
 
 
 def test_the_pages_that_fill_it(client, user, company):

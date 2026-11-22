@@ -1,0 +1,3 @@
+{% load i18n %}{% comment %} What an item's figure means, in words, for its name (#1197): the rail
+   draws the bare number, and a number on its own says nothing to somebody who cannot see
+   which item it is beside. {% endcomment %}{% if key == "listings" %}{% blocktranslate trimmed count counter=figure %}{{ counter }} to decide{% plural %}{{ counter }} to decide{% endblocktranslate %}{% elif key == "calendar" %}{% blocktranslate trimmed count counter=figure %}{{ counter }} this week{% plural %}{{ counter }} this week{% endblocktranslate %}{% else %}{% blocktranslate trimmed count counter=figure %}{{ counter }} in all{% plural %}{{ counter }} in all{% endblocktranslate %}{% endif %}

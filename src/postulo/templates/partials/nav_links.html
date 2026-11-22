@@ -1,53 +1,41 @@
 {% load i18n postulo %}
-{% comment %} The main navigation (#299): one list, in the person's own order, drawn once, and
-   two shapes for it that the stylesheet chooses between by width -- `.nav-main` in
-   `assets/css/app.css` says how.
+{% comment %} The main navigation, in the rail (#1197): the person's items, in their own order
+   (#299), under the rail's two headings -- *Work* and *Library* -- with each item's figure
+   beside it where it has one. The order is kept within each group and an item never changes
+   group (`core.navigation.grouped`); a group with nothing left in it is not drawn.
 
-   From `md` up it is the row in the masthead, an icon beside each label. It never wraps:
-   the first items in the person's order are in the row and the rest are under *More*, and
-   how many the row holds grows with the width. Without a script nothing can measure what
-   fits, so the count is decided by breakpoint, for the widest of the languages the reflow
-   walk is taken in; a script may refine it by measuring, never replace it.
+   `aria-current="page"` on the section somebody is in (#274), and the ground, the weight and
+   the underline besides it: the ground alone says it at a contrast nobody should have to rely
+   on, and says nothing to somebody using a screen reader. The underline is the preference it
+   always was (#289).
 
-   Below `md` the same element is a bar fixed to the foot of the window: every item, and
-   no *More* (#912). Where the items do not fit side by side the bar scrolls sideways
-   rather than grow a second row -- which reverses #299's rule that it never scrolled --
-   with a fade at each end that has more past it, and `app.js` keeps the page you are on
-   and any link reached by Tab in view. Every item is a link, so Tab reaches the ones
-   scrolled out of sight. The search is the masthead's icon (#339). Nothing the account
-   menu holds. The bar is still this `<nav>`, so it keeps the name *Main* and its place in the
-   reading order, after the wordmark and before the search -- the order a keyboard or a
-   screen reader meets it in is the same at every width, and only where it is drawn
-   changes.
+   **The figures** (`core.rail`): how many listings wait for a decision, how many applications
+   and companies there are, and what the calendar holds for the rest of the week. Drawn in
+   mono and hidden from a screen reader as a bare number; each item's name says it in words
+   instead -- *Listings, 12 to decide* -- through the name the link takes from its tooltip.
 
-   *More* is a disclosure that is navigation, so `<c-dropdown-menu kind="navigation">`: a
-   popover whose rows are `menu-item` and deliberately not `role="menu"` -- the account
-   menu's reasoning, in `base.html` (#310). It holds every item once more, and the
-   stylesheet shows only the ones the line does not, at whatever width it is, and is not
-   drawn at all when that is nothing -- nor anywhere below `md`. Only one
-   copy of an item is ever in the layout, so the duplicate never reaches the accessibility
-   tree.
+   **Folded to icons** from `md` to `xl`, the words are visually hidden rather than removed,
+   so each link keeps its name, and that name is shown as a tooltip beside it on hover and
+   on focus (`data-tooltip-when`: from `xl` the words are drawn and the tooltip would only
+   repeat them, and on a phone the bar draws them under the icons). The link is named *by* the tooltip (`aria-labelledby`), so the
+   sentence is never read twice as name and description; with scripts off it stays hidden
+   and still names the link.
 
-   `aria-current="page"` on the section somebody is in (#274), and the tint, the weight and
-   the underline besides it: the tint alone said it at 1.1:1, and to nobody using a screen
-   reader. {% endcomment %}
-<nav class="nav-main" aria-label="{% translate 'Main' %}" data-nav-main>
-  {% for item in nav_items %}
-    {% nav_active_names item.active_names as css %}
-    <a href="{% url item.url_name %}" class="{{ css }}"
-       data-nav="{{ item.key }}"{% if css == 'nav-link-active' %} aria-current="page"{% endif %}>
-      {% icon item.icon %}<span>{{ item.label }}</span>
-    </a>
+   Below `md` the same list is the bar fixed to the foot of the window, every item and no
+   headings, scrolling sideways where they do not fit (#912). {% endcomment %}
+<nav class="rail-nav" aria-label="{% translate 'Main' %}" data-nav-main>
+  {% for group in nav_groups %}
+    <div class="rail-group" role="group" aria-labelledby="rail-group-{{ group.key }}">
+      <span class="rail-heading" id="rail-group-{{ group.key }}">{{ group.label }}</span>
+      {% for item in group.items %}
+        {% nav_active_names item.active_names as css %}
+        {% rail_count item.key as figure %}
+        <a href="{% url item.url_name %}" class="rail-link" data-nav="{{ item.key }}"
+           aria-labelledby="rail-tip-{{ item.key }}"{% if css == 'nav-link-active' %} aria-current="page"{% endif %}>
+          {% icon item.icon %}<span class="rail-label">{{ item.label }}</span>{% if figure is not None %}<span class="rail-count figures" aria-hidden="true" data-rail-count>{{ figure }}</span>{% endif %}
+        </a>
+        <span id="rail-tip-{{ item.key }}" data-tooltip data-tooltip-place="end" data-tooltip-when="(48rem <= width < 80rem)" hidden>{{ item.label }}{% if figure is not None %}<span class="sr-only">, {% include "partials/rail_count_words.html" with key=item.key figure=figure %}</span>{% endif %}</span>
+      {% endfor %}
+    </div>
   {% endfor %}
-  <c-dropdown-menu kind="navigation" label="{% translate 'More' %}" trigger_class="nav-link"
-                   trigger_variant="" trigger_size="" data-nav-more>
-    <c-slot name="trigger">{% icon "ellipsis" %}<span>{% translate "More" %}</span></c-slot>
-    {% for item in nav_items %}
-      {% nav_active_names item.active_names as css %}
-      <a href="{% url item.url_name %}" class="menu-item"
-         data-nav="{{ item.key }}"{% if css == 'nav-link-active' %} aria-current="page"{% endif %}>
-        {% icon item.icon %}{{ item.label }}
-      </a>
-    {% endfor %}
-  </c-dropdown-menu>
 </nav>

@@ -1,6 +1,6 @@
-"""The header: a + menu and an avatar-only account menu on the right. The name used to
-be in the account trigger and is a row of that menu since #282, and the theme switch
-is a row of that menu since #197."""
+"""The shell: a + menu and the account menu. The name used to be in the account trigger and
+is a row of that menu since #282 (and beside the avatar again in the rail, #1197), and the
+theme switch is a row of that menu since #197."""
 
 import re
 
@@ -34,13 +34,13 @@ def test_the_right_side_holds_the_plus_menu_and_the_account_menu(client, user):
     assert "Sign out" in header
     assert "data-theme-switch" in header
 
-    # The profile button is the avatar and nothing else (#282): the name is a row of
-    # the menu now, and the trigger's aria-label is the control's only name -- so the
-    # name is in the label and in nothing the trigger draws.
+    # The profile button is the avatar, and the name beside it where the rail has words
+    # (#1197): the trigger's aria-label is the control's name, so the name it draws is
+    # hidden from a screen reader rather than read twice.
     start = header.index('aria-label="Account menu, applicant"')
     trigger = header[start : header.index("</button>", start)]
     visible = trigger[trigger.index(">") + 1 :]
-    assert user.display_name not in visible
+    assert f'aria-hidden="true">{user.display_name}</span>' in visible
     panel = header[header.index("</button>", start) : header.index("Your details")]
     assert user.display_name in panel, "and it is in the menu, where it says who you are"
     assert user.email in panel
@@ -64,14 +64,15 @@ def test_the_right_side_holds_the_plus_menu_and_the_account_menu(client, user):
 
 
 def test_the_header_floats_and_everything_that_has_to_clear_it_reads_one_height(client, user):
-    """`sticky top-0` on the header, and the offsets that follow it all read the height the
-    script measures, with the same fallback where it does not run (#195)."""
+    """The shell is a bar stuck to the top on a phone and a rail fixed to the side from `md`
+    (#1197), and the offsets that follow it all read the height the script measures, with
+    the same fallback where it does not run (#195)."""
     from pathlib import Path
 
     client.force_login(user)
     html = client.get(reverse("core:home")).content.decode()
     header = html.split("<header", 1)[1].split(">", 1)[0]
-    assert "sticky" in header and "top-0" in header and "data-site-header" in header
+    assert 'class="shell"' in header and "data-rail" in header and "data-site-header" in header
 
     profile = client.get(reverse("accounts:profile")).content.decode()
     assert "lg:top-[calc(var(--header-height,3.5rem)+1rem)]" in profile, "the sidebar clears it"
@@ -80,6 +81,12 @@ def test_the_header_floats_and_everything_that_has_to_clear_it_reads_one_height(
     static = root / "src" / "postulo" / "static"
     stylesheet = (static / "css" / "app.css").read_text(encoding="utf-8")
     assert "scroll-padding-top" in stylesheet and "--header-height" in stylesheet
+    shell = stylesheet[stylesheet.index(".shell {") :]
+    assert "position: sticky" in shell[: shell.index("}")]
+    # From `md` the rail is fixed to the side, the page is padded clear of it by one width,
+    # and nothing is at the top to clear.
+    assert "padding-inline-start: var(--rail-width)" in stylesheet
+    assert "--rail-width: 15rem" in stylesheet
     script = (root / "assets" / "js" / "app.js").read_text(encoding="utf-8")
     assert '"--header-height"' in script
 
@@ -95,11 +102,11 @@ def test_the_bar_is_cleared_by_everything_that_has_to_clear_it():
     root = Path(__file__).resolve().parents[1]
     static = root / "src" / "postulo" / "static"
     compiled = (static / "css" / "app.css").read_text(encoding="utf-8")
-    start = compiled.index("@media (width < 48rem) {\n  .nav-main {")
+    start = compiled.index("@media (width < 48rem) {\n  .rail-nav {")
     bar = compiled[start : compiled.index("\n}\n", start)]
     assert "position: fixed" in bar and "bottom: 0px" in bar
     fallback = "var(--bottom-bar-height, 4.5rem)"
-    assert re.search(r"body:has\(\.nav-main\) \{\s*padding-bottom: " + re.escape(fallback), bar)
+    assert re.search(r"body:has\(\.rail-nav\) \{\s*padding-bottom: " + re.escape(fallback), bar)
     assert "scroll-padding-bottom: calc(" + fallback + " + 1rem)" in bar
     assert re.search(r"\.page-alert \{\s*bottom: calc\(" + re.escape(fallback), bar)
 

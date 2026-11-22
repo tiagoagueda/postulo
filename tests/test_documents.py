@@ -1307,7 +1307,7 @@ def test_the_page_of_a_letter_or_a_file_has_documents_lit(client, user, letter):
         reverse("documents:upload_update", args=[upload.pk]),
     ):
         html = client.get(address).content.decode()
-        lit = re.search(r'<a href="/documents/cvs/"[^>]*class="[^"]*nav-link-active', html)
+        lit = re.search(r'<a href="/documents/cvs/"[^>]*aria-current="page"', html)
         assert lit, f"{address}: no Documents item is lit"
 
 

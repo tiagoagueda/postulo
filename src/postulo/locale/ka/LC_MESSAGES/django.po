@@ -486,6 +486,13 @@ msgid_plural "%(counter)s identifiers hidden"
 msgstr[0] "%(counter)s იდენტიფიკატორი დამალულია"
 msgstr[1] "%(counter)s იდენტიფიკატორი დამალულია"
 
+#: src/postulo/templates/partials/rail_count_words.html
+#, python-format
+msgid "%(counter)s in all"
+msgid_plural "%(counter)s in all"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/postulo/templates/widgets/upcoming_interviews.html
 #, python-format
 msgid "%(counter)s interview has passed without an outcome. How did it go?"
@@ -556,6 +563,20 @@ msgid "%(counter)s suggestion available. Use the up and down arrows, then Enter,
 msgid_plural "%(counter)s suggestions available. Use the up and down arrows, then Enter, to choose."
 msgstr[0] "ხელმისაწვდომია %(counter)s შემოთავაზება. არჩევისთვის გამოიყენეთ ზევით და ქვევით ისრები, შემდეგ Enter."
 msgstr[1] "ხელმისაწვდომია %(counter)s შემოთავაზება. არჩევისთვის გამოიყენეთ ზევით და ქვევით ისრები, შემდეგ Enter."
+
+#: src/postulo/templates/partials/rail_count_words.html
+#, python-format
+msgid "%(counter)s this week"
+msgid_plural "%(counter)s this week"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/postulo/templates/partials/rail_count_words.html
+#, python-format
+msgid "%(counter)s to decide"
+msgid_plural "%(counter)s to decide"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/postulo/templates/server/overview.html
 #, python-format
@@ -4035,10 +4056,10 @@ msgstr "იერსახე"
 #: src/postulo/applications/forms.py src/postulo/applications/ical_import.py
 #: src/postulo/plugins/pairing.py
 #: src/postulo/templates/applications/suggestion_list.html
-#: src/postulo/templates/base.html
 #: src/postulo/templates/documents/letter_detail.html
 #: src/postulo/templates/jobs/capture_list.html
 #: src/postulo/templates/jobs/partials/listing_row.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Application"
 msgstr "განაცხადი"
 
@@ -5912,10 +5933,10 @@ msgstr "კომპანიები, ვაკანსიები, გა�
 #: src/postulo/jobs/models.py src/postulo/jobs/tables.py
 #: src/postulo/plugins/pairing.py
 #: src/postulo/templates/applications/report.html
-#: src/postulo/templates/base.html
 #: src/postulo/templates/core/import_csv_map.html
 #: src/postulo/templates/documents/themes/base_report.html
 #: src/postulo/templates/jobs/company_form.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Company"
 msgstr "კომპანია"
 
@@ -6249,8 +6270,8 @@ msgid "Courses it gave"
 msgstr "მის მიერ ჩატარებული კურსები"
 
 #: src/postulo/documents/kinds.py src/postulo/documents/models.py
-#: src/postulo/templates/base.html
 #: src/postulo/templates/documents/letter_form.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Cover letter"
 msgstr "სამოტივაციო წერილი"
 
@@ -6308,7 +6329,8 @@ msgstr "მორგებული"
 
 #: src/postulo/documents/forms.py src/postulo/documents/kinds.py
 #: src/postulo/documents/models.py src/postulo/documents/themes.py
-#: src/postulo/templates/base.html src/postulo/templates/documents/cv_form.html
+#: src/postulo/templates/documents/cv_form.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "CV"
 msgstr "CV"
 
@@ -6343,7 +6365,7 @@ msgstr "დაზიანება"
 msgid "Dark"
 msgstr "მუქი"
 
-#: src/postulo/core/navigation.py src/postulo/templates/core/dashboard.html
+#: src/postulo/templates/core/dashboard.html
 msgid "Dashboard"
 msgstr "მიმოხილვა"
 
@@ -6994,10 +7016,10 @@ msgstr "დოკუმენტის თემები"
 #: src/postulo/core/help.py src/postulo/core/navigation.py
 #: src/postulo/documents/apps.py src/postulo/plugins/categories.py
 #: src/postulo/templates/applications/application_detail.html
-#: src/postulo/templates/base.html
 #: src/postulo/templates/cotton/documents_nav.html
 #: src/postulo/templates/documents/application_documents.html
 #: src/postulo/templates/documents/rendered_list.html
+#: src/postulo/templates/partials/new_menu.html
 #: src/postulo/templates/server/defaults.html
 msgid "Documents"
 msgstr "დოკუმენტები"
@@ -8979,7 +9001,8 @@ msgstr "შეჩერებულია დაყენებულ ვერ�
 msgid "Held plugins are left alone. If any one fails, nothing is changed."
 msgstr "შეჩერებულ მოდულებს არ ეხება. თუ რომელიმე ვერ განახლდა, არაფერი შეიცვლება."
 
-#: src/postulo/core/design.py src/postulo/templates/partials/footer_links.html
+#: src/postulo/core/design.py src/postulo/templates/base.html
+#: src/postulo/templates/partials/footer_links.html
 #: src/postulo/templates/server/design.html
 msgid "Help"
 msgstr "დახმარება"
@@ -10964,6 +10987,10 @@ msgstr "დონე 7"
 msgid "Level 8"
 msgstr "დონე 8"
 
+#: src/postulo/core/navigation.py
+msgid "Library"
+msgstr ""
+
 #: src/postulo/templates/server/plugins.html
 msgid "Licence"
 msgstr "ლიცენზია"
@@ -11061,7 +11088,8 @@ msgstr "უსმენს"
 msgid "listing"
 msgstr "ვაკანსია"
 
-#: src/postulo/templates/base.html src/postulo/templates/jobs/capture_list.html
+#: src/postulo/templates/jobs/capture_list.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Listing"
 msgstr "ვაკანსია"
 
@@ -11687,7 +11715,6 @@ msgstr "თვე, კვირა, დღე და განრიგი ე�
 msgid "mopeds and light quadricycles"
 msgstr "მოპედები და მსუბუქი კვადრიციკლები"
 
-#: src/postulo/templates/partials/nav_links.html
 #: src/postulo/templates/server/logs.html
 msgid "More"
 msgstr "მეტი"
@@ -11987,7 +12014,7 @@ msgstr "არასოდეს"
 msgid "Never used"
 msgstr "არასოდეს გამოყენებულა"
 
-#: src/postulo/jobs/models.py src/postulo/templates/base.html
+#: src/postulo/jobs/models.py src/postulo/templates/partials/new_menu.html
 msgid "New"
 msgstr "ახალი"
 
@@ -16254,7 +16281,7 @@ msgstr "შეხსენება"
 
 #: src/postulo/plugins/pairing.py
 #: src/postulo/templates/applications/reminder_form.html
-#: src/postulo/templates/base.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Reminder"
 msgstr "შეხსენება"
 
@@ -21954,7 +21981,7 @@ msgstr "სტატუსზე"
 msgid "Tobacco"
 msgstr "თამბაქო"
 
-#: src/postulo/applications/agenda.py
+#: src/postulo/applications/agenda.py src/postulo/core/navigation.py
 msgid "Today"
 msgstr "დღეს"
 
@@ -22360,9 +22387,9 @@ msgstr "განახლებები"
 msgid "Upload a CV photo"
 msgstr "CV-ის ფოტოს ატვირთვა"
 
-#: src/postulo/templates/base.html
 #: src/postulo/templates/documents/upload_form.html
 #: src/postulo/templates/documents/upload_list.html
+#: src/postulo/templates/partials/new_menu.html
 msgid "Upload a file"
 msgstr "ფაილის ატვირთვა"
 
@@ -23951,7 +23978,8 @@ msgstr "სიტყვები და ისრები"
 msgid "words on the calendar's buttons"
 msgstr "სიტყვები კალენდრის ღილაკებზე"
 
-#: src/postulo/core/models.py src/postulo/templates/server/design.html
+#: src/postulo/core/models.py src/postulo/core/navigation.py
+#: src/postulo/templates/server/design.html
 msgid "Work"
 msgstr "სამსახური"
 

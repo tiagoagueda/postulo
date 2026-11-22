@@ -86,9 +86,10 @@ def ui(request: HttpRequest) -> dict:
         # "system" means stamp nothing and let the operating system preference apply.
         if choice in {"light", "dark"}:
             theme = choice
-    from . import mark, site
+    from . import mark, rail, site
 
     name = site.instance_name()
+    items = navigation.visible_items(profile)
     return {
         "ui_theme": theme,
         # As Postulo writes it, over Django's answer of the same name, which is in lower
@@ -123,7 +124,11 @@ def ui(request: HttpRequest) -> dict:
         # The files the tab and the header draw the mark from: the pride mark in June, in this
         # person's time zone, and the moving one for somebody who asked for it (#1238).
         "brand_mark": mark.files(moving=moving_mark),
-        "nav_items": navigation.visible_items(profile),
+        "nav_items": items,
+        # The same items under the rail's two headings (#1197), and the figures beside them:
+        # one cached lookup, made only if the page draws the rail (`core.rail`).
+        "nav_groups": navigation.grouped(items),
+        "rail_counts": SimpleLazyObject(lambda: rail.counts(user)) if signed_in else {},
         "dashboard_hidden": navigation.dashboard_hidden(profile),
         # Sign-up is also open on an instance with no account at all, which is asked of the
         # database, and was on every page. Somebody signed in is an account, so for them

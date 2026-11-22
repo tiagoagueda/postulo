@@ -113,8 +113,14 @@ BY_THE_RULE = """() => {
     || n.tagName + ':' + (n.textContent || '').trim().slice(0, 30);
   const root = document.documentElement;
   const seen = {left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight};
+  // The shell's bar along the top on a phone; beside the rail, the breadcrumb if drawn (#1197).
   const header = document.querySelector('[data-site-header]');
-  if (header) seen.top = Math.max(seen.top, r(header).bottom);
+  const crumb = document.querySelector('[data-breadcrumb]');
+  if (header && getComputedStyle(header).position !== 'fixed') {
+    seen.top = Math.max(seen.top, r(header).bottom);
+  } else if (crumb && crumb.getClientRects().length) {
+    seen.top = Math.max(seen.top, r(crumb).bottom);
+  }
   const nav = document.querySelector('[data-nav-main]');
   if (nav && getComputedStyle(nav).position === 'fixed') {
     seen.bottom = Math.min(seen.bottom, r(nav).top);

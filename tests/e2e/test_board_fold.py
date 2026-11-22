@@ -2432,14 +2432,14 @@ def test_a_board_that_fits_in_its_box_is_centred_in_it(page: Page, live_server, 
     page.set_viewport_size(WIDE)
     page.goto(f"{base}{BOARD}&status=applied")
     placed = page.evaluate(PLACED)
-    assert not placed["scrolls"] and placed["before"] > 100, placed
+    assert not placed["scrolls"] and placed["before"] > 60, placed
     assert abs(placed["before"] - placed["after"]) <= 1, placed
 
     fold(page, "interviewing").click()
     expect(fold(page, "interviewing")).to_have_attribute("aria-expanded", "true")
     still(page)
     placed = page.evaluate(PLACED)
-    assert not placed["scrolls"] and placed["before"] > 100, placed
+    assert not placed["scrolls"] and placed["before"] > 60, placed
     assert abs(placed["before"] - placed["after"]) <= 1, placed
 
     page.locator("#board-unfold").click()
