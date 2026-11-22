@@ -334,7 +334,7 @@ def test_the_leave_question_reflows_at_320_pixels(live_server, page: Page, appli
     page.set_viewport_size({"width": NARROW, "height": 800})
     page.goto(f"{live_server.url}/documents/letters/{letter.pk}/edit/")
     page.locator("textarea[name=body]").fill("Typed.")
-    page.locator("a[href='/applications/']:visible").first.focus()
+    page.locator('[data-phone-bar] > a[data-nav="listings"]').focus()
     page.keyboard.press("Enter")
     expect(page.locator("#leave-dialog > *")).to_be_visible()
 
@@ -352,15 +352,16 @@ def test_the_navigation_becomes_a_bar_and_still_works(
     language,
 ):
     """Below 768 pixels the main navigation is a bar fixed to the foot of the window, and it
-    has to work as one (#299, #912).
+    has to work as one (#299, #912, #1198).
 
     Every link does not fit a phone, which is why this test exists at all: until #299 they
-    were stacked behind a *Menu* disclosure (#113), then the bar held four and *More*, and
-    since #912 it holds them all and scrolls sideways in its own box. The answer changed and
-    the property did not. At 320 pixels, in every language the walk is taken in, the page
-    does not scroll sideways -- the bar may, as a wide table does, which is what the
-    criterion allows -- and every destination is reachable, in the bar, by Tab and by a
-    tap. Each item is drawn once, in the rail's order: under its group (#1197).
+    were stacked behind a *Menu* disclosure (#113), then the bar held four and *More*, from
+    #912 it held them all and scrolled sideways in its own box, and since #1198 it is five
+    slots -- two items, *New*, one, *More* -- with the rest under *More*. The answer changed
+    and the property did not. At 320 pixels, in every language the walk is taken in, the
+    page does not scroll sideways, and every destination is reachable, by Tab and by a tap,
+    in the bar or under its *More*. The rail's list is not drawn there, so no destination
+    is reached twice.
     """
     from postulo.accounts.models import Profile
     from postulo.core import navigation
@@ -370,37 +371,43 @@ def test_the_navigation_becomes_a_bar_and_still_works(
     Profile.objects.filter(user=furnished["applicant"]).update(language=language)
     page.goto(f"{base}/")
 
-    nav = page.locator("header [data-nav-main]")
-    position = "el => getComputedStyle(el).position"
+    rail = page.locator("[data-nav-main]")
+    nav = page.locator("[data-phone-bar]")
 
     page.set_viewport_size({"width": 1280, "height": 900})
-    expect(nav.locator('a[data-nav="dashboard"]').first).to_be_visible()
-    assert nav.evaluate(position) != "fixed", "on a wide screen it is the rail's list"
+    expect(rail.locator('a[data-nav="dashboard"]')).to_be_visible()
+    expect(nav).to_be_hidden()
 
     page.set_viewport_size({"width": NARROW, "height": 800})
     expect(nav).to_be_visible()
-    assert nav.evaluate(position) == "fixed"
+    expect(rail).to_be_hidden()
+    assert nav.evaluate("el => getComputedStyle(el).position") == "fixed"
     box = nav.bounding_box()
     assert abs(box["y"] + box["height"] - 800) <= 1, "the bar sits on the foot of the window"
 
     result = page.evaluate(SCROLLS_SIDEWAYS)
     assert not result["reached"], f"the page scrolls {result['reached']}px sideways at 320"
 
-    items = [navigation.BY_KEY[key] for key in navigation.DEFAULT_ORDER]
-    keys = [item.key for group in navigation.grouped(items) for item in group.items]
-    in_bar = [key for key in keys if nav.locator(f'a[data-nav="{key}"]').is_visible()]
-    assert in_bar == keys, in_bar
-    for key in keys:
-        expect(page.locator(f'[data-nav="{key}"]')).to_have_count(1)
+    bar = navigation.bar(navigation.visible_items(None))
+    in_bar = [*bar.start, bar.end]
+    for item in in_bar:
+        expect(nav.locator(f':scope > a[data-nav="{item.key}"]')).to_be_visible()
 
-    # By Tab, every one of them, however far along the bar it is.
-    nav.locator(f'a[data-nav="{keys[0]}"]').focus()
-    for key in keys[1:]:
+    # By Tab, the slots in the order they are drawn: two items, New, one, More.
+    links = nav.locator(
+        ":scope > a, :scope > [data-new-menu] > button, :scope > [data-bar-more] > button"
+    )
+    links.first.focus()
+    for index in range(1, 5):
         page.keyboard.press("Tab")
-        expect(nav.locator(f'a[data-nav="{key}"]')).to_be_focused()
-    assert not page.evaluate(SCROLLS_SIDEWAYS)["reached"], "the bar scrolled, the page did not"
+        expect(links.nth(index)).to_be_focused()
+    assert not page.evaluate(SCROLLS_SIDEWAYS)["reached"]
 
-    nav.locator('a[data-nav="companies"]').click()
+    # And the rest by a tap on More, then one on the row.
+    nav.locator("[data-bar-more] > button").click()
+    for item in bar.more:
+        expect(nav.locator(f'[data-bar-more] a[data-nav="{item.key}"]')).to_be_visible()
+    nav.locator('[data-bar-more] a[data-nav="companies"]').click()
     expect(page).to_have_url(f"{base}/jobs/companies/")
 
     page.locator("header [data-search-link]").click()

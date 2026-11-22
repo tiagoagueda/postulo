@@ -618,9 +618,10 @@ def test_the_table_search_opens_in_the_masthead_row_like_the_page_search(
     page: Page, live_server, many_companies, size
 ):
     """With scripts the box that narrows a table opens in the masthead row (#833), as the box
-    over everything does: the wordmark, the + menu and the magnifier give way and only the
-    account button stays. It is no longer a bar over the page, so the masthead keeps its height
-    and nothing that has the focus can be behind it; the popover is what scripts-off gets."""
+    over everything does: the wordmark and the magnifier give way and only the account button
+    stays; *New* is in the bar at the foot of the window (#1198). It is no longer a bar over
+    the page, so the masthead keeps its height and nothing that has the focus can be behind
+    it; the popover is what scripts-off gets."""
     base = live_server.url
     sign_in(page, base)
     page.set_viewport_size({"width": size[0], "height": size[1]})
@@ -639,7 +640,8 @@ def test_the_table_search_opens_in_the_masthead_row_like_the_page_search(
         is False
     )
     expect(header.locator("[data-wordmark]")).to_be_hidden()
-    expect(header.locator("[data-new-menu]")).to_be_hidden()
+    # *New* is the phone's bar's now (#1198), at the foot of the window, and stays there.
+    expect(header.locator('[data-new-menu="bar"]')).to_be_visible()
     expect(trigger).to_be_hidden()
     expect(header.get_by_label("Account menu", exact=False)).to_be_visible()
     expect(header.locator("[data-search-close]")).to_be_visible()
@@ -665,7 +667,7 @@ def test_the_table_search_opens_in_the_masthead_row_like_the_page_search(
     header.locator("[data-search-close]").click()
     expect(header).not_to_have_attribute("data-search-open", "")
     expect(header.locator("[data-wordmark]")).to_be_visible()
-    expect(header.locator("[data-new-menu]")).to_be_visible()
+    expect(header.locator('[data-new-menu="bar"]')).to_be_visible()
     expect(trigger).to_be_visible()
     expect(trigger).to_be_focused()
 

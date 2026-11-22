@@ -128,6 +128,8 @@ def ui(request: HttpRequest) -> dict:
         # The same items under the rail's two headings (#1197), and the figures beside them:
         # one cached lookup, made only if the page draws the rail (`core.rail`).
         "nav_groups": navigation.grouped(items),
+        # And as the phone's bar holds them (#1198): two, *New*, one, and the rest under More.
+        "nav_bar": navigation.bar(items),
         "rail_counts": SimpleLazyObject(lambda: rail.counts(user)) if signed_in else {},
         "dashboard_hidden": navigation.dashboard_hidden(profile),
         # Sign-up is also open on an instance with no account at all, which is asked of the

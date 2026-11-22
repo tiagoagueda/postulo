@@ -1,0 +1,6 @@
+{% load i18n postulo %}{% comment %} One item of the phone's bar (#1198): its icon over its name. The calendar's carries this week's count as an attention badge, a bare number hidden from a screen reader, which the link's name says in words. {% endcomment %}
+{% nav_active_names item.active_names as css %}{% if item.key == "calendar" %}{% rail_count "calendar" as figure %}{% endif %}
+<a href="{% url item.url_name %}" class="phone-bar-link" data-nav="{{ item.key }}"{% if css == 'nav-link-active' %} aria-current="page"{% endif %}>
+  <span class="phone-bar-icon">{% icon item.icon %}{% if figure %}<span class="phone-bar-badge figures" aria-hidden="true" data-bar-badge>{{ figure }}</span>{% endif %}</span>
+  <span class="phone-bar-label">{{ item.label }}</span>{% if figure %}<span class="sr-only">, {% include "partials/rail_count_words.html" with key="calendar" figure=figure %}</span>{% endif %}
+</a>

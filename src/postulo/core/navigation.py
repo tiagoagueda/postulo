@@ -256,6 +256,34 @@ def grouped(items) -> list[Group]:
     return [group for group in groups if group.items]
 
 
+@dataclass(frozen=True)
+class Bar:
+    """What the phone's bar holds (#1198): two items before *New*, one after it, and the rest
+    under *More*."""
+
+    start: tuple[NavItem, ...]
+    end: NavItem | None
+    more: tuple[NavItem, ...]
+
+
+#: The item the bar's fourth slot keeps for itself, because it carries this week's count.
+BAR_FOURTH = "calendar"
+
+
+def bar(items) -> Bar:
+    """``items``, in the person's order, as the phone's bar draws them (#1198).
+
+    The first two the person ranks go beside *New*, and the calendar after it, with the week's
+    count -- unless it is already one of the two, or hidden, and then the next ranked item.
+    Everything else is under *More*, in the same order.
+    """
+    items = list(items)
+    start = items[:2]
+    rest = items[2:]
+    end = next((item for item in rest if item.key == BAR_FOURTH), rest[0] if rest else None)
+    return Bar(tuple(start), end, tuple(item for item in rest if item is not end))
+
+
 def dashboard_hidden(profile) -> bool:
     return "dashboard" in hidden_keys(profile)
 

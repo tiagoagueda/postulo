@@ -2735,7 +2735,7 @@ select[data-select-ready] {
   }
 
   /* The + menu gives way as well (#833): only the account button stays beside the box. */
-  [data-site-header][data-search-open] [data-new-menu] {
+  [data-site-header][data-search-open] [data-new-menu="rail"] {
     display: none;
   }
 
@@ -2942,15 +2942,12 @@ html:has([data-rail]) {
   @apply size-11 p-0;
 }
 
-/* Below `md` *New* is a plain + in the bar along the top, and the rail's nav is
-   the bar along the foot of the window (#912). */
+/* Below `md` the rail's list and its *New* are not drawn: the phone's bar along the foot of
+   the window holds the navigation and its own *New* (#1198). */
 @media (width < 48rem) {
-  [data-rail] [data-new-menu] .rail-new {
-    @apply bg-transparent text-ink-700 hover:bg-ink-100 dark:text-ink-200 dark:hover:bg-ink-800;
-  }
-
-  .rail-group {
-    display: contents;
+  .rail-nav,
+  .shell > [data-new-menu="rail"] {
+    display: none;
   }
 }
 
@@ -3175,58 +3172,38 @@ html:has([data-rail]) {
 
 
 /*
- * The main navigation below `md`: a bar fixed to the foot of the window (#299).
+ * The phone's bar (#1198): below `md`, a dark bar along the foot of the window with five
+ * slots -- two items, a central *New*, a fourth item and *More* -- each slot a fifth of the
+ * width whatever the words, so the bar never scrolls and never grows a second row. This
+ * revises #912, under which the bar held every item and scrolled sideways: *More* holds the
+ * rest now (`partials/phone_bar.html` says which go where).
  *
- * The rail's `<nav>`, drawn another way (#1197): every item, in the person's order,
- * each an icon over its label (#912). *More* is not drawn here: on a phone it cost a tap in
- * front of every item past the fourth, and hid where they were. The slots share the width
- * equally where they fit -- except that no slot is narrower than the longest word in it, so
- * a label wraps between its words (*Πίνακας ελέγχου*, *Tableau de bord*) and never inside
- * one. Breaking inside the word was tried, and at 320 it cut *Αγγελίες* and *Αιτήσεις* in
- * two in order to give the width to a slot that did not need it.
+ * A name that does not fit its fifth wraps, between words where it can and inside one where
+ * it must, rather than push the slot wider: at 320 pixels a slot is 62 pixels, and Estonian's
+ * *Kandideerimised* is wider than that in any font. 44 pixels at least for every target, the
+ * size a thumb wants.
  *
- * **Where they do not fit, the bar scrolls sideways.** Seven items at 320, or Estonian's
- * *Kandideerimised* beside six others at any phone's width: the bar keeps its one row and
- * scrolls. That reverses #299, under which the bar grew a line rather than scroll -- a rule
- * written for five slots, which for seven would have been a bar of three rows. Reflow (SC
- * 1.4.10) asks that the page not scroll sideways, and it does not: the bar scrolls in its
- * own box, the way a wide table does. Below 360 pixels the labels are a pixel smaller, so
- * that more of them fit before the bar has to scroll. No slot is narrower than 44 pixels,
- * the size a thumb wants.
+ * **Nothing on a page may end up behind it.** Its height is measured into
+ * `--bottom-bar-height` by `app.js`, and three things read it: the page's own bottom padding,
+ * so the last line of any page can be scrolled clear of it; `scroll-padding-bottom`, so a
+ * link focused near the foot of the window is scrolled above it rather than under it (SC
+ * 2.4.11); and the failure alert, which sits above the bar rather than over it. 4.5rem is the
+ * answer where no script measures.
  *
- * **A bar that scrolls has to say so, and not in colour alone.** Wherever there is more of
- * it past an edge, that edge fades the items out, so the last one in view is cut part way
- * through -- a shape that says *more this way*, as well as a shade. `app.js` says which
- * edges have more, as `data-overflow-start` and `data-overflow-end`, whenever the bar is
- * scrolled or resized. The fades are a sticky pseudo-element at each end of the row that
- * takes no room in it, and `scroll-padding-inline` keeps whatever is scrolled to clear of
- * them: a link reached by Tab, which the browser and `app.js` bring into view (SC 2.4.11),
- * and the page you are on, which `app.js` brings into view as the page opens.
+ * The bar lives inside the shell's sticky bar along the top, so that bar's `z-30` is its layer
+ * too: over the page and under the skip link and the alert. `env(safe-area-inset-bottom)`
+ * keeps it clear of a phone's home indicator, in an installed app only (#338).
  *
- * Unlayered, because each item is painted as a `nav-link` -- the tint, the weight and the
- * underline that mark the current page come with it, and so does the preference that
- * takes the underline off (#289) -- and `nav-link` is a utility, which a rule in a layer
- * cannot beat.
- *
- * **Nothing on a page may end up behind it.** The bar's height is measured into
- * `--bottom-bar-height` by `app.js`, the way the header's is, and three things read it:
- * the page's own bottom padding, so the last line of any page can be scrolled clear of
- * it; `scroll-padding-bottom`, so a link focused near the foot of the window is scrolled
- * above it rather than under it (SC 2.4.11); and the failure alert, which sits above the
- * bar rather than over it. 4.5rem is the answer where no script measures: a bar of
- * two-line labels, so the fallback errs towards room to spare.
- *
- * The bar lives inside the shell's sticky bar, so its `z-30` is the bar's layer too: over
- * the page and under the skip link and the alert. `env(safe-area-inset-bottom)` keeps it
- * clear of a phone's home indicator, in an installed app only (#338).
+ * Unlayered, like the rail: its links are painted over the utilities.
  */
+.phone-bar {
+  display: none;
+}
+
 @media (width < 48rem) {
-  .rail-nav {
-    @apply fixed inset-x-0 bottom-0 flex flex-nowrap items-stretch gap-0 overflow-x-auto
-      overflow-y-hidden overscroll-x-contain border-t border-ink-200 bg-white px-1 pt-1 pb-1
-      dark:border-ink-800 dark:bg-ink-900;
-    scroll-padding-inline: 1.5rem;
-    scrollbar-width: thin;
+  .phone-bar {
+    @apply fixed inset-x-0 bottom-0 grid grid-cols-5 items-center gap-0.5 border-t
+      border-rail-border bg-rail px-1 py-1.5 text-rail-foreground;
   }
 
   /* The inset only where the page is drawn to the screen's edge: an installed app, with no
@@ -3234,95 +3211,103 @@ html:has([data-rail]) {
      inset while its toolbar still stands between the bar and the gesture area, so the bar
      opened taller than it ends up once the toolbar hides on scrolling (#338). */
   @media (display-mode: standalone), (display-mode: fullscreen) {
-    .rail-nav {
-      padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+    .phone-bar {
+      padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
     }
   }
 
-  /* Equal shares from nothing, each held at its own longest word by the automatic minimum
-     a flex item has -- which is why nothing here sets a `min-width` on the slot itself.
-     That minimum is also what makes the row wider than the bar where the words do not fit,
-     and so what makes the bar scroll. */
-  .rail-nav a[data-nav] {
-    @apply nav-link flex min-h-12 flex-[1_1_0] flex-col justify-center gap-0.5 px-px py-1 text-center
-      text-xs whitespace-normal;
+  .phone-bar-link {
+    @apply flex min-h-14 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5
+      rounded-lg px-0.5 text-center text-xs text-rail-foreground hover:text-white;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
-  /* The 44 pixels a thumb wants, on the label rather than on the slot: a floor under the
-     slot's own minimum rather than in place of it. A pixel of padding beside it and no
-     more -- enough that two labels each held at their longest word do not read as one
-     word, and every other pixel of a slot is a letter. */
-  .rail-nav a[data-nav] > span {
-    min-inline-size: 2.75rem;
+  .phone-bar-icon {
+    @apply relative grid h-7.5 w-12 max-w-full place-items-center rounded-lg;
   }
 
-  .rail-nav a[data-nav] > svg {
+  .phone-bar-icon > svg {
     @apply size-5;
   }
 
-  .rail-nav a[data-nav][aria-current="page"] {
-    @apply bg-ink-100 font-semibold text-ink-900 underline decoration-2 underline-offset-4
-      dark:bg-ink-800 dark:text-ink-50;
+  .phone-bar-link[aria-current="page"],
+  [data-bar-more]:has([aria-current="page"]) > .phone-bar-link {
+    @apply font-semibold text-white;
   }
 
-  body[data-nav-underline="off"] .rail-nav a[data-nav][aria-current="page"] {
+  .phone-bar-link[aria-current="page"] > .phone-bar-icon,
+  [data-bar-more]:has([aria-current="page"]) > .phone-bar-link > .phone-bar-icon {
+    @apply bg-rail-active;
+  }
+
+  /* The page you are on is underlined as it is in the rail (#289); *More* is not the page,
+     so it is shaded and in bolder type but never underlined. */
+  .phone-bar-link[aria-current="page"] > .phone-bar-label {
+    @apply underline decoration-2 underline-offset-4;
+  }
+
+  body[data-nav-underline="off"] .phone-bar-link[aria-current="page"] > .phone-bar-label {
     text-decoration-line: none;
   }
 
-  /* The fades at the edges (#912): each as wide as the scroll padding, stuck to its end of
-     the bar, and giving back with a negative margin the room it would take, so the slots
-     share the width as though it were not there. Over the items, and never in the way of
-     a tap on them. */
-  .rail-nav::before,
-  .rail-nav::after {
-    @apply pointer-events-none sticky z-10 w-6 flex-none from-white to-transparent opacity-0
-      transition-opacity dark:from-ink-900;
-    content: "";
+  /* This week's count on the calendar: the attention colour, in mono, at the icon's corner. */
+  .phone-bar-badge {
+    @apply absolute -top-0.5 end-1 h-4.5 min-w-4.5 rounded-chip bg-attention px-1 text-center
+      text-xs/4.5 font-medium text-attention-foreground;
   }
 
-  .rail-nav::before {
-    @apply start-0 -me-6 bg-linear-to-r;
+  /* *New*, in the middle: 68 by 48, the primary colour, the + and the word. */
+  .phone-bar [data-new-menu] {
+    @apply flex justify-center;
   }
 
-  .rail-nav::after {
-    @apply end-0 -ms-6 bg-linear-to-l;
+  .phone-bar .rail-new {
+    @apply h-12 w-17 max-w-full gap-1 rounded-xl bg-primary px-1 text-sm font-semibold
+      text-primary-foreground hover:bg-primary-hover;
   }
 
-  /* Written out on the nav, since a pseudo-class after a pseudo-element -- which is what
-     the `rtl:` variant would write here -- is no selector at all. */
-  .rail-nav:dir(rtl)::before {
-    @apply bg-linear-to-l;
+  .phone-bar .rail-new-label {
+    display: inline;
   }
 
-  .rail-nav:dir(rtl)::after {
-    @apply bg-linear-to-r;
+  .phone-bar [data-bar-more] {
+    @apply flex;
   }
 
-  .rail-nav[data-overflow-start]::before,
-  .rail-nav[data-overflow-end]::after {
-    @apply opacity-100;
+  .phone-bar :is(a, button):focus-visible {
+    @apply outline-2 outline-offset-2 outline-white;
+    outline-style: solid;
   }
 
-  body:has(.rail-nav) {
+  body:has(.phone-bar) {
     padding-bottom: var(--bottom-bar-height, 4.5rem);
   }
 
-  html:has(.rail-nav) {
+  html:has(.phone-bar) {
     scroll-padding-bottom: calc(var(--bottom-bar-height, 4.5rem) + 1rem);
   }
 
-  html:has(.rail-nav):has(.page-alert > [role="alert"]:not(:empty)) {
+  html:has(.phone-bar):has(.page-alert > [role="alert"]:not(:empty)) {
     scroll-padding-bottom: calc(var(--bottom-bar-height, 4.5rem) + 6rem);
   }
 
-  body:has(.rail-nav) .page-alert {
+  body:has(.phone-bar) .page-alert {
     bottom: calc(var(--bottom-bar-height, 4.5rem) + 1rem);
   }
 }
 
-@media (width < 22.5rem) {
-  .rail-nav a[data-nav] {
-    font-size: 0.6875rem;
+@media (forced-colors: active) {
+  .phone-bar {
+    border-top: 1px solid CanvasText;
+  }
+
+  .phone-bar-link {
+    border: 1px solid ButtonText;
+  }
+
+  body[data-nav-underline="off"] .phone-bar-link[aria-current="page"] > .phone-bar-label {
+    text-decoration-line: underline;
   }
 }
 
@@ -3436,8 +3421,7 @@ html {
      it off here would leave the current page marked by nothing at all (#289). */
   body[data-nav-underline="off"] .nav-link-active,
   body[data-nav-underline="off"] .menu-item[aria-current="page"],
-  body[data-nav-underline="off"] .rail-link:is([aria-current="page"], [aria-current="true"]),
-  body[data-nav-underline="off"] .rail-nav a[data-nav][aria-current="page"] {
+  body[data-nav-underline="off"] .rail-link:is([aria-current="page"], [aria-current="true"]) {
     text-decoration-line: underline;
   }
 

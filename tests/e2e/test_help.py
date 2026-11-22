@@ -121,7 +121,7 @@ BY_THE_RULE = """() => {
   } else if (crumb && crumb.getClientRects().length) {
     seen.top = Math.max(seen.top, r(crumb).bottom);
   }
-  const nav = document.querySelector('[data-nav-main]');
+  const nav = document.querySelector('[data-phone-bar]');
   if (nav && getComputedStyle(nav).position === 'fixed') {
     seen.bottom = Math.min(seen.bottom, r(nav).top);
   }
@@ -285,7 +285,7 @@ def test_escape_puts_it_away_and_does_nothing_else(page: Page, live_server, deta
     your_details(page, live_server.url)
     box = page.locator("#id_headline")
     tip = page.locator("#id_headline_helptext")
-    menu = page.locator(".dropdown-menu:has(> button[aria-label='New']) > [popover]")
+    menu = page.locator('[data-new-menu="rail"] > [popover]')
 
     page.get_by_role("button", name="New", exact=True).click()
     expect(menu).to_be_visible()

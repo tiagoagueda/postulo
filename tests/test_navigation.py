@@ -101,15 +101,16 @@ def test_the_wordmark_says_where_it_goes_once_dashboard_is_hidden(client, user):
     assert 'aria-current="page"' in wordmark, "and it is the current page's mark on Today"
 
     # Somewhere else, it is a link like any other, and the page you are on is the one item
-    # marked -- for a screen reader as well as by the ground (#274). The rail draws each item
-    # once (#1197), so the mark is in the page once.
+    # marked -- for a screen reader as well as by the ground (#274). Each item is in the page
+    # twice, in the rail and in the phone's bar (#1198), only ever one of the two drawn, so
+    # the mark is on both copies of one item and nowhere else.
     html = client.get(reverse("applications:list")).content.decode()
     assert 'aria-label="Postulo — dashboard"' in html
     wordmark = re.search(r"<a[^>]*data-wordmark[^>]*>", html).group(0)
     assert "aria-current" not in wordmark
     current = re.findall(r'data-nav="([^"]+)"[^>]*aria-current="page"', html)
-    assert current == ["applications"], current
-    assert html.count('aria-current="page"') == 1
+    assert current == ["applications", "applications"], current
+    assert html.count('aria-current="page"') == 2
 
 
 def test_a_visitor_who_is_not_signed_in_sees_the_plain_wordmark(client):
@@ -501,12 +502,12 @@ def test_an_archive_that_lies_about_the_navigation_breaks_no_page(client, user, 
 
 
 def test_the_navigation_is_one_list_under_two_headings(client, user):
-    """One `<nav>`, named *Main*, the items under *Work* and *Library*, each drawn once: no
-    copies under a *More* any more, so the page has one link to each place (#1197)."""
+    """One `<nav>` named *Main* drawn at any width: the rail's from `md`, the items under
+    *Work* and *Library* each once, and the phone's bar below it (#1197, #1198)."""
     client.force_login(user)
     html = client.get(reverse("core:home")).content.decode()
-    assert html.count("data-nav-main") == 1
-    assert html.count('aria-label="Main"') == 1
+    assert html.count("data-nav-main") == 1 and html.count("data-phone-bar") == 1
+    assert html.count('aria-label="Main"') == 2
     assert "data-nav-more" not in html
 
     nav = html[html.index("data-nav-main") : html.index("</nav>")]
@@ -522,7 +523,7 @@ def test_the_navigation_is_one_list_under_two_headings(client, user):
     ]
     assert line_order(html)[-2:] == ["documents", "companies"]
     for key in navigation.DEFAULT_ORDER:
-        assert html.count(f'data-nav="{key}"') == 1, key
+        assert nav.count(f'data-nav="{key}"') == 1, key
     # Nothing the account menu already holds; Settings is at the rail's foot, outside the nav.
     for elsewhere in ("accounts:profile", "settings:index", "account_logout"):
         assert f'href="{reverse(elsewhere)}"' not in nav
@@ -626,46 +627,38 @@ def test_every_item_is_a_link_of_the_bar_in_the_persons_order(client, user):
     assert "tabindex" not in nav
 
 
-def test_below_md_the_bar_scrolls_on_one_row_and_more_is_not_drawn():
-    """The stylesheet's half: one row that scrolls sideways in its own box, never a second
-    row (which #299 chose, and #912 reverses), *More* hidden, and no count of four left
-    to hide the rest."""
+def test_below_md_the_bar_is_five_slots_on_one_row_and_never_scrolls():
+    """The stylesheet's half. #912 asked for one row that never grew a second, and got it by
+    letting the bar scroll sideways with every item in it; #1198 keeps the one row with five
+    slots that share the width -- two items, *New*, one, *More* -- so nothing scrolls, and
+    the rest is under *More*. The rail's own list is not drawn here."""
     rules = phone_rules()
-    bar = re.search(r"\n  \.rail-nav \{(.*?)\n  \}", rules, re.S).group(1)
+    bar = re.search(r"\n  \.phone-bar \{(.*?)\n  \}", rules, re.S).group(1)
     assert "position: fixed" in bar
-    assert "flex-wrap: nowrap" in bar and "flex-wrap: wrap" not in rules
-    assert "overflow-x: auto" in bar and "overflow-y: hidden" in bar
-    assert "scroll-padding-inline:" in bar, "what is scrolled to stops clear of the fades"
-    assert "nth-of-type" not in rules, "nothing below md counts the items any more"
-    # The 44 pixels a thumb wants are still the label's floor.
-    assert re.search(r"\.rail-nav a\[data-nav\] > span \{\s*min-inline-size: 2\.75rem;", rules)
+    assert "grid-template-columns: repeat(5, minmax(0, 1fr))" in bar
+    assert "overflow-x" not in bar and "flex-wrap: wrap" not in rules
+    assert re.search(r'\.rail-nav,\s*\.shell > \[data-new-menu="rail"\] \{\s*display: none;', rules)
+    # The 44 pixels a thumb wants, on every slot.
+    assert re.search(r"\.phone-bar-link \{[^}]*min-height: calc\(var\(--spacing\) \* 14\)", rules)
 
 
-def test_the_bar_says_it_scrolls_with_a_fade_and_not_by_colour_alone():
-    """A fade at each end with more past it, over the items so that the last one in view is
-    cut part way through -- shown by the marks `app.js` sets, and never in a tap's way."""
+def test_the_bar_has_nothing_past_its_ends_so_it_draws_no_fades():
+    """#912's fades said, in shape as well as shade, that there was more of the bar past an
+    edge. Five slots that always fit have no edge with more past it, so the fades went with
+    the scrolling (#1198): what a person sees at either end is the whole bar."""
     rules = phone_rules()
-    fades = re.search(r"\.rail-nav::before, \.rail-nav::after \{(.*?)\n  \}", rules, re.S)
-    assert fades, "the fades are the bar's own pseudo-elements"
-    fade = fades.group(1)
-    assert "position: sticky" in fade and "pointer-events: none" in fade
-    assert "opacity: 0%" in fade
-    assert re.search(
-        r"\.rail-nav\[data-overflow-start\]::before, \.rail-nav\[data-overflow-end\]::after"
-        r" \{\s*opacity: 100%;",
-        rules,
-    )
-    assert ".rail-nav:dir(rtl)::before" in rules, "a right-to-left page fades the other way"
+    assert ".phone-bar::before" not in rules and ".phone-bar::after" not in rules
+    assert "data-overflow-start" not in rules
 
 
-def test_the_script_marks_the_edges_and_keeps_the_current_and_focused_links_in_view():
+def test_the_script_measures_the_bar_and_no_longer_scrolls_it():
+    """The bar is still measured for everything that has to clear it (#299); nothing scrolls
+    it to the page you are on or to a link reached by Tab any more, because every slot is in
+    view (#912, revised by #1198)."""
     script = (STATIC.parents[2] / "assets" / "js" / "app.js").read_text(encoding="utf-8")
-    assert '"data-overflow-start"' in script and '"data-overflow-end"' in script
-    assert 'mainNav.addEventListener("scroll", markBarEdges' in script
-    assert 'mainNav.addEventListener("focusin"' in script
-    assert 'a[data-nav][aria-current="page"]' in script
-    # And the bar is still measured for everything that has to clear it.
     assert '"--bottom-bar-height"' in script
+    assert 'document.querySelector("[data-phone-bar]")' in script
+    assert "data-overflow-start" not in script and "markBarEdges" not in script
 
 
 # ------------------------------------------- the underline on the current link (#289)

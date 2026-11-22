@@ -103,7 +103,9 @@ def test_no_tiles_fetches_nothing_and_draws_the_outline(client, user):
     assert 'data-map-tiles=""' in html
     assert 'data-map-outline-src="/static/maps/world-outline.json"' in html
     assert "data-map-outline=" not in html, "the drawing itself is not in the page"
-    assert len(html) < 40_000, "the outline alone was more than this"
+    # The page is some 43 kB since the shell drew the phone's bar beside its rail (#1198);
+    # with the outline's 44 kB written in it would be twice that.
+    assert len(html) < 60_000, "the outline is written into the page again"
 
 
 def test_the_place_page_names_the_outline_too_with_no_tiles(client, user):

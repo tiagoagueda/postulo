@@ -2908,7 +2908,9 @@
   // window changing at all. Writing the property moves nothing either element is sized by,
   // so the observer cannot feed itself.
   var siteHeader = document.querySelector("[data-site-header]");
-  var mainNav = document.querySelector("[data-nav-main]");
+  // The phone's bar along the foot of the window (#1198); the rail's list from `md` is never
+  // fixed, so the bar is the only navigation anything has to clear.
+  var mainNav = document.querySelector("[data-phone-bar]");
   var crumbBar = document.querySelector("[data-breadcrumb]");
 
   // The shell is the bar along the top -- sticky -- rather than the rail, which is fixed.
@@ -2939,87 +2941,15 @@
     return top ? top.offsetHeight : 0;
   }
 
-  /* ------------------------------------------------ the bar, scrolled
-   *
-   * Below `md` the bar holds every item and scrolls sideways where they do not fit (#912).
-   * Three things the stylesheet cannot do on its own:
-   *
-   * - Say which ends have more past them, as `data-overflow-start` and `data-overflow-end`
-   *   on the bar, which is what draws the fade at that end. In the inline direction, so
-   *   that a right-to-left page fades the right ones; `scrollLeft` runs from nought to
-   *   below nought there, which is why only its size is read.
-   * - Bring the page you are on into view as the page opens, so that the bar never opens
-   *   with the place you are in scrolled off it.
-   * - Bring a link reached by Tab into view (SC 2.4.11, focus not obscured). The browser
-   *   scrolls a focused element into view on its own, but not every browser stops short of
-   *   the fades; this scrolls the bar itself, by the least that clears them, and never
-   *   the page, because the bar is fixed and scrolling the page would not move it.
-   *
-   * Nothing here when the navigation is the rail, which never scrolls sideways.
-   */
-  function barScrolls() {
-    return !!mainNav && window.getComputedStyle(mainNav).position === "fixed";
-  }
-
-  function markBarEdges() {
-    if (!mainNav) {
-      return;
-    }
-    var room = mainNav.scrollWidth - mainNav.clientWidth;
-    var along = Math.abs(mainNav.scrollLeft);
-    var scrolls = barScrolls() && room > 1;
-    mainNav.toggleAttribute("data-overflow-start", scrolls && along > 1);
-    mainNav.toggleAttribute("data-overflow-end", scrolls && along < room - 1);
-  }
-
-  function revealInBar(link) {
-    if (!barScrolls() || !link || !link.matches || !link.matches("a[data-nav]") || !mainNav.contains(link)) {
-      return;
-    }
-    var style = window.getComputedStyle(mainNav);
-    var bar = mainNav.getBoundingClientRect();
-    var box = link.getBoundingClientRect();
-    var left = bar.left + mainNav.clientLeft + (parseFloat(style.scrollPaddingLeft) || 0);
-    var right =
-      bar.left + mainNav.clientLeft + mainNav.clientWidth - (parseFloat(style.scrollPaddingRight) || 0);
-    var by = 0;
-    if (box.left < left) {
-      by = box.left - left;
-    } else if (box.right > right) {
-      by = Math.min(box.right - right, box.left - left);
-    }
-    if (by) {
-      mainNav.scrollLeft += by;
-    }
-    markBarEdges();
-  }
-
-  function revealCurrentInBar() {
-    if (mainNav) {
-      revealInBar(mainNav.querySelector('a[data-nav][aria-current="page"]'));
-    }
-  }
-
-  if (mainNav) {
-    mainNav.addEventListener("scroll", markBarEdges, { passive: true });
-    mainNav.addEventListener("focusin", function (event) {
-      revealInBar(event.target);
-    });
-  }
-
   function measureChrome() {
     measureHeader();
-    markBarEdges();
   }
 
   measureHeader();
-  revealCurrentInBar();
-  markBarEdges();
   window.addEventListener("resize", measureChrome);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
       measureChrome();
-      revealCurrentInBar();
     });
   }
   if (window.ResizeObserver) {

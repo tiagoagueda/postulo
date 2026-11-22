@@ -1455,7 +1455,7 @@ PAGE_SPEED = """async (inside) => {
   const page = document.scrollingElement;
   const box = document.querySelector('[data-board]');
   const card = document.querySelector('[data-card]');
-  const bar = document.querySelector('[data-nav-main]');
+  const bar = document.querySelector('[data-phone-bar]');
   const foot = window.innerHeight
     - (bar && getComputedStyle(bar).position === 'fixed' ? bar.offsetHeight : 0);
   page.scrollTop = 0;
@@ -1507,7 +1507,7 @@ def test_a_card_held_near_the_foot_of_a_phone_scrolls_the_page(page: Page, live_
     expect(page.locator("[data-card][draggable=true]").first).to_be_visible()
     shown = page.evaluate(
         """() => {
-          const bar = document.querySelector('[data-nav-main]');
+          const bar = document.querySelector('[data-phone-bar]');
           const header = document.querySelector('[data-site-header]');
           return window.innerHeight - header.offsetHeight
             - (getComputedStyle(bar).position === 'fixed' ? bar.offsetHeight : 0);

@@ -102,11 +102,11 @@ def test_the_bar_is_cleared_by_everything_that_has_to_clear_it():
     root = Path(__file__).resolve().parents[1]
     static = root / "src" / "postulo" / "static"
     compiled = (static / "css" / "app.css").read_text(encoding="utf-8")
-    start = compiled.index("@media (width < 48rem) {\n  .rail-nav {")
+    start = compiled.index("@media (width < 48rem) {\n  .phone-bar {")
     bar = compiled[start : compiled.index("\n}\n", start)]
     assert "position: fixed" in bar and "bottom: 0px" in bar
     fallback = "var(--bottom-bar-height, 4.5rem)"
-    assert re.search(r"body:has\(\.rail-nav\) \{\s*padding-bottom: " + re.escape(fallback), bar)
+    assert re.search(r"body:has\(\.phone-bar\) \{\s*padding-bottom: " + re.escape(fallback), bar)
     assert "scroll-padding-bottom: calc(" + fallback + " + 1rem)" in bar
     assert re.search(r"\.page-alert \{\s*bottom: calc\(" + re.escape(fallback), bar)
 

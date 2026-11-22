@@ -11,13 +11,15 @@ the navigation promises, which a document cannot answer and a browser can:
   the foot of the window lands above it, and the failure alert sits on top of it.
 * **Its targets are a thumb's**, 44 pixels where there is room and never under 24, and it
   keeps them under the text-spacing override.
-* **The bar holds every item on one row, and scrolls sideways** where they do not fit
-  (#912) -- with a fade at each end that has more past it, the page you are on in view as
-  it opens, and a link reached by Tab brought into view.
+* **The bar is five slots on one row** (#1198, revising #912): two items, a central *New*,
+  one more and *More*, which holds the rest with Settings and Help. Nothing scrolls, and
+  every item is still reachable, by Tab and by a tap, with scripts or without.
 * **The page you are on is marked by more than colour**, in the rail and in the bar.
 """
 
 from __future__ import annotations
+
+import re
 
 import pytest
 from playwright.sync_api import Browser, Page, expect
@@ -41,15 +43,17 @@ PHONE = {"width": 390, "height": 740}
 #: the rest of the suite uses, and a desktop.
 ROW_WIDTHS = (768, 1024, 1280, 1440)
 
-#: What the bar's slots are: every item, and no *More* (#912).
-SLOTS = "header [data-nav-main] a[data-nav]"
+#: The bar's five slots (#1198): its links, *New*'s button and *More*'s.
+SLOTS = (
+    "[data-phone-bar] > a.phone-bar-link, [data-phone-bar] [data-new-menu] > button,"
+    " [data-phone-bar] [data-bar-more] > button"
+)
 
 #: The width of 400% zoom, where the bar has least room.
 NARROW = {"width": 320, "height": 740}
 
-#: The languages the bar's scrolling is checked in: the interface's own, and the one whose
-#: words for the navigation are the longest of the catalogues -- Estonian's *Kandideerimised*
-#: is what used to put *More* on a second row at 320.
+#: The languages the bar is checked in: the interface's own, and the one whose words for the
+#: navigation are the longest of the catalogues -- Estonian's *Kandideerimised*.
 BAR_LANGUAGES = ("en", "et")
 
 #: Every label in the bar that does not fit its slot: wider than its own box, or out past
@@ -57,10 +61,10 @@ BAR_LANGUAGES = ("en", "et")
 #: least as wide as its longest word -- this is what says so.
 LABELS_THAT_SPILL = """() => {
   const out = [];
-  const labels = document.querySelectorAll('[data-nav-main] a[data-nav] > span.rail-label');
+  const labels = document.querySelectorAll('[data-phone-bar] .phone-bar-label');
   for (const label of labels) {
     if (!label.getClientRects().length) continue;
-    const slot = label.parentElement.getBoundingClientRect();
+    const slot = label.closest('a, button').getBoundingClientRect();
     const box = label.getBoundingClientRect();
     if (label.scrollWidth > label.clientWidth + 1
         || box.left < slot.left - 1 || box.right > slot.right + 1) {
@@ -72,7 +76,7 @@ LABELS_THAT_SPILL = """() => {
 
 
 def bar_top(page: Page) -> float:
-    return page.locator("header [data-nav-main]").bounding_box()["y"]
+    return page.locator("[data-phone-bar]").bounding_box()["y"]
 
 
 def set_language(furnished, language: str) -> None:  # noqa: F811
@@ -164,7 +168,7 @@ def test_nothing_on_a_page_ends_up_behind_the_bar(live_server, page: Page, furni
     page.goto(f"{base}/career/")
 
     # The height the script measured is the height the bar has.
-    height = page.locator("header [data-nav-main]").bounding_box()["height"]
+    height = page.locator("[data-phone-bar]").bounding_box()["height"]
     measured = page.evaluate(
         "() => getComputedStyle(document.documentElement).getPropertyValue('--bottom-bar-height')"
     )
@@ -208,7 +212,6 @@ def test_the_bar_is_a_thumbs_size_and_keeps_it_under_the_spacing_override(
     furnished,  # noqa: F811
     language,
 ):
-    from postulo.core import navigation
 
     base = live_server.url
     set_language(furnished, language)
@@ -218,7 +221,7 @@ def test_the_bar_is_a_thumbs_size_and_keeps_it_under_the_spacing_override(
         page.set_viewport_size({"width": width, "height": 740})
         page.goto(f"{base}/applications/")
         slots = page.locator(SLOTS)
-        expect(slots).to_have_count(len(navigation.DEFAULT_ORDER))
+        expect(slots).to_have_count(5)
         for index in range(slots.count()):
             box = slots.nth(index).bounding_box()
             assert box["width"] >= 44 and box["height"] >= 44, (width, index, box)
@@ -239,7 +242,7 @@ def test_the_bar_is_a_thumbs_size_and_keeps_it_under_the_spacing_override(
     for index in range(slots.count()):
         box = slots.nth(index).bounding_box()
         assert box["width"] >= 24 and box["height"] >= 24, (index, box)
-    height = page.locator("header [data-nav-main]").bounding_box()["height"]
+    height = page.locator("[data-phone-bar]").bounding_box()["height"]
     measured = page.evaluate(
         "() => getComputedStyle(document.documentElement).getPropertyValue('--bottom-bar-height')"
     )
@@ -248,196 +251,110 @@ def test_the_bar_is_a_thumbs_size_and_keeps_it_under_the_spacing_override(
 
 # ------------------------------------------------------------ the bar scrolls (#912)
 
-#: The bar as a person sees it: how many rows its items are on, whether it is wider inside
-#: than out, which ends the script has marked as having more past them, and whether each
-#: end's fade is drawn.
+#: The bar as a person sees it: whether it is fixed, how many slots and rows it has, and
+#: whether it is wider inside than out.
 THE_BAR = """() => {
-  const nav = document.querySelector('[data-nav-main]');
-  const links = [...nav.querySelectorAll('a[data-nav]')];
-  const middles = links.map((a) => {
+  const nav = document.querySelector('[data-phone-bar]');
+  const slots = [...nav.children].filter((c) => c.getClientRects().length);
+  const middles = slots.map((a) => {
     const box = a.getBoundingClientRect();
     return Math.round(box.top + box.height / 2);
   });
   return {
     fixed: getComputedStyle(nav).position === 'fixed',
-    items: links.length,
+    drawn: nav.getClientRects().length > 0,
+    slots: slots.length,
     rows: new Set(middles).size,
     inside: nav.scrollWidth,
     outside: nav.clientWidth,
-    along: Math.abs(nav.scrollLeft),
-    start: nav.hasAttribute('data-overflow-start'),
-    end: nav.hasAttribute('data-overflow-end'),
-    fadeStart: getComputedStyle(nav, '::before').opacity,
-    fadeEnd: getComputedStyle(nav, '::after').opacity,
   };
 }"""
 
-#: Whether a link of the bar is in view and clear of whichever fade is drawn over its edge:
-#: the room the stylesheet's `scroll-padding-inline` keeps at an end with more past it.
-CLEAR_IN_THE_BAR = """(link) => {
-  const nav = link.closest('nav');
-  const style = getComputedStyle(nav);
-  const bar = nav.getBoundingClientRect();
-  const left = bar.left + nav.clientLeft;
-  const right = left + nav.clientWidth;
-  const box = link.getBoundingClientRect();
-  const fade = parseFloat(style.scrollPaddingLeft) || 0;
-  const rtl = style.direction === 'rtl';
-  const fadedLeft = nav.hasAttribute(rtl ? 'data-overflow-end' : 'data-overflow-start');
-  const fadedRight = nav.hasAttribute(rtl ? 'data-overflow-start' : 'data-overflow-end');
-  return box.left >= left + (fadedLeft ? fade : 0) - 1
-    && box.right <= right - (fadedRight ? fade : 0) + 1;
-}"""
-
 
 @pytest.mark.parametrize("language", BAR_LANGUAGES)
-def test_the_bar_is_one_row_that_scrolls_sideways_and_says_so(
+def test_the_bar_is_five_slots_on_one_row_that_never_scrolls(
     live_server,
     page: Page,
     furnished,  # noqa: F811
     language,
 ):
-    """At 320 every item is in the bar, on one row, and the bar scrolls sideways in its own
-    box rather than grow a second row (#912, reversing #299). An end with more past it
-    fades the items out, so the last one in view is cut part way through -- not a colour
-    alone saying so -- and the fade moves to the other end once the bar is scrolled across.
-    The page itself never scrolls sideways, and `--bottom-bar-height` is still the bar's."""
+    """At 320, in the longest words of the catalogues, the bar is five slots on one row and
+    has nothing to scroll (#1198). #912 asked the same one row of every item and let the bar
+    scroll sideways to keep it; five slots and *More* keep it without scrolling."""
     base = live_server.url
     set_language(furnished, language)
     sign_in(page, base)
     page.set_viewport_size(NARROW)
     page.goto(f"{base}/")
-    nav = page.locator("header [data-nav-main]")
-
     bar = page.evaluate(THE_BAR)
-    assert bar["fixed"] and bar["items"] == page.locator(SLOTS).count(), bar
-    assert bar["rows"] == 1, f"the bar is on {bar['rows']} rows in {language}: {bar}"
-    assert bar["inside"] > bar["outside"] + 1, f"nothing to scroll in {language}: {bar}"
-    assert not page.evaluate(SCROLLS_SIDEWAYS)["reached"], "the page scrolls, not just the bar"
-
-    # At the start, with the page you are on the first item: more past the end, none before.
-    page.wait_for_function(
-        "() => getComputedStyle(document.querySelector('[data-nav-main]'), '::after')"
-        ".opacity === '1'"
-    )
-    bar = page.evaluate(THE_BAR)
-    assert bar["along"] == 0 and bar["end"] and not bar["start"], bar
-    assert bar["fadeStart"] == "0", bar
-    # The fade lies over an item, which is what makes it a shape and not a shade: some link
-    # is cut by the end of the bar or runs on under the fade.
-    cut = nav.evaluate(
-        """nav => {
-            const right = nav.getBoundingClientRect().left + nav.clientLeft + nav.clientWidth;
-            const fade = parseFloat(getComputedStyle(nav).scrollPaddingRight);
-            return [...nav.querySelectorAll('a[data-nav]')].some((a) => a.checkVisibility()
-                && a.getBoundingClientRect().left < right
-                && a.getBoundingClientRect().right > right - fade);
-        }"""
-    )
-    assert cut, "no item runs on under the fade at the end"
-
-    # Scrolled across, the other way round.
-    nav.evaluate("nav => nav.scrollBy({left: nav.scrollWidth, behavior: 'instant'})")
-    page.wait_for_function(
-        "() => getComputedStyle(document.querySelector('[data-nav-main]'), '::before')"
-        ".opacity === '1'"
-    )
-    bar = page.evaluate(THE_BAR)
-    assert bar["along"] > 0 and bar["start"] and not bar["end"], bar
+    assert bar["fixed"] and bar["slots"] == 5 and bar["rows"] == 1, bar
+    assert bar["inside"] <= bar["outside"] + 1, f"the bar scrolls in {language}: {bar}"
     assert not page.evaluate(SCROLLS_SIDEWAYS)["reached"]
-
-    # One row, so one height, and the script measured it.
-    height = nav.bounding_box()["height"]
-    measured = page.evaluate(
-        "() => getComputedStyle(document.documentElement).getPropertyValue('--bottom-bar-height')"
-    )
-    assert abs(float(measured.strip().removesuffix("px")) - height) <= 1, (measured, height)
-
-
-@pytest.mark.parametrize("language", BAR_LANGUAGES)
-def test_the_page_you_are_on_is_in_view_in_the_bar_as_it_opens(
-    live_server,
-    page: Page,
-    furnished,  # noqa: F811
-    language,
-):
-    """The last item in the person's order is past the end of the bar at 320; on its own
-    page the bar opens scrolled to it, clear of the fade."""
-    from postulo.core import navigation
-
-    base = live_server.url
-    set_language(furnished, language)
-    sign_in(page, base)
-    page.set_viewport_size(NARROW)
-    items = [navigation.BY_KEY[key] for key in navigation.DEFAULT_ORDER]
-    last = [item.key for group in navigation.grouped(items) for item in group.items][-1]
-    page.goto(f"{base}/")
-    link = page.locator(f'header [data-nav-main] a[data-nav="{last}"]')
-    assert not link.evaluate(CLEAR_IN_THE_BAR), "on the dashboard it should be out of view"
-
-    link.click()
-    expect(link).to_have_attribute("aria-current", "page")
-    page.wait_for_function(
-        f"() => ({CLEAR_IN_THE_BAR})("
-        f"document.querySelector('[data-nav-main] a[data-nav=\"{last}\"]'))"
-    )
-    assert page.evaluate(THE_BAR)["along"] > 0
+    # *New* is in the middle, 68 by 48 where there is room for it.
+    new = page.locator("[data-phone-bar] [data-new-menu] > button")
+    expect(new).to_have_accessible_name(re.compile("."))
+    page.set_viewport_size(PHONE)
+    box = new.bounding_box()
+    assert round(box["width"]) == 68 and round(box["height"]) == 48, box
+    middle = box["x"] + box["width"] / 2
+    assert abs(middle - PHONE["width"] / 2) <= 2, "New is the bar's middle"
 
 
-@pytest.mark.parametrize("language", BAR_LANGUAGES)
-def test_a_link_reached_by_tab_is_scrolled_into_view(
-    live_server,
-    page: Page,
-    furnished,  # noqa: F811
-    language,
-):
-    """Every item is a link, so Tab reaches the ones scrolled out of sight, and each is
-    brought into view clear of the fades as it takes focus (SC 2.4.11) -- forwards to the
-    end of the bar and back again."""
-    base = live_server.url
-    set_language(furnished, language)
-    sign_in(page, base)
-    page.set_viewport_size(NARROW)
-    page.goto(f"{base}/")
-    links = page.locator(SLOTS)
-    count = links.count()
-
-    links.first.focus()
-    previous = 0
-    for index in [*range(count), *reversed(range(count - 1))]:
-        if index != previous:
-            page.keyboard.press("Tab" if index > previous else "Shift+Tab")
-        previous = index
-        link = links.nth(index)
-        expect(link).to_be_focused()
-        assert link.evaluate(CLEAR_IN_THE_BAR), f"item {index} in {language} is not in view"
-    assert page.evaluate(THE_BAR)["along"] == 0, "back at the first item, back at the start"
-
-
-def test_every_item_is_in_the_bar_below_md_and_in_the_rail_above(
-    live_server,
-    page: Page,
-    furnished,  # noqa: F811
-):
-    """Below `md` every item is in the bar (#912); from `md` up every item is in the rail, and
-    there is no *More* at any width (#1197)."""
+def test_every_item_is_reachable_by_tab_and_by_a_tap(live_server, page: Page, furnished):  # noqa: F811
+    """#912's promise, kept by #1198: on a phone every item is one tap away, or two through
+    *More*; Tab walks the bar's slots in the order they are drawn; and the rail's list is not
+    drawn, so nothing is reached twice. From `md` the rail has every item and the bar none."""
     from postulo.core import navigation
 
     base = live_server.url
     sign_in(page, base)
-    for width in (NARROW["width"], PHONE["width"], 767, 768, 1024):
-        page.set_viewport_size({"width": width, "height": 740})
-        page.goto(f"{base}/applications/")
-        expect(page.locator("[data-nav-more]")).to_have_count(0)
-        slots = page.locator(SLOTS)
-        expect(slots).to_have_count(len(navigation.DEFAULT_ORDER))
-        assert all(slots.nth(i).is_visible() for i in range(slots.count())), width
-        assert page.evaluate(THE_BAR)["fixed"] is (width < 768)
+    page.set_viewport_size(PHONE)
+    page.goto(f"{base}/applications/")
+    expect(page.locator("[data-nav-main]")).to_be_hidden()
+    bar = page.locator("[data-phone-bar]")
+    shown = [key for key in navigation.DEFAULT_ORDER if bar.locator(f'a[data-nav="{key}"]').count()]
+    assert sorted(shown) == sorted(navigation.DEFAULT_ORDER)
+
+    slots = page.locator(SLOTS)
+    slots.first.focus()
+    for index in range(1, 5):
+        page.keyboard.press("Tab")
+        expect(slots.nth(index)).to_be_focused()
+
+    more = bar.locator("[data-bar-more]")
+    more.locator(":scope > button").click()
+    expect(more.locator('[data-nav="companies"]')).to_be_visible()
+    expect(more.get_by_role("link", name="Settings")).to_be_visible()
+    expect(more.get_by_role("link", name="Help")).to_be_visible()
+    more.locator('[data-nav="companies"]').click()
+    expect(page).to_have_url(f"{base}/jobs/companies/")
+
+    page.set_viewport_size({"width": 768, "height": 800})
+    expect(bar).to_be_hidden()
+    expect(page.locator("[data-nav-main]")).to_be_visible()
+
+
+def test_new_opens_its_menu_from_the_middle_of_the_bar(live_server, page: Page, furnished):  # noqa: F811
+    """The same *New* as the rail's, from the bar: its panel opens above it, inside the
+    window, and goes where its rows say."""
+    base = live_server.url
+    sign_in(page, base)
+    page.set_viewport_size(NARROW)
+    page.goto(f"{base}/applications/")
+    trigger = page.locator("[data-phone-bar] [data-new-menu] > button")
+    trigger.click()
+    panel = page.locator("[data-phone-bar] [data-new-menu] > [popover]")
+    expect(panel).to_be_visible()
+    box = panel.bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= NARROW["width"] + 1, box
+    assert box["y"] + box["height"] <= trigger.bounding_box()["y"] + 1, "above the bar"
+    panel.get_by_role("menuitem", name="Company").click()
+    expect(page).to_have_url(f"{base}/jobs/companies/new/")
 
 
 def test_the_page_you_are_on_is_marked_by_more_than_colour(live_server, page: Page, furnished):  # noqa: F811
-    """In the bar and in the rail: the weight and the underline as well as the shade, and
-    `aria-current` for a screen reader."""
+    """In the bar, under its *More* and in the rail: the weight and the underline as well as
+    the shade, and `aria-current` for a screen reader."""
     base = live_server.url
     sign_in(page, base)
     page.set_viewport_size(PHONE)
@@ -446,14 +363,24 @@ def test_the_page_you_are_on_is_marked_by_more_than_colour(live_server, page: Pa
         return {weight: Number(style.fontWeight), line: style.textDecorationLine};
     }"""
 
-    for path, key in (("/applications/", "applications"), ("/jobs/companies/", "companies")):
-        page.goto(f"{base}{path}")
-        here = page.locator(f'header [data-nav-main] a[data-nav="{key}"]')
-        expect(here).to_have_attribute("aria-current", "page")
-        marked = here.evaluate(cues)
-        assert marked["weight"] >= 600 and "underline" in marked["line"], marked
-        other = page.locator('header [data-nav-main] a[data-nav="listings"]').evaluate(cues)
-        assert other["weight"] < 600 and "underline" not in other["line"], other
+    page.goto(f"{base}/")
+    here = page.locator('[data-phone-bar] > a[data-nav="dashboard"]')
+    expect(here).to_have_attribute("aria-current", "page")
+    marked = here.locator(".phone-bar-label").evaluate(cues)
+    assert marked["weight"] >= 600 and "underline" in marked["line"], marked
+    other = page.locator('[data-phone-bar] > a[data-nav="listings"] .phone-bar-label')
+    other = other.evaluate(cues)
+    assert other["weight"] < 600 and "underline" not in other["line"], other
+
+    # A page under *More*: *More* in the weight, and the row inside it marked as well.
+    page.goto(f"{base}/jobs/companies/")
+    more = page.locator("[data-phone-bar] [data-bar-more] > button")
+    assert more.evaluate(cues)["weight"] >= 600, "More holds the page"
+    more.click()
+    inside = page.locator('[data-bar-more] [data-nav="companies"]')
+    expect(inside).to_have_attribute("aria-current", "page")
+    marked = inside.evaluate(cues)
+    assert marked["weight"] >= 600 and "underline" in marked["line"], marked
 
     # And in the rail, the same three cues (#1197).
     page.set_viewport_size({"width": 1280, "height": 800})
@@ -484,9 +411,9 @@ def test_the_bar_has_no_violations(live_server, page: Page, axe_source, furnishe
 
 
 def test_the_bar_works_with_scripts_off(live_server, browser: Browser, furnished):  # noqa: F811
-    """Below `md`, with nothing to measure the bar, every item is still in it and it still
-    scrolls, and the page's padding falls back to the stylesheet's answer, which is never less
-    than the bar."""
+    """With nothing to measure the bar, it is still five slots on one row, the page's padding
+    falls back to the stylesheet's answer, which is never less than the bar, and *More* and
+    *New* open: each is a popover the browser opens by itself."""
     base = live_server.url
     context = browser.new_context(java_script_enabled=False, viewport=NARROW)
     page = context.new_page()
@@ -494,10 +421,19 @@ def test_the_bar_works_with_scripts_off(live_server, browser: Browser, furnished
         sign_in(page, base)
         page.goto(f"{base}/career/")
         bar = page.evaluate(THE_BAR)
-        assert bar["rows"] == 1 and bar["inside"] > bar["outside"] + 1, bar
+        assert bar["slots"] == 5 and bar["rows"] == 1, bar
         assert not page.evaluate(SCROLLS_SIDEWAYS)["reached"]
         padding = page.evaluate("() => parseFloat(getComputedStyle(document.body).paddingBottom)")
-        assert padding >= page.locator("header [data-nav-main]").bounding_box()["height"]
+        assert padding >= page.locator("[data-phone-bar]").bounding_box()["height"]
+
+        more = page.locator("[data-phone-bar] [data-bar-more]")
+        more.locator(":scope > button").click()
+        expect(more.locator(":scope > [popover]")).to_be_visible()
+        more.locator('[data-nav="companies"]').click()
+        expect(page).to_have_url(f"{base}/jobs/companies/")
+
+        page.locator("[data-phone-bar] [data-new-menu] > button").click()
+        expect(page.locator("[data-phone-bar] [data-new-menu] > [popover]")).to_be_visible()
     finally:
         context.close()
 

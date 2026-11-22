@@ -16,8 +16,10 @@
 
    The trigger says *New* in words where there is room for them, and is the + alone where
    there is not -- the rail folded to its icons, and the phone -- with the same name either
-   way, because `label` names it. {% endcomment %}
-<c-dropdown-menu label="{% translate 'New' %}" trigger_class="btn rail-new cursor-pointer" trigger_variant="" trigger_size="" align="start" data-new-menu="{{ place }}">
+   way, because `label` names it. In the phone's bar its panel is centred over it, which the
+   script places, turned over above the bar (#1198): tied to one edge it ran off a 320-pixel
+   window, and the browser's anchoring then had no side left to turn it to. {% endcomment %}
+<c-dropdown-menu label="{% translate 'New' %}" trigger_class="btn rail-new cursor-pointer" trigger_variant="" trigger_size="" align="{% if place == "bar" %}center{% else %}start{% endif %}" data-new-menu="{{ place }}">
   <c-slot name="trigger">{% icon "plus" %}<span class="rail-new-label">{% translate "New" %}</span></c-slot>
   <a href="{% url 'jobs:capture_create' %}" role="menuitem">
     {% icon "briefcase" %}{% translate "Listing" %}

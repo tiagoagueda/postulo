@@ -1,0 +1,48 @@
+{% load i18n postulo %}
+{% comment %} The phone's bar (#1198): below `md` the rail becomes a dark bar along the foot of
+   the window with five slots -- the first two items in the person's own order, a central
+   *New*, a fourth item, and *More* -- revising #912, under which the bar held every item and
+   scrolled sideways. Five is what a thumb can tell apart at 320 pixels without a bar that
+   scrolls, and *More* holds the rest, so every item is still one tap from any page, or two.
+
+   **Which items** (`core.navigation.bar`): the first two the person ranks go beside *New* on
+   its inline-start side; the fourth is the calendar, which carries this week's count as an
+   attention badge, unless it is already one of the two or is hidden, and then the next ranked
+   item. *More* holds the rest of their items in their order, then Settings and Help. Hidden
+   items are hidden here too.
+
+   **One `<nav>` named *Main* at every width.** The rail's is drawn from `md` and this one
+   below it, each `display: none` at the other's widths, so a screen reader meets one landmark
+   called *Main*, in the same place in the reading order: after the wordmark and the search.
+   The two are in the page together, which is why a test looks for the one that is drawn.
+
+   *More* is a disclosure that is navigation, `<c-dropdown-menu kind="navigation">`: a popover
+   the browser opens with no script, closes on Escape, and turns over above its button at
+   the foot of the window. Its rows are `menu-item`, and the one for the page you are on says
+   `aria-current`; *More* itself is then drawn in the current item's weight, so the bar never
+   leaves somebody with nothing saying where they are.
+
+   44 pixels at least for every target, and the bar clears a phone's home indicator in an
+   installed app (#338). The bar's height goes into `--bottom-bar-height`, which the page's
+   own padding, `scroll-padding-bottom` and the failure alert read (`app.js`). {% endcomment %}
+<nav class="phone-bar" aria-label="{% translate 'Main' %}" data-phone-bar>
+  {% for item in nav_bar.start %}{% include "partials/phone_bar_item.html" %}{% endfor %}
+  {% include "partials/new_menu.html" with place="bar" %}
+  {% if nav_bar.end %}{% include "partials/phone_bar_item.html" with item=nav_bar.end %}{% else %}<span aria-hidden="true"></span>{% endif %}
+  <c-dropdown-menu kind="navigation" label="{% translate 'More' %}" trigger_class="phone-bar-link" trigger_variant="" trigger_size="" data-bar-more>
+    <c-slot name="trigger"><span class="phone-bar-icon">{% icon "ellipsis" %}</span><span class="phone-bar-label">{% translate "More" %}</span></c-slot>
+    {% for item in nav_bar.more %}
+      {% nav_active_names item.active_names as css %}
+      <a href="{% url item.url_name %}" class="menu-item" data-nav="{{ item.key }}"{% if css == 'nav-link-active' %} aria-current="page"{% endif %}>
+        {% icon item.icon %}{{ item.label }}
+      </a>
+    {% endfor %}
+    {% if nav_bar.more %}<div class="my-1 border-t border-ink-200 dark:border-ink-800" role="separator"></div>{% endif %}
+    <a href="{% url 'settings:index' %}" class="menu-item" data-bar-settings{% section_current "settings" %}>
+      {% icon "settings" %}{% translate "Settings" %}
+    </a>
+    <a href="{{ postulo_help_url }}" rel="noopener noreferrer external" target="_blank" class="menu-item" data-bar-help>
+      {% icon "book-text" %}{% translate "Help" %}
+    </a>
+  </c-dropdown-menu>
+</nav>
