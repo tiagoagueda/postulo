@@ -258,8 +258,10 @@ class ApplicationListView(PageOrFragmentMixin, OwnedObjectMixin, ApplicationFilt
             # subqueries each, and then drop the ones its columns do not show. Somebody with
             # four hundred settled applications and twelve live ones was reading four
             # hundred and twelve rows to draw twelve.
+            #
+            # And how long each card has been in its stage, in the same query (#1200).
             return self.filter_queryset(
-                queryset.with_quiet_flag(quiet.rule_for(self.request.user))
+                queryset.with_quiet_flag(quiet.rule_for(self.request.user)).with_stage_entered()
             ).filter(status__in=list(BOARD_STATUSES))
         return self.table_rows(queryset)
 

@@ -1,5 +1,6 @@
 """Small template helpers used across the interface."""
 
+import datetime as dt
 import functools
 import json
 import posixpath
@@ -11,6 +12,7 @@ from pathlib import Path
 from django import template
 from django.forms import BoundField, Select, TextInput
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.formats import number_format
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
@@ -547,6 +549,25 @@ def get_item(mapping, key):
     if hasattr(mapping, "get"):
         return mapping.get(key)
     return None
+
+
+@register.filter
+def days_in_stage(entered, today=None):
+    """Whole days since ``entered`` -- an application's ``stage_entered_at`` (#1200) -- as
+    calendar days where the person is: ``{{ application.stage_entered_at|days_in_stage }}``.
+
+    Counted between dates in the time zone in force, which is the person's own, not between
+    instants: a move at 23:00 is one day in stage at 08:00 the next morning, as anybody
+    reading a calendar would say. A move dated ahead of today is zero, never a negative
+    number, and no date is ``""``, so a template draws nothing rather than a guess.
+    ``today`` is for a test or a caller that means another day.
+    """
+    if entered is None or entered == "":
+        return ""
+    if isinstance(entered, dt.datetime):
+        entered = timezone.localdate(entered) if timezone.is_aware(entered) else entered.date()
+    today = today or timezone.localdate()
+    return max((today - entered).days, 0)
 
 
 @register.filter

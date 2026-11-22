@@ -17,6 +17,7 @@ All notable changes to Postulo are recorded here. The format follows
 - *Your career → Import* reads the career in the copy of your data LinkedIn sends you, the ZIP as it came; messages, connections and the rest are named and never opened (#1260)
 - An importer plugin can hand over certifications, honours, courses and publications, a project's dates, role and link, and notes on how a file was read; `assert_is_an_importer` in `postulo.plugins.testing` holds an importer to the contract (#1260)
 - A report theme is told how each application was made, where the job is, and the period's interviews one by one, so a plugin can lay the report out as the table an employment office is used to; never the names of the people met (#1262)
+- Each application knows how many days it has been in its current stage, counted from the timeline in your own time zone, for the redesigned board and application page; moving between *Applied* and *Acknowledged* does not restart the count (#1200)
 
 ### 🔧 Changed
 

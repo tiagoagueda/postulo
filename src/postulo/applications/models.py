@@ -422,6 +422,45 @@ class ApplicationQuerySet(models.QuerySet):
             )
         )
 
+    def with_stage(self) -> ApplicationQuerySet:
+        """Annotate ``stage``: the stage its status is in (`applications.stages`, #1191)."""
+        if "stage" in self.query.annotations:
+            return self
+        from . import stages
+
+        return self.annotate(stage=stages.expression("status"))
+
+    def with_stage_entered(self) -> ApplicationQuerySet:
+        """Annotate ``stage_entered_at``: when the application entered the stage it is in (#1200).
+
+        Read from the timeline, which is the truth: the newest status entry that moved it
+        *into* its stage from another. Moving within a stage -- *Applied* to *Acknowledged*,
+        *Interviewing* to *Assessment* -- is not entering it, so the count goes on; nor is
+        an entry from a status to itself, which is a reason learnt after an ending
+        (`services._say_why`). Moving away and back counts from the move back.
+
+        An application whose timeline has no such entry -- created at its status, or brought
+        in without a history -- counts from when it was recorded. One subquery, so the
+        board's cards cost nothing each; `days_in_stage` turns it into days.
+        """
+        if "stage_entered_at" in self.query.annotations:
+            return self
+        from . import stages
+
+        entered = (
+            ApplicationEvent.objects.filter(application=OuterRef("pk"))
+            .exclude(to_status="")
+            .alias(to_stage=stages.expression("to_status"))
+            .alias(from_stage=stages.expression("from_status"))
+            .filter(to_stage=OuterRef("stage"))
+            .exclude(from_stage=F("to_stage"))
+            .order_by("-occurred_at", "-pk")
+            .values("occurred_at")[:1]
+        )
+        return self.with_stage().annotate(
+            stage_entered_at=Coalesce(Subquery(entered), F("created_at"))
+        )
+
     def with_status_log(self) -> ApplicationQuerySet:
         """Load each application's status entries beside it, in one query for the page.
 
