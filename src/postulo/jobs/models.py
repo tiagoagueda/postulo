@@ -355,6 +355,63 @@ class CompanyQuerySet(SharedQuerySet):
         """Each company with ``user``'s own note on it, blank when they wrote none (#896)."""
         return _with_notes(self, "CompanyNote", "company", user)
 
+    def with_furthest_stage(self, user) -> CompanyQuerySet:
+        """Annotate how far ``user``'s applications at each company got (#1201).
+
+        * ``furthest_stage_rank``: the highest `stages.RANK` among them, so a list can be
+          ordered by it; an ended application ranks below every live one, and a company
+          with none of theirs is `stages.NO_APPLICATION_RANK`, below everything.
+        * ``furthest_stage``: that rank as its stage (`stages.Stage`), or ``""`` for *no
+          application yet*.
+        * ``stage_counts``: how many of their applications stand at each stage, as
+          ``{"draft": 0, "applied": 2, ...}``, every stage named, for the small bar on each
+          row; `stages.counted` puts them in the order they are drawn.
+
+        Counted for ``user`` alone, as the table's figures are (#896): a company shared with
+        them shows their own applications there, never its owner's or anybody else's. Which
+        companies are in the set is the caller's scope (`visible_to`). Two correlated
+        subqueries, so a page of companies is still one query.
+        """
+        from django.db.models.functions import JSONObject
+
+        from postulo.applications import stages
+
+        Application = apps.get_model("applications", "Application")
+        theirs = Application.objects.filter(posting__company=OuterRef("pk"), owner=user).order_by()
+        rank = Subquery(
+            theirs.annotate(rank=stages.rank_expression("status"))
+            .order_by("-rank")
+            .values("rank")[:1],
+            output_field=IntegerField(),
+        )
+        counts = Subquery(
+            theirs.values(placeholder=Value(1))
+            .annotate(
+                counts=JSONObject(
+                    **{
+                        str(stage): Count("pk", filter=Q(status__in=stages.statuses(stage)))
+                        for stage in stages.Stage
+                    }
+                )
+            )
+            .values("counts")[:1]
+        )
+        return self.annotate(
+            furthest_stage_rank=Coalesce(
+                rank, Value(stages.NO_APPLICATION_RANK), output_field=IntegerField()
+            ),
+            stage_counts=counts,
+        ).annotate(
+            furthest_stage=Case(
+                *(
+                    When(furthest_stage_rank=stages.RANK[stage], then=Value(str(stage)))
+                    for stage in stages.Stage
+                ),
+                default=Value(""),
+                output_field=models.CharField(),
+            )
+        )
+
     def bulk_create(self, objs, *args, **kwargs):
         """Give each company its `name_key`, which `save` would have: the constraint reads it."""
         objs = list(objs)

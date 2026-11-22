@@ -179,6 +179,8 @@ class CompanyListView(PageOrFragmentMixin, OwnedObjectMixin, ListView):
             # Whose: all the reader can see, or a part of it, or everybody's (#896).
             whose.base(Company, self.request.user, whose.chosen(self.request))
             .with_table_data(self.request.user)
+            # How far the reader's own applications there got, for the pipeline (#1201).
+            .with_furthest_stage(self.request.user)
             # The reader's own note, for its column, its filter and the search (#896).
             .with_notes(self.request.user)
             .select_related("parent")
