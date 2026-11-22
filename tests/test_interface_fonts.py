@@ -13,6 +13,7 @@ import json
 import re
 from pathlib import Path
 
+import pytest
 from django.conf import settings
 from django.utils.csp import CSP
 
@@ -22,38 +23,59 @@ COMPILED = (ROOT / "src" / "postulo" / "static" / "css" / "app.css").read_text("
 FONTS = ROOT / "src" / "postulo" / "static" / "fonts" / "geist"
 
 
-def faces(css: str) -> dict[str, str]:
-    """Each `@font-face` family and the address its source names."""
-    found = {}
+def faces(css: str) -> list[tuple[str, str, str]]:
+    """Each `@font-face`: its family, the address its source names, and its unicode-range."""
+    found = []
     for block in re.findall(r"@font-face\s*\{([^}]*)\}", css):
         family = re.search(r'font-family:\s*"([^"]+)"', block).group(1)
-        found[family] = re.search(r'src:\s*url\("([^"]+)"\)', block).group(1)
+        address = re.search(r'src:\s*url\("?([^")]+)"?\)', block).group(1)
+        ranges = re.search(r"unicode-range:\s*([^;]+)", block).group(1)
+        found.append((family, address, ranges.replace(" ", "").upper()))
     return found
 
 
-def test_both_faces_are_files_in_this_tree():
+def test_every_face_is_a_file_in_this_tree():
     declared = faces(COMPILED)
-    assert set(declared) == {"Geist", "Geist Mono"}
+    assert {family for family, _, _ in declared} == {"Geist", "Geist Mono"}
     css_directory = ROOT / "src" / "postulo" / "static" / "css"
-    for family, address in declared.items():
+    for family, address, _ in declared:
         assert not re.match(r"[a-z]+:|//", address), f"{family} is fetched from elsewhere"
         file = (css_directory / address).resolve()
         assert file.is_file(), f"{family}: {address} is not there"
         assert file.read_bytes()[:4] == b"wOF2", f"{family} is not a WOFF2 file"
 
 
+def test_every_cut_carries_the_range_its_package_gives_it():
+    """A cut without its range would be downloaded on every page whatever the script, and one
+    with the wrong range would draw some characters in the system stack; the ranges are
+    Fontsource's, read from the package's own `wght.css` where `node_modules` is installed."""
+    modules = ROOT / "node_modules" / "@fontsource-variable"
+    if not modules.is_dir():
+        pytest.skip("node_modules is not installed")
+    expected = {}
+    for package in ("geist", "geist-mono"):
+        css = (modules / package / "wght.css").read_text("utf-8")
+        cuts = re.findall(r"/\* (\S+-wght-normal) \*/.*?unicode-range: ([^;]+);", css, re.S)
+        for name, ranges in cuts:
+            expected[f"{name}.woff2"] = ranges.replace(" ", "").upper()
+    declared = {address.rsplit("/", 1)[1]: ranges for _, address, ranges in faces(COMPILED)}
+    assert declared == expected
+
+
 def test_the_licence_travels_with_the_fonts():
     notice = (FONTS / "LICENSE.txt").read_text("utf-8")
-    assert "SIL Open Font License" in notice and "Vercel" in notice
+    assert "SIL Open Font License" in notice and "Geist Project Authors" in notice
 
 
-def test_the_package_is_pinned_and_the_sync_script_copies_it():
+def test_the_packages_are_pinned_and_the_sync_script_copies_them():
     package = json.loads((ROOT / "package.json").read_text("utf-8"))
-    assert re.fullmatch(r"\d+\.\d+\.\d+", package["devDependencies"]["geist"]), "exact"
+    for name in ("@fontsource-variable/geist", "@fontsource-variable/geist-mono"):
+        assert re.fullmatch(r"\d+\.\d+\.\d+", package["devDependencies"][name]), "exact"
+    assert "geist" not in package["devDependencies"]
     sync = (ROOT / "scripts" / "sync-vendor.mjs").read_text("utf-8")
-    assert '["geist/dist/fonts/geist-sans/Geist-Variable.woff2"' in sync
-    assert '["geist/dist/fonts/geist-mono/GeistMono-Variable.woff2"' in sync
-    assert '["geist/LICENSE.txt"' in sync
+    for _, address, _ in faces(COMPILED):
+        assert address.rsplit("/", 1)[1] in sync
+    assert '["@fontsource-variable/geist/LICENSE"' in sync
 
 
 def test_the_policy_still_allows_fonts_from_this_origin_alone():

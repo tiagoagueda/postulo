@@ -29,7 +29,7 @@ const NOTICES = [
   ["pdfjs-dist/LICENSE", "src/postulo/static/js/vendor/pdfjs/LICENSE.txt"],
   // Geist and Geist Mono (SIL OFL 1.1), the interface's typefaces since the redesign (#1194).
   // The OFL asks that the licence travel with the fonts, so it sits beside them.
-  ["geist/LICENSE.txt", "src/postulo/static/fonts/geist/LICENSE.txt"],
+  ["@fontsource-variable/geist/LICENSE", "src/postulo/static/fonts/geist/LICENSE.txt"],
 ];
 
 // [source in node_modules, name under DESTINATION]
@@ -90,12 +90,21 @@ const BINARIES = [
 
 // The interface's typefaces (#1194): Geist for the text and Geist Mono for figures, dates and
 // times, self-hosted so the policy's `font-src 'self'` is all they need and no page asks
-// another server for a font. One variable file each, upright only: every weight the
-// stylesheet asks for is in it, and the few italics in the interface are slanted by the
-// browser rather than costing a third download. [source in node_modules, destination].
+// another server for a font. Fontsource's packaging of Vercel's variable files, cut by script
+// with a `unicode-range` each (declared in app.css), upright only. [source in node_modules,
+// destination].
 const FONTS = [
-  ["geist/dist/fonts/geist-sans/Geist-Variable.woff2", "src/postulo/static/fonts/geist/Geist-Variable.woff2"],
-  ["geist/dist/fonts/geist-mono/GeistMono-Variable.woff2", "src/postulo/static/fonts/geist/GeistMono-Variable.woff2"],
+  ["@fontsource-variable/geist/files/geist-cyrillic-ext-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-cyrillic-ext-wght-normal.woff2"],
+  ["@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-cyrillic-wght-normal.woff2"],
+  ["@fontsource-variable/geist/files/geist-vietnamese-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-vietnamese-wght-normal.woff2"],
+  ["@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-latin-ext-wght-normal.woff2"],
+  ["@fontsource-variable/geist/files/geist-latin-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-latin-wght-normal.woff2"],
+  ["@fontsource-variable/geist-mono/files/geist-mono-cyrillic-ext-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-mono-cyrillic-ext-wght-normal.woff2"],
+  ["@fontsource-variable/geist-mono/files/geist-mono-cyrillic-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-mono-cyrillic-wght-normal.woff2"],
+  ["@fontsource-variable/geist-mono/files/geist-mono-symbols2-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-mono-symbols2-wght-normal.woff2"],
+  ["@fontsource-variable/geist-mono/files/geist-mono-vietnamese-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-mono-vietnamese-wght-normal.woff2"],
+  ["@fontsource-variable/geist-mono/files/geist-mono-latin-ext-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-mono-latin-ext-wght-normal.woff2"],
+  ["@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2", "src/postulo/static/fonts/geist/geist-mono-latin-wght-normal.woff2"],
 ];
 
 let failed = false;
