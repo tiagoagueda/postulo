@@ -183,6 +183,9 @@ LAYERS: list[tuple[str, tuple[str, ...]]] = [
             # row, and `plugins.syncing` among the governance takes one.
             "postulo.core.leases",
             "postulo.core.identifiers",
+            # The six stages an application's statuses fall into, and how far each got
+            # (#1200, #1201): vocabulary of the model, which its querysets annotate with.
+            "postulo.applications.stages",
             # What the rest of Postulo asks of the occupation and skill vocabulary (#1252): it
             # asks the registry, and the plugins app hands it the policy, so models read it.
             "postulo.core.occupations",
@@ -266,12 +269,22 @@ ALLOWED_CYCLES: dict[frozenset[str], str] = {
         "queue signs and posts each delivery in the plugin's own format. One feature on both "
         "sides of the plugin line, by the same decision `REACHING_PAST` records."
     ),
-    frozenset({"postulo.applications.models", "postulo.applications.endings"}): (
+    frozenset(
+        {
+            "postulo.applications.models",
+            "postulo.applications.endings",
+            "postulo.applications.stages",
+            "postulo.jobs.models",
+        }
+    ): (
         "`Application.ending` is model API, read from the timeline every time and stored "
         "nowhere (#239), and the reading needs the model's statuses and its events. Breaking "
         "the pair would mean moving the central `Status` enum, splitting the status sets "
         "across two modules and naming `ApplicationEvent` by string, which costs more than "
-        "it buys."
+        "it buys. The stages (#1200, #1201) are the same kind of thing: a grouping of those "
+        "statuses that the application and company querysets annotate with, so they read "
+        "`Status` and the querysets read them, and the company's model closes the loop "
+        "through the application it counts."
     ),
 }
 
