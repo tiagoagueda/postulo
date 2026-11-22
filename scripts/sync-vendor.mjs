@@ -1,8 +1,8 @@
-// Copy the third-party browser scripts Postulo serves itself from node_modules into the
-// static directory. The result is committed, like the compiled stylesheet and the icons:
+// Copy the third-party browser scripts and fonts Postulo serves itself from node_modules
+// into the static directory. The result is committed, like the compiled stylesheet and the icons:
 // Node is needed to change the set, never to run the application, and the content
-// security policy allows scripts from Postulo's own origin only, so nothing is ever loaded
-// from a CDN.
+// security policy allows scripts and fonts from Postulo's own origin only, so nothing is
+// ever loaded from a CDN.
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,6 +27,9 @@ const NOTICES = [
   // pdf.js (Apache-2.0) draws a PDF in the document viewer (#942). Its fonts, character maps
   // and decoders carry notices of their own, copied beside them by DIRECTORIES below.
   ["pdfjs-dist/LICENSE", "src/postulo/static/js/vendor/pdfjs/LICENSE.txt"],
+  // Geist and Geist Mono (SIL OFL 1.1), the interface's typefaces since the redesign (#1194).
+  // The OFL asks that the licence travel with the fonts, so it sits beside them.
+  ["geist/LICENSE.txt", "src/postulo/static/fonts/geist/LICENSE.txt"],
 ];
 
 // [source in node_modules, name under DESTINATION]
@@ -85,6 +88,16 @@ const BINARIES = [
   "marker-shadow.png",
 ].map((name) => [`leaflet/dist/images/${name}`, `leaflet/images/${name}`]);
 
+// The interface's typefaces (#1194): Geist for the text and Geist Mono for figures, dates and
+// times, self-hosted so the policy's `font-src 'self'` is all they need and no page asks
+// another server for a font. One variable file each, upright only: every weight the
+// stylesheet asks for is in it, and the few italics in the interface are slanted by the
+// browser rather than costing a third download. [source in node_modules, destination].
+const FONTS = [
+  ["geist/dist/fonts/geist-sans/Geist-Variable.woff2", "src/postulo/static/fonts/geist/Geist-Variable.woff2"],
+  ["geist/dist/fonts/geist-mono/GeistMono-Variable.woff2", "src/postulo/static/fonts/geist/GeistMono-Variable.woff2"],
+];
+
 let failed = false;
 for (const [source, name] of FILES) {
   const from = join("node_modules", source);
@@ -113,6 +126,17 @@ for (const [source, name] of BINARIES) {
   mkdirSync(dirname(to), { recursive: true });
   copyFileSync(from, to);
   console.log(`${name} <- ${source}`);
+}
+for (const [source, to] of FONTS) {
+  const from = join("node_modules", source);
+  if (!existsSync(from)) {
+    console.error(`${from} is missing; run "npm ci" first.`);
+    failed = true;
+    continue;
+  }
+  mkdirSync(dirname(to), { recursive: true });
+  copyFileSync(from, to);
+  console.log(`${to} <- ${source}`);
 }
 for (const [source, name, leaveOut] of DIRECTORIES) {
   const from = join("node_modules", source);

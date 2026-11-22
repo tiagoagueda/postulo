@@ -285,7 +285,8 @@ _FACES = (
 def drawn_in_dejavu_already() -> bool:
     """Whether this machine's own sans-serif is DejaVu Sans, as on CI's Debian.
 
-    There the suite leaves every page alone. Its font stack (`"Inter var", ui-sans-serif,
+    There the suite leaves every page alone. The interface draws in its own Geist since
+    #1194, and what its stack falls back to for the scripts Geist lacks (`ui-sans-serif,
     system-ui, ...`) resolves to the installed DejaVu Sans through fontconfig, and forcing the
     same font through `@font-face` -- even `local()` -- drew each item of the masthead a pixel
     or two wider on CI and put the search box on a second line under the text spacing
@@ -310,8 +311,9 @@ def _font_rules(static_url: str) -> bytes:
     )
     return (
         faces
-        + f'\n*, ::before, ::after {{ font-family: "{SANS}" !important; }}'
-        + f'\ncode, code *, kbd, samp, pre, pre * {{ font-family: "{MONO}" !important; }}\n'
+        + f'\n*, ::before, ::after {{ font-family: "Geist", "{SANS}" !important; }}'
+        + "\ncode, code *, kbd, samp, pre, pre *, .figures, .figures *"
+        + f' {{ font-family: "Geist Mono", "{MONO}" !important; }}\n'
     ).encode()
 
 
@@ -319,18 +321,22 @@ def _font_rules(static_url: str) -> bytes:
 def _drawn_in_the_suites_own_font():
     """Every page of every test is drawn in DejaVu Sans, from the suite's own files (#717).
 
-    The interface uses the reader's own system font, so the suite measured whatever the
-    machine it ran on draws in: Segoe UI on a Windows desktop, DejaVu Sans on CI, which is
-    wider. A title squeezed to 41 pixels on the calendar (#316), a footer on three rows
-    (#212) and boxes clipped under the text spacing override each passed on a desktop and
-    failed on CI. The cure used to be a switch somebody had to remember, and that drew in
-    Times on a machine without DejaVu installed; now the suite brings the font with it.
+    The interface used the reader's own system font until #1194, so the suite measured
+    whatever the machine it ran on draws in: Segoe UI on a Windows desktop, DejaVu Sans on
+    CI, which is wider. A title squeezed to 41 pixels on the calendar (#316), a footer on
+    three rows (#212) and boxes clipped under the text spacing override each passed on a
+    desktop and failed on CI. The cure used to be a switch somebody had to remember, and
+    that drew in Times on a machine without DejaVu installed; now the suite brings the font
+    with it.
 
     The live server serves the application's own stylesheet with `@font-face` rules and two
-    rules after it -- everything in the sans, `code` in the mono -- and serves the font files
-    themselves under the static prefix. A stylesheet and fonts from the application's own
-    address are what the content security policy allows, so the policy stays on; the rules
-    reach a page whose scripts are off and a context a test opened for itself; and the
+    rules after it -- everything in the sans, `code` and figures in the mono -- and serves
+    the font files themselves under the static prefix. Since #1194 the interface brings its
+    own Geist, which every machine draws alike, so the rules keep it first and put the
+    suite's DejaVu after it, for the scripts Geist lacks: the order CI's installed DejaVu
+    takes behind it too. A stylesheet and fonts from the application's own address are what
+    the content security policy allows, so the policy stays on; the rules reach a page whose
+    scripts are off and a context a test opened for itself; and the
     browser is left alone. It is not done by intercepting requests in the browser, because
     that turns the browser's cache off, and the tests that press *Back* are about what the
     cache brings back.
@@ -393,6 +399,8 @@ def _the_suites_font_is_the_one_drawn(_drawn_in_the_suites_own_font, browser, li
                     document.fonts.load('16px "Postulo E2E Sans"'),
                     document.fonts.load('bold 16px "Postulo E2E Sans"'),
                     document.fonts.load('16px "Postulo E2E Mono"'),
+                    document.fonts.load('16px Geist'),
+                    document.fonts.load('16px "Geist Mono"'),
                 ]);
                 return faces.every((found) => found.length > 0);
             }"""
@@ -403,7 +411,8 @@ def _the_suites_font_is_the_one_drawn(_drawn_in_the_suites_own_font, browser, li
         _FONT_SEEN.append(True)
     else:
         pytest.exit(
-            "the browser did not load the suite's own DejaVu Sans from tests/e2e/fonts; "
+            "the browser did not load the suite's own DejaVu Sans from tests/e2e/fonts or the "
+            "interface's Geist from static/fonts; "
             "every layout test would measure a fallback font instead",
             returncode=3,
         )

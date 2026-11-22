@@ -22,6 +22,7 @@ work with no notice beside it, or a work committed here and not listed, fails th
 | Leaflet 1.9.4 | `src/postulo/static/js/vendor/leaflet/` (script, stylesheet and its images) | Volodymyr Agafonkin and the [Leaflet](https://leafletjs.com) contributors | BSD-2-Clause | `LICENSE.txt` beside the files. Draws the companies' map; loaded by that page alone (#898). |
 | Leaflet.markercluster 1.5.3 | `src/postulo/static/js/vendor/leaflet.markercluster/` | David Leaver and the [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) contributors | MIT | `LICENSE.txt` beside the files. Groups the companies at one place on the map (#703). |
 | pdf.js 6.4.299 | `src/postulo/static/js/vendor/pdfjs/` (the library and its worker), with its data in `src/postulo/static/js/vendor/pdfjs/cmaps` (character maps), `src/postulo/static/js/vendor/pdfjs/standard_fonts` (the fonts it falls back on) and `src/postulo/static/js/vendor/pdfjs/wasm` (the JavaScript stand-ins for two image decoders) | The [pdf.js](https://mozilla.github.io/pdf.js/) contributors (Mozilla) | Apache-2.0 | `LICENSE.txt` beside the files; each folder of data keeps the notice it came with (`LICENSE` in the character maps, `LICENSE_FOXIT` and `LICENSE_LIBERATION` in the fonts, `LICENSE_OPENJPEG` and `LICENSE_JBIG2` and the two pdf.js notices beside the decoders). Draws a PDF in the document viewer; loaded by a page that shows one and by no other (#942). The Liberation Sans fonts it falls back on are GPL-2.0 with the Liberation font exception; the Foxit ones carry the PDFium BSD-3-Clause notice. No WebAssembly file is copied. |
+| Geist and Geist Mono 1.9.2 | `src/postulo/static/fonts/geist/` (one variable WOFF2 file of each) | Vercel, in collaboration with basement.studio ([Geist](https://vercel.com/font)) | SIL OFL 1.1 | `LICENSE.txt` beside the files. The interface's typefaces since the redesign (#1194); the OFL lets them be bundled and served, never sold on their own. |
 | Natural Earth world outline | `src/postulo/static/maps/world-outline.json` | [Natural Earth](https://www.naturalearthdata.com) | Public domain | `LICENCE.txt` beside it. A drawing of the 1:110m data, not a copy of it. |
 | Babel and CLDR country names | not in the tree: the `babel` package, installed with the dependencies; read by `src/postulo/jobs/places.py` | [Babel](https://babel.pocoo.org) (the Babel team) and the Unicode CLDR data it carries (Unicode, Inc.) | BSD-3-Clause (Babel); Unicode License v3 (CLDR) | Both notices travel in the installed package's `licenses` files; nothing is copied into this repository. |
 | NACE Rev. 2.1 sections and divisions | `src/postulo/jobs/data/nace-2.1.json` | Eurostat; published by the [Publications Office of the European Union](https://op.europa.eu) | CC BY 4.0 (Commission Decision 2011/833/EU) | `LICENCE.md` beside it, saying where the file came from and what was changed. |
@@ -51,17 +52,17 @@ NACE file, so the attribution is in the tree even though the data is not.
 
 ## How they get here, and how they stay right
 
-Nothing in the table above is fetched at run time: the content security policy allows scripts and
-styles from Postulo's own origin only, so every one of these is copied into the tree and
+Nothing in the table above is fetched at run time: the content security policy allows scripts,
+styles and fonts from Postulo's own origin only, so every one of these is copied into the tree and
 committed. Three scripts do the copying and each carries the notice with the work:
 
 - `npm run sync:icons` — the icons, from `lucide-static`, each with its `@license` line.
 - `npm run sync:brands` — the brand marks, from `simple-icons`, with `NOTICE.txt`; it
   refuses a mark whose own licence is outside `assets/brand-terms.txt`.
 - `npm run sync:flags` — the flags, from `flag-icons`, with `LICENSE.txt`.
-- `npm run sync:vendor` — htmx, zxcvbn, Leaflet, Leaflet.markercluster and pdf.js, from their
-  packages at the versions `package.json` pins, with their notices; and Basecoat's notice
-  beside the stylesheet.
+- `npm run sync:vendor` — htmx, zxcvbn, Leaflet, Leaflet.markercluster, pdf.js and the Geist
+  fonts, from their packages at the versions `package.json` pins, with their notices; and
+  Basecoat's notice beside the stylesheet.
 
 `npm run build:css` compiles the stylesheet, keeping Tailwind's banner and the Basecoat one.
 

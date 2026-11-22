@@ -4,10 +4,10 @@
 @layer theme, base, components, utilities;
 @layer theme {
   :root, :host {
-    --font-sans: "Inter var", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    --font-sans: "Geist", "Inter var", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
     --color-red-50: oklch(97.1% 0.013 17.38);
     --color-red-100: oklch(93.6% 0.032 17.717);
     --color-red-200: oklch(88.5% 0.062 18.334);
@@ -1489,6 +1489,10 @@
   }
   .align-top {
     vertical-align: top;
+  }
+  .figures {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
   .font-mono {
     font-family: var(--font-mono);
@@ -6189,6 +6193,20 @@
     width: calc(var(--spacing) * 11);
     height: calc(var(--spacing) * 11);
   }
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist/Geist-Variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist/GeistMono-Variable.woff2") format("woff2");
 }
 @layer base {
   :root:where([data-theme="dark"], [data-theme="dark"] *) {

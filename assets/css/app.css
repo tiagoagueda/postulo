@@ -161,15 +161,28 @@
 }
 
 @theme {
-  /* The interface draws on the reader's own system stack, and that is a decision (#74):
-     bundling webfonts would give the strict policy a `font-src` to allow, and the boxes
-     it would prevent are on the account holder's own screen, where a missing font is
-     something they can install. The exposure is the documents, which reach a recruiter
-     and are drawn on this instance — `manage.py check_fonts` says which scripts it can
-     draw, and the document themes name their per-script fallbacks. */
+  /*
+   * The interface is set in Geist, and figures, dates and times in Geist Mono (#1194). This
+   * reverses #74, which drew the interface in the reader's own system stack so that the
+   * policy needed no `font-src`. The redesign (#1191, decided on #1192) is built on one
+   * typeface, and the fonts are self-hosted under `static/fonts/geist/`, copied from the
+   * `geist` package by `npm run sync:vendor` with the OFL beside them: the policy stays
+   * `font-src 'self'` and no page asks another server for a font.
+   *
+   * Geist draws Latin, Cyrillic and Vietnamese. Every other script -- Greek, Arabic and
+   * Urdu, Devanagari, Bengali, Chinese, Japanese, Korean, Thai -- falls through, glyph by
+   * glyph, to the system stack after it, as the whole interface did before; the per-script
+   * rules below (Urdu's Nastaliq and its line height) are untouched. What #74 was about
+   * still holds for the documents, which reach a recruiter and are drawn on this instance:
+   * `manage.py check_fonts` says which scripts it can draw, and the document themes name
+   * their per-script fallbacks.
+   */
   --font-sans:
-    "Inter var", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Geist", "Inter var", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
 
   /* Ink: a warm near-black rather than pure black, which is easier to read at length. */
   --color-ink-50: oklch(0.985 0.002 250);
@@ -285,6 +298,40 @@
   --shadow-floating:
     0 10px 15px -3px --alpha(var(--color-ink-950) / 10%),
     0 4px 6px -4px --alpha(var(--color-ink-950) / 10%);
+}
+
+/*
+ * The two faces (#1194). One variable file each, every weight from 100 to 900 in it, upright
+ * only: the interface's few italics are slanted by the browser rather than costing a third
+ * download. `swap` draws the text at once in the system stack and in Geist once it is there,
+ * which from the instance's own origin is the first page and then the cache.
+ */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist/Geist-Variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist/GeistMono-Variable.woff2") format("woff2");
+}
+
+/*
+ * Figures: a date, a time, a count, a sum of money (#1194). In Geist Mono, whose digits are
+ * all one width already, and tabular in whatever the stack falls back to, so a column of
+ * numbers lines up and a counter does not shift as it changes. An uppercase label such as
+ * "MON 05 OCT" comes from the locale's own date format, never from `text-transform`, which
+ * means nothing in a script without case and mangles one with rules of its own.
+ */
+@utility figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* --------------------------------------------------------------- base layer */

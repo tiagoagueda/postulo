@@ -50,6 +50,7 @@ THIRD_PARTY = {
     "src/postulo/static/maps": "LICENCE.txt",
     "src/postulo/jobs/data": "LICENCE.md",
     "src/postulo/static/brands": "NOTICE.txt",
+    "src/postulo/static/fonts/geist": "LICENSE.txt",
 }
 
 
@@ -97,6 +98,7 @@ def test_the_register_names_every_work_and_the_copyright_holder():
         "Leaflet",
         "Leaflet.markercluster",
         "pdf.js",
+        "Geist",
         "OpenStreetMap",
     ):
         assert work in REGISTER, f"{work} is shipped and not registered"
