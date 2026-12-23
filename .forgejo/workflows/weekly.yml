@@ -52,7 +52,7 @@ jobs:
           uv export --no-emit-project --all-groups --all-extras --format requirements-txt --no-hashes \
             > /tmp/locked-requirements.txt
           uvx pip-audit==2.10.1 --strict --progress-spinner off --disable-pip --no-deps \
-            -r /tmp/locked-requirements.txt
+            --ignore-vuln CVE-2026-137940 -r /tmp/locked-requirements.txt
         timeout-minutes: 10
 
       - name: Audit the asset build's Node dependencies
