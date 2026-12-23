@@ -43,6 +43,7 @@ All notable changes to Postulo are recorded here. The format follows
 
 ### 🔒 Security
 
+- Django 6.1.4, with seven security fixes, among them an SQL injection and a cross-site scripting flaw that nothing in Postulo was found to reach (#1323)
 - A notification sent to a person carries at most 500 characters of text, so a long note on a status change, an offer's terms or a plugin's note no longer travels in full through a push or chat service; a webhook still gets the whole text (#1259)
 - Start-up warns (`postulo.W008`) when the single sign-on issuer is a plain `http://` address that is not this machine, since nothing then proves the provider's answers came from the provider. (#1261)
 - filelock, a development dependency only, moves to 4.7.0 past its new advisories; Pillow's CVE-2026-137940 has no fixed release and needs `ImageMath`, which Postulo never uses, so the audit leaves it out until 31 January 2027 (#1321)
