@@ -541,6 +541,7 @@ def test_an_issue_branch_is_checked_by_its_pull_request_alone():
         assert not runs_on(every, branch), branch
     for branch in ("0.3.0", "0.10.0", "1.0.0"):
         assert runs_on(ci, branch), branch
+        assert runs_on(every, branch), branch
     assert runs_on(ci, "main")
     assert "pull_request" in triggers("ci.yml")
 
@@ -551,7 +552,10 @@ def test_every_python_starts_by_itself_on_the_push_a_release_is_tagged_from():
     this the recipe said to start the workflow by hand, and Forgejo records no commit status
     for a run started that way: the gate could not see it (#1137, #1189).
 
-    The lock file starts it too, so a dependency that drops an older Python fails that day."""
+    The lock file starts it too, so a dependency that drops an older Python fails that day.
+
+    A patch release made on a branch of its own never merges into `main` before its tag, so
+    a branch named for a version starts it as well (#1324)."""
     import yaml
 
     workflow = yaml.safe_load(
@@ -559,7 +563,7 @@ def test_every_python_starts_by_itself_on_the_push_a_release_is_tagged_from():
     )
     push = workflow[True]["push"]
 
-    assert push["branches"] == ["main"]
+    assert push["branches"] == ["main", "[0-9]*.[0-9]*.[0-9]*"]
     assert sorted(push["paths"]) == ["src/postulo/__init__.py", "uv.lock"]
     assert (ROOT / "src" / "postulo" / "__init__.py").is_file()
     assert "__version__" in (ROOT / "src" / "postulo" / "__init__.py").read_text(encoding="utf-8")

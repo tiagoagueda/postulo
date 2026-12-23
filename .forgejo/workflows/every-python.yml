@@ -4,7 +4,7 @@
 # runner takes two jobs at a time, each leg cost twelve minutes of one, and in the fortnight
 # measured before the change the legs only ever failed together, on real faults. The older
 # Pythons the classifiers promise run here instead: weekly, and by themselves on a push to
-# `main` that changes the version or the lock file. The release gate
+# `main` or to a release branch that changes the version or the lock file. The release gate
 # (`scripts/release_tools.py`) asks for a passed leg on every supported Python, from either
 # workflow, and it reads commit statuses, which only a run started by a push records.
 #
@@ -29,11 +29,15 @@ on:
     # The lock file, so that a dependency which drops an older Python is found the day it
     # lands and not the next Monday. About sixteen pushes a month, half an hour each.
     #
-    # Not release branches any more: one `push:` holds one `branches`/`paths` pair, so the
-    # paths would narrow them too, and since #940 every release goes through `main`.
+    # And a branch named for a version, `0.5.6`, under the same two paths: a patch release
+    # made from the last tag while `main` already holds the next minor never merges into
+    # `main`, and the release gate asks for these legs on its commit as well (#1324). One
+    # `push:` holds one `branches`/`paths` pair, so the version has to change in the last
+    # commit of the push; CONTRIBUTING.md (*A patch release while `main` has moved on*) says so.
+    #
     # Issue branches never: each push to one ran both legs here for nothing the release
     # gate would ever read (#1033).
-    branches: [main]
+    branches: [main, "[0-9]*.[0-9]*.[0-9]*"]
     paths:
       - src/postulo/__init__.py
       - uv.lock

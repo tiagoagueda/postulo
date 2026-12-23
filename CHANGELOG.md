@@ -6,6 +6,10 @@ All notable changes to Postulo are recorded here. The format follows
 
 ## [Unreleased]
 
+### 🔧 Changed
+
+- Every Python runs on a patch release's branch, so a fix can be released from the last tag while `main` holds the next minor (#1324)
+
 ### 🔒 Security
 
 - Django 6.1.4, with seven security fixes, among them an SQL injection and a cross-site scripting flaw that nothing in Postulo was found to reach (#1323)
