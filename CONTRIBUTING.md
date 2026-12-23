@@ -877,6 +877,25 @@ The `release` workflow does the rest, and it is one job: it refuses a tag that d
 with the code or the changelog or whose CI did not pass, builds the sdist and the wheel,
 and creates the Forgejo release with the changelog section as its notes.
 
+### A patch release while `main` has moved on
+
+When `main` already holds part of the next minor, a fix for the last release is made from its
+tag, on a branch named for the new version, and never from `main` (#1324):
+
+1. The fix reaches `main` first, by its own pull request, as any change does.
+2. `git switch -c X.Y.Z vX.Y.W`, then `git cherry-pick` each fix. Check `CHANGELOG.md`
+   after each one: git merges `main`'s whole *Unreleased* section in without a conflict, and
+   this release has only the fixes. Their entries go under the new version's heading.
+3. Steps 1 to 4 of *Making a release* on that branch. The commit that sets the version comes
+   **last**: *Every Python* runs on a push whose last commit changes the version or the lock
+   file. If anything has to go under it after the branch was pushed, rebuild the branch,
+   delete it on Forgejo and push it again.
+4. `git push origin X.Y.Z`. CI and *Every Python* run on the branch and record the statuses
+   the release gate reads. Once every one of them has passed, tag that commit and go on from
+   step 5's tag.
+5. Bring the new version's changelog section to `main` in a pull request, and take its
+   entries out of *Unreleased* there. Keep the branch: the tag is not on `main`.
+
 ### Versions of official plugins
 
 A plugin the project publishes -- postulo-mcp, postulo-paperless, the rest under the

@@ -34,6 +34,7 @@ All notable changes to Postulo are recorded here. The format follows
 - The *JSON Resume* switch under *Extend file formats* is called *JSON Resume export*, beside *JSON Resume import* (#1260)
 - Single sign-on now sends a PKCE challenge (S256) with every handshake, so an authorisation code caught on the way opens nothing. **If your provider then refuses the sign-in, set `POSTULO_OIDC_PKCE=false`.** (#1261)
 - The wiki compares calendar providers (CalDAV, Apple, Google, Microsoft, Proton, ICS addresses): what works today, what each needs and what it risks (#1254)
+- Every Python runs on a patch release's branch, so a fix can be released from the last tag while `main` holds the next minor (#1324)
 
 ### 🐛 Fixed
 
