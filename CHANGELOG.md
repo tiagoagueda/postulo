@@ -6,6 +6,10 @@ All notable changes to Postulo are recorded here. The format follows
 
 ## [Unreleased]
 
+### 🔒 Security
+
+- filelock, a development dependency only, moves to 4.7.0 past its new advisories; Pillow's CVE-2026-137940 has no fixed release and needs `ImageMath`, which Postulo never uses, so the audit leaves it out until 31 January 2027 (#1321)
+
 ## [0.5.5] — 2026-11-16
 
 ### ✨ Added
