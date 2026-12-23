@@ -351,7 +351,11 @@ def test_a_languages_variants_sit_under_its_name():
     }
 
     assert variants == {
-        "English": [("en-GB", "United Kingdom"), ("en-CA", "Canada")],
+        "English": [
+            ("en-GB", "United Kingdom"),
+            ("en-CA", "Canada"),
+            ("en-US", "United States"),
+        ],
         "Español": [("es", "España"), ("es-MX", "México")],
         "Français": [("fr-FR", "France"), ("fr-CA", "Canada")],
         "Português": [("pt-PT", "Portugal"), ("pt-BR", "Brasil")],

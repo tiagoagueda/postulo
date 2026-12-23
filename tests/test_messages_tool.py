@@ -286,7 +286,7 @@ def test_a_plugin_gets_every_slot_postulo_has_and_the_same_four_commands(tool, p
 
     assert tool.cmd_extract(check=False) == 0
     catalogues = sorted(locale.glob("*/LC_MESSAGES/django.po"))
-    assert len(catalogues) == len(tool.translated_languages()) == 84
+    assert len(catalogues) == len(tool.translated_languages()) == 86
     french = tool.parse(
         (locale / "fr_FR" / "LC_MESSAGES" / "django.po").read_text(encoding="utf-8")
     )
@@ -298,9 +298,9 @@ def test_a_plugin_gets_every_slot_postulo_has_and_the_same_four_commands(tool, p
     assert tool.cmd_extract(check=True) == 0, "current the moment it is written"
     assert tool.cmd_check() == 0
     assert tool.cmd_compile() == 0
-    assert len(list(locale.glob("*/LC_MESSAGES/django.mo"))) == 84
+    assert len(list(locale.glob("*/LC_MESSAGES/django.mo"))) == 86
     out = capsys.readouterr().out
-    assert "84 catalogues compiled" in out
+    assert "86 catalogues compiled" in out
     assert not (locale / "status.json").exists(), "the status report is Postulo's alone"
 
 
@@ -705,7 +705,7 @@ def test_an_extract_that_changes_nothing_writes_nothing(tool, plugin_repo, capsy
     tool.use(plugin_repo)
     locale = plugin_repo / "src" / "postulo_example" / "locale"
     assert tool.cmd_extract(check=False) == 0
-    assert "84 written, 0 unchanged." in capsys.readouterr().out
+    assert "86 written, 0 unchanged." in capsys.readouterr().out
 
     catalogues = sorted(locale.glob("*/LC_MESSAGES/django.po"))
     long_ago = 1_000_000_000 * 10**9
@@ -717,7 +717,7 @@ def test_an_extract_that_changes_nothing_writes_nothing(tool, plugin_repo, capsy
 
     stamps = age()
     assert tool.cmd_extract(check=False) == 0
-    assert "0 written, 84 unchanged." in capsys.readouterr().out
+    assert "0 written, 86 unchanged." in capsys.readouterr().out
     assert {path: path.stat().st_mtime_ns for path in catalogues} == stamps, "not one touched"
 
     french = locale / "fr_FR" / "LC_MESSAGES" / "django.po"
@@ -735,7 +735,7 @@ def test_an_extract_that_changes_nothing_writes_nothing(tool, plugin_repo, capsy
     assert not portuguese.exists(), "and still writes nothing"
 
     assert tool.cmd_extract(check=False) == 0
-    assert "2 written, 82 unchanged." in capsys.readouterr().out
+    assert "2 written, 84 unchanged." in capsys.readouterr().out
     assert french.read_text(encoding="utf-8") == text
     assert portuguese.exists()
     moved = [path for path in catalogues if path.stat().st_mtime_ns != stamps[path]]

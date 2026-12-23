@@ -83,6 +83,7 @@ FLAG_COUNTRIES: dict[str, str] = {
     "de": "DE",
     "el": "GR",
     "en-CA": "CA",
+    "en-US": "US",
     "es": "ES",
     "es-MX": "MX",
     "et": "EE",
@@ -119,6 +120,7 @@ FLAG_COUNTRIES: dict[str, str] = {
     "pt-BR": "BR",
     "rm": "CH",
     "ro": "RO",
+    "ru": "RU",
     "rw": "RW",
     "sk": "SK",
     "sl": "SI",
@@ -173,6 +175,7 @@ NATIVE_NAMES: dict[str, str] = {
     "ee": "Eʋegbe",
     "el": "Ελληνικά",
     "en-CA": "English (Canada)",
+    "en-US": "English (United States)",
     "es": "español",
     "es-MX": "español (México)",
     "et": "eesti",
@@ -214,6 +217,7 @@ NATIVE_NAMES: dict[str, str] = {
     "pt-BR": "português (Brasil)",
     "rm": "rumantsch",
     "ro": "română",
+    "ru": "русский",
     "rw": "Ikinyarwanda",
     "sk": "slovenčina",
     "sl": "slovenščina",
@@ -601,6 +605,7 @@ PLURAL_FORMS: dict[str, str] = {
     "ee": _TWO,
     "el": _TWO,
     "en-CA": _TWO,
+    "en-US": _TWO,
     "es": _TWO,
     "es-MX": _TWO,
     "et": _TWO,
@@ -665,6 +670,12 @@ PLURAL_FORMS: dict[str, str] = {
     "pt-BR": "nplurals=2; plural=(n > 1);",
     "rm": _TWO,
     "ro": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);",
+    #: Three, by the last digit, as Ukrainian and Belarusian: 1 and 21 take the first
+    #: form, 2-4 and 22-24 the second, 11-14 and everything else the third.
+    "ru": (
+        "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && "
+        "(n%100<10 || n%100>=20) ? 1 : 2);"
+    ),
     "rw": _TWO,
     "sk": "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;",
     "sl": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
@@ -1006,6 +1017,7 @@ SCRIPTS: dict[str, str] = {
     "ka": "Geor",
     "kk": "Cyrl",
     "mk": "Cyrl",
+    "ru": "Cyrl",
     "ti": "Ethi",
     "uk": "Cyrl",
     "ur": "Arab",

@@ -8,6 +8,7 @@ All notable changes to Postulo are recorded here. The format follows
 
 ### ✨ Added
 
+- Russian and American English are scaffolded with empty catalogues, and 0.6 selects them with every language of 0.5 and nine African languages: Afrikaans, Amharic, Hausa, Igbo, Malagasy, Somali, Swahili, Yoruba and Zulu; neither new language is offered until a string is translated (#1319)
 - Donations can also be made in bitcoin, to one address for everything Postulo, public so anyone can see what it received; the READMEs, FUNDING.md and CONTRIBUTING.md give it beside Buy Me a Coffee (#1314)
 - A letter's page lists what will go out wrong before it goes, for the application chosen: a placeholder with nothing to fill it, or a misspelt one, read out with its count; plugins of a new kind, writing-checker, add to the same list (#1258)
 - A suggested replacement in that list is put into the letter one press at a time, refused if the letter changed since, and can be undone (#1258)
