@@ -61,7 +61,7 @@ Ukrainian and Welsh. The language picker in Settings is the authority on what is
 today. If your language is not in the current phase, a catalogue for it is still welcome —
 adding one is described below.
 
-Which languages a build needs is decided in #347, in five points:
+Which languages a build needs is decided in #347, in six points:
 
 1. **Every language is scaffolded**: each has its catalogue, with a slot for every string.
 2. **A development build** needs every string present in **en-GB, fr-FR and pt-PT**, a draft
@@ -83,6 +83,8 @@ Which languages a build needs is decided in #347, in five points:
    the continent and its edges, **be**, **cnr**, **fo**, **nn**, **rm**, **az** and **kk**;
    **Chinese** (`zh-Hans`, `zh-Hant`) and **Arabic**; and **Hindi** (`hi`), **Urdu** (`ur`),
    **Bengali** (`bn`) and **Indonesian** (`id`): 56 in all.
+6. **0.6** adds **American English** (`en-US`) and **Russian** (`ru`), and nine African
+   languages: `af am ha ig mg so sw yo zu` (#1319): 67 in all.
 
 A later release line keeps every language of the one before it. A release line is added to
 `SELECTED` before it is tagged; `scripts/release_tools.py check` refuses a tag whose line has

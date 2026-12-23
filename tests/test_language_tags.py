@@ -201,6 +201,27 @@ def test_montenegrin_is_a_three_letter_language_and_not_serbian():
     assert languages.match("cnr", ["sr-Cyrl", "en"]) == ""
 
 
+def test_american_english_is_its_own_catalogue_and_english_still_means_british():
+    """en-US joins en-GB and en-CA as a third form of English. A bare `en` still lands on
+    the source, British English; `en-US` finds its own catalogue, filed as gettext's
+    `en_US`; and an English Postulo has no catalogue for still reads as British."""
+    assert languages.match("en") == "en-GB"
+    assert languages.match("en-us") == "en-US"
+    assert languages.match("en-AU") == "en-GB"
+    assert languages.locale_dir_name("en-US") == "en_US"
+    assert languages.catalogue("en-US") == "en-US"
+
+
+def test_russian_is_cyrillic_and_not_another_language_written_in_it():
+    """Russian (`ru`) is filed as it is written, says its script without being told, and
+    is not read as Ukrainian or Belarusian, nor they as it."""
+    assert languages.locale_dir_name("ru") == "ru"
+    assert languages.catalogue("ru-RU") == "ru"
+    assert languages.script_of("ru") == "Cyrl"
+    assert languages.match("ru", ["uk", "be", "en-GB"]) == ""
+    assert languages.match("uk", ["ru", "en-GB"]) == ""
+
+
 def test_every_match_closest_first():
     assert languages.matches("pt-zz", ["en-GB", "pt-PT", "pt-BR"]) == ("pt-PT", "pt-BR")
     assert languages.matches("pt-br", ["pt", "pt-PT", "pt-BR"]) == ("pt-BR", "pt", "pt-PT")
@@ -539,7 +560,8 @@ def test_nothing_lower_cases_a_code_for_itself():
 
 def test_the_other_spelling_is_only_written_beside_the_right_one():
     """In the guide and the wiki a code is written as Postulo writes it. The one exception is
-    a sentence saying what not to write, and it says what to write on the same line."""
+    a sentence saying what not to write, and it says what to write on the same line. A link
+    is somebody else's address and is read past: Fastmail's help pages live under `en-us`."""
     pages = [*(REPO / "docs").glob("*.md"), *(REPO / name for name in ("README.md", "AGENTS.md"))]
     pages += [REPO / "CONTRIBUTING.md", *(WIKI.glob("*.md") if WIKI.is_dir() else [])]
     assert len(pages) > 5
@@ -547,6 +569,7 @@ def test_the_other_spelling_is_only_written_beside_the_right_one():
     found = []
     for path in pages:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            line = re.sub(r"https?://\S+", "", line)
             for spelling, code in OTHERWISE.items():
                 if "_" in spelling:
                     continue  # a locale directory is `pt_BR`, and the pages say so
