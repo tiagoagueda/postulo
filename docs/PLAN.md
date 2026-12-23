@@ -322,7 +322,8 @@ US Letter, company registers and publication look-ups, European Digital Credenti
 the release's 56 selected languages (#347); 0.5.5 (2026-11-16) Postulo's own PDF viewer,
 suggestion sources with ESCO and GeoNames as bundled plugins, plugins installed only through
 a signed manifest with holds and update notices, message templates, interview pages and kept
-form answers, and every environment variable declared once. The languages that were to be Africa's
+form answers, and every environment variable declared once; 0.5.6 (2026-12-23) Django's
+security release 6.1.4, made from the 0.5.5 tag (#1324). The languages that were to be Africa's
 milestone are now ordered by speakers (#269) across the releases after it.
 
 **What was "deliberately after v1" and is now built.** The browser extension (two of them,

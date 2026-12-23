@@ -6,6 +6,8 @@ All notable changes to Postulo are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.5.6] — 2026-12-23
+
 ### 🔧 Changed
 
 - Every Python runs on a patch release's branch, so a fix can be released from the last tag while `main` holds the next minor (#1324)
