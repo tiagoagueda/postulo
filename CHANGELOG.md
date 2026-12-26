@@ -34,7 +34,6 @@ All notable changes to Postulo are recorded here. The format follows
 - The *JSON Resume* switch under *Extend file formats* is called *JSON Resume export*, beside *JSON Resume import* (#1260)
 - Single sign-on now sends a PKCE challenge (S256) with every handshake, so an authorisation code caught on the way opens nothing. **If your provider then refuses the sign-in, set `POSTULO_OIDC_PKCE=false`.** (#1261)
 - The wiki compares calendar providers (CalDAV, Apple, Google, Microsoft, Proton, ICS addresses): what works today, what each needs and what it risks (#1254)
-- Every Python runs on a patch release's branch, so a fix can be released from the last tag while `main` holds the next minor (#1324)
 
 ### 🐛 Fixed
 
@@ -44,14 +43,23 @@ All notable changes to Postulo are recorded here. The format follows
 
 ### 🔒 Security
 
-- Django 6.1.4, with seven security fixes, among them an SQL injection and a cross-site scripting flaw that nothing in Postulo was found to reach (#1323)
 - A notification sent to a person carries at most 500 characters of text, so a long note on a status change, an offer's terms or a plugin's note no longer travels in full through a push or chat service; a webhook still gets the whole text (#1259)
 - Start-up warns (`postulo.W008`) when the single sign-on issuer is a plain `http://` address that is not this machine, since nothing then proves the provider's answers came from the provider. (#1261)
-- filelock, a development dependency only, moves to 4.7.0 past its new advisories; Pillow's CVE-2026-137940 has no fixed release and needs `ImageMath`, which Postulo never uses, so the audit leaves it out until 31 January 2027 (#1321)
 
 ### ⚠️ Deprecated
 
 - The URL name `resume:europass_import` still leads to the import page for one release; a plugin's tests should post to `resume:import` (#1260)
+
+## [0.5.6] — 2026-12-23
+
+### 🔧 Changed
+
+- Every Python runs on a patch release's branch, so a fix can be released from the last tag while `main` holds the next minor (#1324)
+
+### 🔒 Security
+
+- Django 6.1.4, with seven security fixes, among them an SQL injection and a cross-site scripting flaw that nothing in Postulo was found to reach (#1323)
+- filelock, a development dependency only, moves to 4.7.0 past its new advisories; Pillow's CVE-2026-137940 has no fixed release and needs `ImageMath`, which Postulo never uses, so the audit leaves it out until 31 January 2027 (#1321)
 
 ## [0.5.5] — 2026-11-16
 
