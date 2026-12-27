@@ -261,6 +261,74 @@ def test_the_snapshot_is_not_mistaken_for_something_installed(tmp_path, plugins_
     assert not [name for name in names if name.startswith(".")], "and the snapshot is not one"
 
 
+def dist_infos(directory: Path) -> list[str]:
+    return sorted(path.name for path in directory.glob("*.dist-info"))
+
+
+def test_an_upgrade_leaves_one_folder_for_each_package(
+    tmp_path, plugins_dir, installer, monkeypatch
+):
+    """pip leaves the old version's beside the new one; which was read was the disk's choice
+    (#1332). The stand-in installer leaves it too."""
+    unpack = installing.run_install
+
+    def bringing(version):
+        def fake(target, wheel, constraint_file):
+            pretend_dependency(target, "shared-thing", version)
+            return unpack(target, wheel, constraint_file)
+
+        monkeypatch.setattr(installing, "run_install", fake)
+
+    requires = ["shared-thing"]
+    bringing("1.0")
+    installing.install_wheel(a_wheel(tmp_path, name="postulo-other", version="1.0"))
+    installing.install_wheel(a_wheel(tmp_path, version="1.0", requires=requires))
+    bringing("1.1")
+    entry = installing.install_wheel(a_wheel(tmp_path, version="2.0", requires=requires))
+
+    assert dist_infos(plugins_dir) == [
+        "postulo_example-2.0.dist-info",
+        "postulo_other-1.0.dist-info",
+        "shared_thing-1.1.dist-info",
+    ]
+    assert entry.dependencies == ["shared-thing==1.1"]
+    assert (plugins_dir / "postulo_example" / "__init__.py").is_file(), "both versions list it"
+
+
+def test_an_upgrade_takes_the_files_only_the_old_version_had(tmp_path, plugins_dir, installer):
+    installing.install_wheel(a_wheel(tmp_path, name="postulo-other", version="1.0"))
+    installing.install_wheel(a_wheel(tmp_path, version="1.0"))
+    for name in ("old_only.py", "both.py"):
+        (plugins_dir / name).write_text("", encoding="utf-8")
+    for folder, names in {
+        "postulo_example-1.0.dist-info": ("old_only.py", "both.py", "../outside.py"),
+        "postulo_other-1.0.dist-info": ("both.py",),
+    }.items():
+        with (plugins_dir / folder / "RECORD").open("a", encoding="utf-8") as record:
+            record.writelines(f"{name},,\n" for name in names)
+    outside = tmp_path / "outside.py"
+    outside.write_text("", encoding="utf-8")
+
+    installing.install_wheel(a_wheel(tmp_path, version="2.0"))
+
+    assert not (plugins_dir / "old_only.py").exists()
+    assert (plugins_dir / "both.py").is_file(), "another plugin lists it"
+    assert outside.is_file(), "a RECORD does not reach outside the plugins directory"
+
+
+def test_a_folder_an_earlier_upgrade_left_goes_at_the_next_install(
+    tmp_path, plugins_dir, installer
+):
+    """Already on the volumes of instances that upgraded with pip before this was fixed."""
+    installing.install_wheel(a_wheel(tmp_path, version="2.0"))
+    pretend_dependency(plugins_dir, "postulo-example", "1.0")
+
+    installing.install_wheel(a_wheel(tmp_path, version="2.0"))
+
+    assert dist_infos(plugins_dir) == ["postulo_example-2.0.dist-info"]
+    assert (plugins_dir / "postulo_example" / "__init__.py").is_file()
+
+
 def test_the_command_can_go_back_and_says_what_moved(tmp_path, plugins_dir, installer, capsys):
     installing.install_wheel(a_wheel(tmp_path, version="1.0"))
     installing.install_wheel(a_wheel(tmp_path, version="2.0"))

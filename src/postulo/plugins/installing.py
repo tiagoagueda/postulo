@@ -587,6 +587,47 @@ def distributions_in(directory: Path) -> dict[str, str]:
     return found
 
 
+def _drop_replaced(directory: Path, before: set[str], plugin: str, version: str) -> None:
+    """Take away what an upgrade replaced and the installer left behind.
+
+    uv removes the old version's ``.dist-info``; pip with ``--target --upgrade`` writes the
+    new one beside it. With two of them, whichever the disk lists last was taken for the
+    version installed, and its requirements for the plugin's dependencies (#1332).
+
+    ``before`` is the ``.dist-info`` names there were before the installer ran, so the one
+    that is not among them is the one that has just arrived. The plugin's own is known by
+    its version instead, so a folder an earlier upgrade left goes when the same version is
+    installed again. Where neither says which one is current, all of them are left alone.
+    """
+    copies: dict[str, dict[Path, str]] = {}
+    for dist_info in directory.glob("*.dist-info"):
+        name, _sep, found = dist_info.name[: -len(".dist-info")].rpartition("-")
+        copies.setdefault(canonicalise(name), {})[dist_info] = found
+    stale: list[Path] = []
+    for name, versions in copies.items():
+        if len(versions) == 1:
+            continue
+        current = [path for path in versions if path.name not in before]
+        if name == canonicalise(plugin):
+            current = [path for path, found in versions.items() if found == version] or current
+        if len(current) == 1:
+            stale += [path for path in versions if path != current[0]]
+    if not stale:
+        return
+
+    # A file the new version still has, or another package lists, is not the old one's to take.
+    # Where a package that stays has no list, nobody can say, and only the folders go.
+    staying = [path for versions in copies.values() for path in versions if path not in stale]
+    listed = all((dist_info / "RECORD").is_file() for dist_info in staying)
+    kept = {path for dist_info in staying for path in _files_of(dist_info)}
+    for dist_info in stale:
+        for path in _files_of(dist_info) if listed else []:
+            if path not in kept and path.is_file():
+                path.unlink(missing_ok=True)
+        shutil.rmtree(dist_info)
+    _prune_empty_directories()
+
+
 def dependency_closure(directory: Path, name: str) -> list[str]:
     """Everything ``name`` needs that sits in ``directory``, as ``name==version``, sorted.
 
@@ -966,6 +1007,7 @@ def install_wheel(
     # was nothing to go back to once it had.
     if snapshot:
         take_snapshot()
+    before = {path.name for path in target.glob("*.dist-info")}
     try:
         constraint_file = target / ".constraints.txt"
         constraint_file.write_text(
@@ -980,6 +1022,7 @@ def install_wheel(
             raise InstallError(explain_conflict(str(error), exclude=info.name)) from error
         finally:
             constraint_file.unlink(missing_ok=True)
+        _drop_replaced(target, before, info.name, info.version)
 
         # It is on the volume; whether it *loads* is a different question, and the one that
         # matters. Asked before the record names it, so a plugin that cannot be imported is a
@@ -1149,6 +1192,23 @@ def unshared_dependencies(entry: Installed) -> list[str]:
     return sorted(mine)
 
 
+def _files_of(dist_info: Path) -> list[Path]:
+    """What a ``.dist-info`` lists in its ``RECORD``, never anything outside its directory."""
+    record = dist_info / "RECORD"
+    if not record.is_file():
+        return []
+    directory = dist_info.parent.resolve()
+    files: list[Path] = []
+    for line in record.read_text(encoding="utf-8", errors="replace").splitlines():
+        relative = line.split(",", 1)[0].strip()
+        if not relative or relative.startswith(".."):
+            continue
+        candidate = (directory / relative).resolve()
+        if directory in candidate.parents:
+            files.append(candidate)
+    return files
+
+
 def _paths_of(name: str) -> list[Path]:
     """Everything that install put in the directory for this distribution."""
     directory = plugins_dir()
@@ -1159,16 +1219,7 @@ def _paths_of(name: str) -> list[Path]:
     for dist_info in directory.glob("*.dist-info"):
         if canonicalise(dist_info.name.split("-")[0]) != canonical:
             continue
-        record = dist_info / "RECORD"
-        if record.is_file():
-            for line in record.read_text(encoding="utf-8", errors="replace").splitlines():
-                relative = line.split(",", 1)[0].strip()
-                if not relative or relative.startswith(".."):
-                    continue
-                candidate = (directory / relative).resolve()
-                if directory.resolve() in candidate.parents:
-                    paths.append(candidate)
-        paths.append(dist_info)
+        paths += [*_files_of(dist_info), dist_info]
     # Deepest first, so a file goes before the directory holding it.
     return sorted(set(paths), key=lambda path: len(path.parts), reverse=True)
 
@@ -1182,13 +1233,18 @@ def _prune_empty_directories() -> None:
     without this, removing a plugin that had ever been imported left its package directory
     on the volume for ever, and `postulo_example/` looked installed to anyone who looked
     (#246).
+
+    The snapshots are not looked at, neither the way back nor the one held while an install
+    runs: an empty one is the directory from before the first plugin, and is kept on purpose.
     """
     directory = plugins_dir()
     if not directory.is_dir():
         return
-    for path in sorted(directory.rglob("*"), key=lambda item: len(item.parts), reverse=True):
-        if not path.is_dir() or path.name in (PREVIOUS_NAME, "__pycache__"):
-            continue  # the snapshot is kept on purpose; a cache goes with its own parent
+    tops = [item for item in _copyable(directory) if item.is_dir()]
+    inside = [path for top in tops for path in (top, *top.rglob("*"))]
+    for path in sorted(inside, key=lambda item: len(item.parts), reverse=True):
+        if not path.is_dir() or path.name == "__pycache__":
+            continue  # a cache goes with its own parent
         if not [item for item in path.iterdir() if item.name != "__pycache__"]:
             shutil.rmtree(path, ignore_errors=True)
 

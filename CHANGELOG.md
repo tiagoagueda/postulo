@@ -38,6 +38,7 @@ All notable changes to Postulo are recorded here. The format follows
 
 ### 🐛 Fixed
 
+- Upgrading a plugin where pip installs it, outside the container, no longer leaves the old version's folder beside the new one, which Postulo could then read for the plugin's version and dependencies (#1332)
 - A correct Sotho or Tswana draft no longer shows in English because the catalogue check took the start of a longer word for a repeat (#1329)
 - CI's unit tests no longer lose a worker when the runner host runs short of memory: the migration and catalogue tests run in a process of their own after the suite. A browser step stopped by its time limit no longer claims its failed tests failed again alone. (#1316)
 - A plugin can no longer take the place of one of Postulo's own document formats, such as Word, by registering it before Postulo has as the server starts; Postulo's own formats are now always listed before a plugin's (#1255)
