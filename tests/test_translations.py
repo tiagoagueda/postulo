@@ -750,6 +750,8 @@ def test_the_detector_finds_a_count_beside_a_noun():
     [
         ("A <code>.whl</code> file", "Un fichier X16X", "HTML tags differ"),
         ("Fetch it again", "Tch tch tch tch tch Kwa mara", "a word is repeated"),
+        ("There is one now.", "Jwale ho na le le le leng.", None),
+        ("There is one now.", "Jaanong go na le le le lengwe.", None),
         ("Report · %(period)s", "Picha zote ........................", "run-off"),
         ("Row %(n)s", "Ligne %(n)s", None),
         ("Press <kbd>d</kbd>", "Appuyez sur <kbd>d</kbd>", None),

@@ -1185,7 +1185,7 @@ def problems_in(catalogue: Catalogue, code: str) -> list[str]:
 
 
 _TAG = re.compile(r"</?[a-zA-Z][^>]*>")
-_REPEATED = re.compile(r"(\b\w+\b)(\s+\1){3,}")
+_REPEATED = re.compile(r"(\b\w+\b)(\s+\1\b){3,}")
 _RUNOFF = re.compile(r"\.{8,}|\[(?:TD|FONT)\b")
 
 
